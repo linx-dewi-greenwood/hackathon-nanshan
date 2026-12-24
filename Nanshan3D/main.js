@@ -889,9 +889,8 @@ ${bill("每月房租", store.rent) + bill("每月人工", wages[a]) + bill("水�
 <p>每${u}收 ${sale[k]} 元，扣掉材料等 ${cost[k]} 元，还剩 ${margin} 元。</p>
 <small>${fmt(month)} 元 ÷ 26 天 ÷ ${margin} 元，向上取整。未计老板工资、税费、平台费和收回开店投入。试算仅供演示。</small>
 ${notice("去现场验证", districts[store.r][6] + " 对照每天 " + threshold + " " + u + " 的目标想一想。")}
-${mainbtn("start", "换个方案再算") + btn("walk", "回街区看看", "outline")}
-${cash >= 0 ? btn("game", "选玩 · 经营一个月 ›", "link") : ""}
-${btn("pfStart", "推演未来 12 个月", "outline")}`,
+${mainbtn("pfStart", "推演未来 12 个月") + btn("start", "换个方案再算", "outline") + btn("walk", "回街区看看", "outline")}
+${cash >= 0 ? btn("game", "选玩 · 经营一个月 ›", "link") : ""}`,
     "step:2",
   );
 }

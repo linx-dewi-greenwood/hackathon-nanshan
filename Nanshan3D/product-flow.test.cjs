@@ -52,3 +52,9 @@ assert(html.includes('&lt;img'));assert(!html.includes('<img'));assert(html.incl
 ctx.pf.handle('pfEdit','');assert.equal(title,'核对经营参数');
 ctx.pf.handle('pfResume','');assert.equal(title,'经营一年 · 情景推演');
 console.log('PASS: legacy adapter, modal actions, slider, context escaping');
+const tea={...p,initialBudget:250000,setupCost:50000,deposit:30400,monthlyRent:15200,laborCost:5500,otherCost:2200,averageOrderValue:16,grossMargin:.625,dailyOrders:80};
+assert.equal(pf.simulate(tea).endingCash,118400);
+assert.equal(pf.simulate(pf.alternative(tea,'setup')).endingCash,128400);
+assert.equal(pf.simulate(pf.alternative(tea,'rent')).endingCash,136640);
+assert.equal(pf.alternative(p,'orders').dailyOrders,110);
+console.log('PASS: V3 shop 037 and order rounding');

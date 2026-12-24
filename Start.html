@@ -599,10 +599,10 @@ dialog[open] {
   border-radius: 13px;
 }
 .s1 {
-  background-position: 100% 0;
+  background-position: 0 100%;
 }
 .s2 {
-  background-position: 0 100%;
+  background-position: 100% 0;
 }
 .s3 {
   background-position: 100% 100%;
@@ -1340,6 +1340,39 @@ main:has(#time:not([hidden])) #story{bottom:243px}
  .entry{padding-bottom:60px}
  footer{display:none}
 }
+
+/* Twelve street categories: filter grid, yearly trend and ranking. */
+.pop .scope b{white-space:nowrap}
+.pop .scope .link{width:auto;margin-left:auto}
+.kindGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.kindGrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px 9px;min-width:0;
+ border:1px solid var(--edge);border-radius:13px;background:#fffdf7;line-height:1.3}
+.kindGrid button:first-child{grid-column:1/-1;flex-direction:row;justify-content:center;gap:9px}
+.kindGrid svg,.ranking svg{width:23px;height:23px;flex:none}
+.kindGrid small,.ranking small,.trend small{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.kindGrid button:hover,.ranking button:hover{background:#f2e9d8}
+.kindGrid .on,.ranking .on{background:#fbe9d8;color:#a3391f;border-color:var(--red)}
+.trend{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;text-align:center;margin:10px 0 18px}
+.trend b,.trend span,.trend small{display:block;line-height:1.4}
+.trend b{font-variant-numeric:tabular-nums}
+.trend i{display:block;margin:3px auto;width:62%;min-height:2px;border-radius:6px 6px 0 0;background:#bfcdbd}
+.trend .on i{background:var(--green)}
+.trend .on span{font-weight:800}
+.ranking{margin:6px 0 12px}
+.ranking button{display:grid;grid-template-columns:23px 4.6em 1fr 2.8em 6.8em;gap:9px;align-items:center;width:100%;
+ min-height:42px;padding:5px 6px;text-align:left;border-bottom:1px solid var(--edge);border-radius:7px}
+.ranking i{height:9px;border-radius:9px;background:#ebe6d8;overflow:hidden}
+.ranking u{display:block;height:100%;border-radius:9px;background:var(--green)}
+.ranking .on u{background:var(--red)}
+.ranking b,.ranking small{text-align:right;font-variant-numeric:tabular-nums}
+.photo.plain{display:grid;place-items:center;background:var(--tone);color:#fff3d2}
+.photo.plain svg{width:50%;height:50%}
+.grid.picks{grid-template-columns:repeat(3,1fr)}
+.grid.picks .photo{width:min(84px,20vw)}
+@media (max-width:480px){
+ .kindGrid{grid-template-columns:repeat(3,1fr)}
+ .ranking button{grid-template-columns:23px 4.4em 1fr 2.4em 6.6em;gap:6px;padding:5px 2px}
+}
 /* Only the street uses this palette. The illustrated address finder stays unchanged. */
 #map{background:#ebe9de}
 #map:before{background:radial-gradient(ellipse 52% 66% at 50% 53%,transparent 29%,#fffdf633 69%,#f8f7ee88 100%);pointer-events:none}
@@ -1602,6 +1635,186 @@ main:has(#time:not([hidden])) #story{bottom:243px}
 }
 @media(max-height:500px){#tradeBar,#tradeBar:has(#tradeDetail:not([hidden])){max-height:76dvh}}
 .retire{float:right;padding:3px 9px;color:#9c3722;border:1px solid #d3a697;border-radius:10px}body:has(.trading) #toast{bottom:auto;top:16%;font-size:13px;max-width:90vw;width:max-content}
+/* Scouting, forecasts and post-mortems. The map keeps the middle of the
+   screen, controls stay on thin paper strips along its edges. */
+#map.scouting :is(#dock,#panel,#nearbyCue,#orient,#barScale,#storeHit,#pointer,#controls [data-a=random],#controls [data-a=tools]){display:none!important}
+#scout{position:absolute;inset:0;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums}
+#scout>div{position:absolute;pointer-events:auto}
+#scoutTop{top:80px;left:24px;display:flex;gap:8px;flex-wrap:wrap}
+#scoutTop>*{display:flex;align-items:center;gap:7px;height:40px;padding:0 15px;font-size:14px;border-radius:24px;background:var(--cream);box-shadow:var(--shadow)}
+#scoutTop svg{width:17px;height:17px;flex:none}
+#scoutTop select{border:0;background:none;font:600 14px system-ui;color:var(--ink);height:100%;cursor:pointer;outline-offset:4px}
+#scoutKey{left:24px;top:132px;max-width:180px;display:flex;flex-direction:column;gap:3px;font-size:12px;color:#4d564b;background:#fffcf4d9;padding:10px 13px;border-radius:14px}
+#scoutKey span{display:flex;align-items:center;gap:7px}
+#scoutKey span i{width:12px;height:12px;border-radius:4px;opacity:.75}
+#scoutKey small{line-height:1.5;margin-top:4px;color:#6d6e61}
+.ramp{height:8px;border-radius:5px;background:linear-gradient(90deg,#f4e2b8,#cf9062,#a43e26)}
+#scoutBar{bottom:26px;left:50%;transform:translateX(-50%);width:min(820px,calc(100% - 150px));background:#fffcf4;border-radius:20px;box-shadow:0 8px 30px #25392d24,0 2px 4px #18352312;padding:13px 17px;max-height:46dvh;overflow:auto;cursor:default}
+.scoutSetup{display:flex;gap:12px;align-items:flex-end}
+.scoutSetup label{flex:1;font-size:12px;font-weight:570;color:#60695f}
+.scoutSetup select{display:block;width:100%;height:37px;margin-top:4px;border:1px solid #d8d6ca;border-radius:9px;background:#fffef9;padding:0 8px;color:var(--ink);font:600 15px system-ui}
+#scoutBar button,.verdict+*~.pickActs button,.forecastSetup button,.pickActs button,#aftermath button{border-radius:12px;padding:0 15px;height:40px;background:#eee9dd;font-size:14px;gap:6px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+#scoutBar .accent,.forecastSetup .accent,.pickActs .accent,#aftermath .accent,.ledgerActions .accent,.filmBar .accent{background:var(--red)!important;color:#fff9eb}
+#scoutBar .plain,.pickActs .plain{background:none;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+#scoutBar button svg{width:17px;height:17px}
+.scoutTrio{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+#scoutBar .scoutTrio button{height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 13px;text-align:left;white-space:normal;background:#f6f0e2;border:1.5px solid transparent;line-height:1.45}
+#scoutBar .scoutTrio b{font:800 16px var(--serif)}
+.scoutTrio small{font-size:12px;color:#5f6457}
+#scoutBar .scoutTrio .likely{border-color:#bd6248;background:#fbeee0}
+.hint{font-size:12px;color:#6b6c5f;margin:8px 0 0;line-height:1.5}
+.pickHead{display:flex;align-items:center;gap:10px}
+.pickHead>div{flex:1;min-width:0}
+.pickHead b{font:800 18px var(--serif);display:block}
+.pickHead small{font-size:12px;color:#5f6457}
+#scoutBar .pickHead .round{width:32px;height:32px;padding:0;border-radius:50%;flex:none}
+.pickStats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:9px 0 2px}
+.pickStats>div{min-width:0}
+.pickStats small{display:block;font-size:12px;color:#60695f}
+.pickStats b{font-size:17px;white-space:nowrap}
+.pickStats .loss,.versus .loss,.row .loss,.ifCard .loss,.filmBar .loss{color:#af4026}
+.pickStats .gain,.versus .gain{color:#227552}
+.quip,#tradeQuip{font:600 15px/1.65 var(--serif);color:#6a3a2a;margin:8px 0 2px;border-left:3px solid #c98067;padding-left:11px}
+.pickActs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#scoutBar .pickActs .accent,.pickActs .accent{margin-left:auto}
+.pickMore{font-size:13px;line-height:1.7;color:#555c50;border-top:1px dashed #d2cdbf;margin-top:9px;padding-top:7px}
+.pickMore p{margin:5px 0 0}
+.years5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}
+.years5 span{background:#f3eddd;border-radius:9px;padding:5px 3px;font-size:12px}
+.years5 small{display:block;font-size:11px;color:#77776a}
+.versus{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;border-top:1px dashed #d2cdbf}
+.versus td,.versus th{padding:4px 6px;text-align:right;font-weight:600}
+.versus td:first-child{text-align:left;color:#60695f;font-weight:500}
+#scoutBar .versus button{height:28px;padding:0 8px;font-size:12px}
+#markers .scoutMark{display:flex;align-items:center;gap:5px;min-height:0;padding:4px 9px;font-size:12px;background:#fffcf4ec;border-radius:11px;white-space:nowrap;box-shadow:0 2px 8px #2538311f}
+#markers .scoutMark svg{width:14px;height:14px}
+#markers .scoutMark span{max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.scoutMark small{font-size:11px;color:#6b6c5f}
+#markers .scoutMark.facility{pointer-events:none}
+#markers .scoutMark.site{background:var(--red);color:#fff8ea;font-size:14px;font-weight:700;padding:7px 12px}
+#markers .scoutMark.home{background:#284f43;color:#fdf6de}
+
+/* Forecast */
+.ledgerActions [hidden]{display:none}
+.ledgerActions button{display:inline-flex;align-items:center;gap:5px}
+.forecastSetup{padding:12px 18px 14px}
+.policyRow,.spanRow{display:flex;gap:7px;flex-wrap:wrap}
+.policyRow button{flex:1}
+.policyRow .on{background:#254b3f!important;color:#fff9e8}
+.spanRow{margin-top:9px}
+.spanRow button{flex:1}
+.forecastSetup .link{background:none;padding:0 6px;height:auto;font-size:12px;color:#943d29;text-decoration:underline;text-underline-offset:3px}
+.tradeNews button{color:#ffe3b4;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#filmSky{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply}
+.filmBar{display:flex;align-items:center;gap:15px;padding:12px 18px 4px}
+.filmBar b{display:block;font-size:19px;white-space:nowrap;min-width:5.2em}
+.filmBar span{font-size:12px;color:#60695f;white-space:nowrap}
+.filmBar button{height:36px;border-radius:12px;padding:0 13px;background:#eee9dd;font-size:13px;white-space:nowrap}
+#filmLine{flex:1;min-width:60px;height:48px}
+#filmLine .curve{height:48px;margin:0}
+#filmEvent{font-size:14px;padding:2px 18px 12px;min-height:36px;color:#46574c}
+#filmEvent.bad{color:#9f3d28}
+.filming #controls{visibility:hidden}
+.curve{display:block;width:100%;height:92px;margin:6px 0;overflow:visible}
+.curve path{fill:none;stroke:#2d6552;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.curve .zero{stroke:#b98a74;stroke-width:1;stroke-dasharray:4 4}
+#tradeBar:has(.verdict){padding:13px 18px}
+.verdict{display:flex;align-items:center;gap:14px}
+.verdict>div{min-width:0}
+.verdict b{font-size:17px;display:block}
+.verdict small{font-size:13px;color:#5f6457}
+.stampMark{flex:none;font:900 19px var(--serif);letter-spacing:.06em;color:#8b6a34;border:2.5px solid currentColor;border-radius:9px;padding:7px 11px;transform:rotate(-4deg)}
+.verdict.down .stampMark{color:#a63a25}
+.verdict.up .stampMark{color:#23694f}
+#tradeQuip{margin:9px 19px 0;font-size:14px;line-height:1.5}
+#aftermath{display:flex;gap:8px;padding:9px 19px 0;flex-wrap:wrap}
+#aftermath[hidden]{display:none}
+#tradeDetail .minor{border:1px solid #cfc6b1;border-radius:10px;padding:4px 11px;margin:6px 7px 2px 0;font-size:13px}
+.chain{color:#35594b!important;font-weight:600}
+.pop .gain{color:#227552}
+.replayList{margin:6px 0;padding:0;list-style:none;border-left:3px solid #cc8268}
+.replayList li{padding:3px 0 3px 12px;font-size:14px}
+.replayList small{display:inline-block;min-width:8.5em;color:var(--sub)}
+.ifCard{border-top:1px dashed #cfc7b4;padding:4px 0 10px}
+.ifCard h3{margin:9px 0 0}
+.ifCard p{font-size:14px;margin:6px 0 0}
+.keepsake{border:1px solid #d9cdb2;background:#fffaf0;border-radius:15px;padding:14px 16px;margin:10px 0 6px;border-top:7px solid var(--paint)}
+.keepsake header{position:static;padding:0;display:flex;align-items:center;gap:11px;pointer-events:auto}
+.keepsake header>div{flex:1;min-width:0}
+.keepsake i{font:900 20px var(--serif);background:var(--paint);color:#fff6e2;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.keepsake b{font:900 20px var(--serif);display:block}
+.keepsake small{color:var(--sub)}
+.keepsake em{font:800 14px var(--serif);color:#a63a25;border:2px solid;border-radius:7px;padding:3px 8px;transform:rotate(-3deg);flex:none}
+.keepsake p{font-size:14px;margin:8px 0 0}
+.keepsake blockquote{margin:10px 0 0;font:600 15px/1.65 var(--serif);color:#6a3a2a}
+.cardActs{display:flex;gap:8px;margin-bottom:16px}
+.cardActs button{border-radius:11px;background:#eee9dd;padding:8px 14px;font-size:14px}
+#dock .step{width:43px;padding:0}
+#dock button svg{flex:none}
+
+@media(max-width:940px){.pickStats{gap:6px 16px}.pickStats b{font-size:15px}}
+@media(max-width:760px){
+ #scoutTop{top:62px;left:10px;right:10px;gap:6px}
+ #scoutTop>*{height:36px;padding:0 11px;font-size:12px;gap:5px}
+ #scoutTop select{font-size:12px;max-width:7.5em}
+ #scoutKey{top:105px;left:10px;right:10px;max-width:none;flex-direction:row;flex-wrap:wrap;gap:2px 9px;padding:6px 10px;font-size:11px;background:#fffcf4c9}
+ #scoutKey span{gap:4px}#scoutKey span i{width:9px;height:9px}
+ #scoutKey small{font-size:10px;margin:0;line-height:1.4}
+ #scoutKey .ramp{width:70px;align-self:center}
+ #scoutBar{bottom:8px;width:calc(100% - 16px);padding:10px 12px;border-radius:16px;max-height:44dvh}
+ .scoutSetup{gap:7px;flex-wrap:wrap}
+ .scoutSetup label{min-width:28%;font-size:11px}
+ .scoutSetup select{height:34px;font-size:13px;padding:0 4px}
+ .scoutSetup button{flex:1}
+ .scoutTrio{gap:6px;margin-top:8px}
+ #scoutBar .scoutTrio button{padding:7px 8px}
+ #scoutBar .scoutTrio b{font-size:14px}
+ .scoutTrio small{font-size:11px;line-height:1.35}
+ .scoutTrio small:last-child{display:none}
+ .hint{font-size:11px;margin-top:6px}
+ .pickHead b{font-size:16px}
+ .pickHead small{font-size:11px}
+ .pickStats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 8px;margin-top:6px}
+ .pickStats small{font-size:11px}.pickStats b{font-size:14px}
+ .quip,#tradeQuip{font-size:13px;line-height:1.5;margin-top:6px}
+ #tradeQuip{margin:7px 13px 0}
+ #scoutBar button,.forecastSetup button,.pickActs button,#aftermath button{height:36px;padding:0 10px;font-size:13px}
+ .pickActs{gap:6px;margin-top:8px}
+ #aftermath{padding:7px 12px 0;gap:6px}
+ .versus{font-size:12px}
+ .policyRow button{flex:1 1 45%}
+ .spanRow button{flex:1 1 45%}
+ .forecastSetup{padding:9px 12px 11px}
+ .filmBar{padding:9px 12px 2px;gap:9px;flex-wrap:wrap}
+ .filmBar b{font-size:16px;min-width:4.4em}
+ #filmLine{order:5;flex:1 0 100%}
+ .filmBar button{margin-left:auto;height:32px}.filmBar button+button{margin-left:0}
+ #filmEvent{font-size:13px;padding:2px 12px 9px}
+ #tradeBar:has(.verdict){padding:10px 12px}
+ .stampMark{font-size:16px;padding:5px 8px}
+ .verdict b{font-size:15px}.verdict small{font-size:12px}
+ #map.scouting #controls{top:auto;bottom:47dvh;gap:4px}
+ #markers .scoutMark{font-size:11px;padding:3px 7px}
+ #markers .scoutMark span{max-width:8em}
+ #markers .scoutMark.site{font-size:13px;padding:5px 10px}
+ #dock .step{width:32px;padding:0!important}
+ #dock .forward svg{display:none}
+}
+@media(max-height:500px){
+ #scoutBar{left:auto;right:6px;transform:none;bottom:6px;width:46%;max-height:76dvh}
+ #scoutTop{top:60px;left:7px}
+ #scoutKey{display:none!important}
+ .scoutTrio{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#filmSky{display:none}}
+@media(max-width:760px){#map.scouting .credit{bottom:calc(var(--bar) + 14px)}#map.scouting #skip{top:auto;right:10px;bottom:calc(var(--bar) + 40px)}}
+.ifCard .pickStats>div:last-child{flex-basis:100%;display:flex;gap:9px;align-items:baseline}
+.ifCard .pickStats>div:last-child b{font-size:14px}
+@media(max-width:760px){
+ #tradeBar .pickStats{grid-template-columns:repeat(4,auto)}
+ .ifCard .pickStats>div:last-child{grid-column:1/-1}
+}
+@media(max-width:760px){#markers .marker:not(.focus) i{display:grid;margin:auto}}
 </style></head>
 <body class="atHome">
 <header>
@@ -1623,7 +1836,7 @@ main:has(#time:not([hidden])) #story{bottom:243px}
 <button id="resume" hidden data-a="resume">返回街区</button>
 </section>
 <main id="map" hidden>
-<canvas id="city" aria-label="南山微缩街区"></canvas><canvas id="fx"></canvas><div id="markers"></div><button id="storeHit" data-a="current" aria-label="打开这家店的故事" hidden></button><div id="pointer" hidden aria-hidden="true"><svg viewBox="0 0 36 42"><path d="M12 3h12v16h9L18 38 3 19h9z"/></svg></div>
+<canvas id="city" aria-label="南山微缩街区"></canvas><div id="filmSky" hidden></div><canvas id="fx"></canvas><div id="markers"></div><button id="storeHit" data-a="current" aria-label="打开这家店的故事" hidden></button><div id="pointer" hidden aria-hidden="true"><svg viewBox="0 0 36 42"><path d="M12 3h12v16h9L18 38 3 19h9z"/></svg></div>
 <div id="orient"><button data-a="north" title="朝北" aria-label="地图朝北"><div id="needle"><b>N</b><svg viewBox="0 0 40 50"><path d="M20 2L32 30L20 24L8 30Z" fill="#b9462a"/><path d="M20 48L8 30L20 25L32 30Z" fill="#757e73"/></svg></div></button></div>
 <div id="nearbyCue" hidden></div><div id="barScale"></div>
 <aside id="story" class="paper" hidden></aside>
@@ -1635,6 +1848,11 @@ main:has(#time:not([hidden])) #story{bottom:243px}
   <div id="tradeNav"></div>
   <div id="tradePin"></div>
   <div id="tradeBar"></div>
+</section>
+<section id="scout" aria-label="俯瞰选址" hidden>
+  <div id="scoutTop"></div>
+  <div id="scoutKey"></div>
+  <div id="scoutBar"></div>
 </section>
 <div id="time" class="paper" hidden></div>
 <div class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · 店铺模拟</div>
@@ -5509,11 +5727,39 @@ function planIssue(p,rent){
   const {initial}=shopBudget(p,rent);
   return initial<0?"还差 "+fmt(-initial)+" 元，请提高预算":"";
 }
-function startTrading(p,site){
-  const {initial}=shopBudget(p,site.rent);
+// A year has twelve simulated months of 26 trading days.
+const yearLength=12*seasonLength, loanCap=10000, loanRate=.015;
+const copy=o=>JSON.parse(JSON.stringify(o));
+function startTrading(p,site,now=new Date()){
+  const {initial,equipment}=shopBudget(p,site.rent);
   return {...p,name:p.name.trim(),kind:p.kind.trim(),cash:initial,net:0,orders:0,day:0,
-    running:true,speed:1,regulars:0,last:null,topups:0};
+    running:true,speed:1,regulars:0,last:null,topups:0,seed:p.seed??site.id,
+    opened:p.opened??now.toISOString().slice(0,10),
+    startDay:p.startDay??Math.floor((now.getMonth()+(now.getDate()-1)/31)*seasonLength),
+    capital:{equipment,deposit:2*site.rent,entry:contract(p).entry},
+    log:[],events:[],decisions:[],said:[]};
 }
+// What a replay needs: the opening state without its later history.
+const originOf=p=>copy({...p,log:[],events:[],decisions:[],said:[],journal:[],past:[],origin:undefined});
+// Every choice goes through here, by hand or by an automatic policy.
+function decide(p,type,value,by="me"){
+  if(p.closed)return false;
+  if(type==="crew"){
+    if(value<0||value>maxCrew||value===p.crew)return false;
+    p.crew=value;
+  }else if(type==="strategy"){
+    if(value===(p.strategy||0))return false;
+    p.strategy=value;
+  }else if(type==="fund"){
+    if(p.cash>=0||p.topups>=loanCap)return false;
+    p.cash+=loanCap;p.topups+=loanCap;
+    if(p.cash<0)shutDown(p,"补资后仍欠款");else p.running=true;
+  }else if(type==="retire"){shutDown(p,value||"主动止损");p.retired=true}
+  else if(type==="policy")p.policy=value;
+  (p.decisions||=[]).push({day:p.day,type,value,by});
+  return true;
+}
+function shutDown(p,reason){p.closed=true;p.running=false;p.closeReason=reason}
 const deals=[
   {name:"自营",entry:0,fee:0,supply:0,lift:1},
   {name:"连锁加盟",entry:36000,fee:.05,supply:.06,lift:1.18},
@@ -5529,25 +5775,43 @@ function exposure(site){
 }
 // Cache geographic candidates, never attach simulated events to historical tenants.
 const marketCache=new Map();
+const marketCells=new Map();
 function market(site){
   if(marketCache.has(site.id))return marketCache.get(site.id);
-  const near=typeof all==="undefined"?[]:all.filter(s=>s!==site).map(s=>({
-    id:s.id,d:Math.round(Math.hypot(s.p[0]-site.p[0],s.p[1]-site.p[1])),type:s.h[4]?.type
-  })).filter(r=>r.d>=30&&r.d<=500).sort((a,b)=>a.d-b.d);
+  const near=[];
+  if(typeof all!=="undefined"){
+    if(!marketCells.size)for(const s of all){
+      const k=Math.floor(s.p[0]/500)+":"+Math.floor(s.p[1]/500);
+      if(!marketCells.has(k))marketCells.set(k,[]);marketCells.get(k).push(s);
+    }
+    const a=Math.floor(site.p[0]/500),b=Math.floor(site.p[1]/500);
+    for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const s of marketCells.get((a+i)+":"+(b+j))||[]){
+      const d=Math.round(Math.hypot(s.p[0]-site.p[0],s.p[1]-site.p[1]));
+      if(s!==site&&d>=30&&d<=500)near.push({id:s.id,d,type:s.h[4]?.type});
+    }
+  }
+  near.sort((a,b)=>a.d-b.d||a.id-b.id);
   marketCache.set(site.id,near);return near;
 }
+// Categories a customer may choose instead. They divert less than a twin.
+const substitutes=[[1,3],[0,5],[7,6],[0,5],[8,9,6],[1,3],[4,2],[2,9],[4],[7,4],[],[1],[]];
 function rivalsAt(p,site,day){
+  if(p.lab?.noRivals)return [];
   const near=market(site);
   const direct=near.find(r=>r.type===p.k&&r.d<=250);
-  const others=near.filter(r=>r!==direct);
-  const slots=[[direct,0,"街坊老店",.92],[others[0],3+site.id%4,"折扣新店",.77],
-    [others.find(r=>r.d>=(others[0]?.d||0)+36),14+site.id%7,"连锁新店",.94]];
-  return slots.filter(([r,start])=>r&&start<=day).map(([r,start,name,price])=>{
-    const relative=p.price/(tradeTypes[p.k][3]*price);
-    const weight=(start===0?.19:.32)*Math.exp(-r.d/240)*Math.min(1.42,relative)*
+  const swaps=near.filter(r=>substitutes[p.k].includes(r.type)&&r.d<=250).slice(0,2);
+  const others=near.filter(r=>r!==direct&&!swaps.includes(r));
+  const slots=[[direct,0,"街坊老店",.92,.19],[others[0],3+site.id%4,"折扣新店",.77,.32,130+site.id%70],
+    [others.find(r=>r.d>=(others[0]?.d||0)+36),14+site.id%7,"连锁新店",.94,.32]];
+  const list=slots.filter(([r,start,,,,end])=>r&&start<=day&&!(end<=day)).map(([r,start,name,price,pull])=>{
+    const relative=p.price*(p.strategy===2?.9:1)/(tradeTypes[p.k][3]*price);
+    const weight=pull*Math.exp(-r.d/240)*Math.min(1.42,relative)*
       (start>0&&day-start<5?1.25:1)*(p.strategy===1?.7:1);
-    return {...r,name,start,price:Math.round(price*tradeTypes[p.k][3]),weight};
+    return {...r,name,start,direct:true,price:Math.round(price*tradeTypes[p.k][3]),weight};
   });
+  for(const r of swaps)list.push({...r,name:"替代 · "+tradeTypes[r.type][0],start:0,direct:false,
+    price:tradeTypes[r.type][3],weight:.075*Math.exp(-r.d/240)*(p.strategy===1?.7:1)});
+  return list;
 }
 function competition(n,near){
   const share=near.reduce((a,b)=>a*(1-b.weight),1);
@@ -5576,59 +5840,95 @@ const riskFamilies=[
 const shocks=riskFamilies.flatMap(([group,factor,fee,span,items],g)=>
  items.split("|").map((event,i)=>({group,event,factor:Math.max(0,factor-(i%4)*.055),
  charge:Math.round(fee*(.73+((i*3+g)%8)*.09)),duration:Math.max(1,span-i%2)})));
+// Events bound to an address. A replay at another address draws its own.
+const localGroups=new Set(["场地","客群","租约","整改","竞争"]);
+const applies=(p,x)=>(x.group!=="加盟"||p.deal>0)&&(x.group!=="餐饮"||p.k<10);
 function incident(p,day){
-  const list=shocks.filter(x=>(x.group!=="加盟"||p.deal>0)&&(x.group!=="餐饮"||p.k<10));
-  const period=9,block=Math.floor((day-5)/period);
-  const index=(Math.floor(rand(p.id+720)*list.length)+block*37)%list.length;
-  const delay=block===0?0:Math.floor(rand(p.id+block*713)*4);
-  return {...list[index],age:(day-5)%period-delay};
+  const seed=p.seed??p.id,period=9,block=Math.floor((day-5)/period),n=shocks.length;
+  // The draw always runs over the full table, so changing one decision
+  // does not reshuffle the shocks every other scenario would have met.
+  let i=(Math.floor(rand(seed+720)*n)+block*37)%n;
+  if(localGroups.has(shocks[i].group)&&seed!==p.id){
+    const own=shocks.map((x,j)=>j).filter(j=>localGroups.has(shocks[j].group));
+    i=own[Math.floor(rand(p.id*31+block*97)*own.length)];
+  }
+  while(!applies(p,shocks[i]))i=(i+41)%n;
+  const delay=block===0?0:Math.floor(rand(seed+block*713)*4);
+  return {...shocks[i],age:(day-5)%period-delay};
 }
+// Winter-peaking categories are positive. Year-round amplitude, assumed.
+const seasonSwing=[-.12,.02,.2,-.14,.06,.03,.04,-.08,-.06,.05,.05,0,0];
+function calendar(p,day){
+  const at=((p.startDay||0)+day-1)%yearLength,month=Math.floor(at/seasonLength);
+  return {month,season:["冬","冬","春","春","春","夏","夏","夏","秋","秋","秋","冬"][month],
+    holiday:month===1||month===6||month===7,weekend:(day-1)%7>=5,
+    warmth:-Math.cos(2*Math.PI*(at-15)/yearLength)};
+}
+// The only settlement routine. Live play, forecasts and replays all call it:
+// footfall → target crowd → effective need → rivals → conversion → orders
+// → revenue → gross margin → costs → cash.
 function settleDay(p,site){
   if(!p.running||p.cash<0||p.closed)return;
   const {fixed,capacity}=shopBudget(p,site.rent), d=contract(p);
   const [,,,ticket,,,,,baseline]=tradeTypes[p.k];
-  const day=++p.day, seed=(p.id+7)*10007+day*37;
-  const weekend=(day-1)%7>=5;
-  const peak=weekend?[.91,1.25,.72,.89,1.21,1.04,.79,1.27][site.r]:1;
-  const news=[];
-  let factor=1,loss=0;
-  if(day<=3){factor=1.38-day*.1;news.push("开业热度递减")}
-  if(p.deal===2&&day===2){loss+=18000;news.push("总部要求更换指定设备 −¥18,000")}
-  if(p.deal===2&&day<6)factor*=1.16;
+  const day=++p.day, seed=((p.seed??p.id)+7)*10007+day*37;
+  const {weekend,holiday,warmth}=calendar(p,day);
+  const news=[],strategy=p.strategy||0;
+  let flow=1,appeal=1,loss=0;
+  if(day<=3){appeal=1.38-day*.1;news.push("开业热度递减")}
+  if(p.deal===2&&day===2){
+    loss+=18000;news.push("总部要求更换指定设备 −¥18,000");
+    (p.events||=[]).push({day,group:"加盟",event:"总部要求更换指定设备",charge:18000,span:1});
+  }
+  if(p.deal===2&&day<6)appeal*=1.16;
   if(p.deal===2&&day===6)news.push("招商方停止引流，门店自行获客");
-  if(day>=5){
+  if(day>=5&&!p.lab?.noEvents){
     const {age,event,factor:mult,charge,duration,group}=incident(p,day);
-    const bill=age===0?charge:0;
+    // Daily upkeep softens failures the owner could have prevented.
+    const care=strategy===4&&["设备","整改","库存","管理"].includes(group)?.55:1;
+    const bill=age===0?Math.round(charge*care):0;
     if(age>=0&&age<duration){
-      factor*=mult;loss+=bill;
+      if(["场地","客群","天气"].includes(group))flow*=mult;else appeal*=mult;
+      loss+=bill;
+      if(age===0)(p.events||=[]).push({day,group,event,charge:bill,span:duration});
       news.push(group+" · "+event+(bill?" −¥"+fmt(bill):"")+(duration>1?" "+(age+1)+"/"+duration:""));
     }
   }
-  if(rand(seed)<.14){factor*=.76;news.push("阵雨")}
-  if(weekend)news.push(peak<1?"周末客流回落":"周末客流上升");
+  if(rand(seed)<.14){flow*=.76;news.push("阵雨")}
   const rivals=rivalsAt(p,site,day);
   for(const r of rivals)if(r.start===day)news.unshift(r.d+" 米外"+r.name+"开张");
-  const approach=p.strategy===2?.9:1;
-  const paid=Math.max(1,Math.round(p.price*approach));
-  const ratio=paid/ticket;
-  const potential=Math.round(baseline*exposure(site)*peak*factor*(.84+.32*rand(seed+1))*
-    Math.min(1.65,Math.exp(1.45*(1-ratio)))*d.lift*(1+p.regulars/100));
+  const paid=Math.max(1,Math.round(p.price*(strategy===2?.9:1)));
+  // Without the map (unit tests) fall back to the v0.6 address strength.
+  const place=typeof placeDemand==="function"?placeDemand(p,site,{weekend,holiday}):
+    {footfall:baseline*exposure(site)*40,target:baseline*exposure(site)*8,effective:baseline*exposure(site)*4,conversion:.25,sensitivity:1.45};
+  if(weekend)news.push("周末客流");
+  flow*=1+seasonSwing[p.k]*-warmth;
+  appeal*=Math.min(1.65,Math.exp(place.sensitivity*(1-paid/ticket)))*d.lift*(1+p.regulars/100)*
+    (1+Math.min(.08,day/1500))*(strategy===3?1.16:1)*(p.cash<5*fixed/26?.92:1);
+  const effective=place.effective*flow*(.84+.32*rand(seed+1)),conversion=place.conversion*appeal;
+  const potential=Math.round(effective*conversion);
   const {demand,share}=competition(potential,rivals);
   const served=Math.min(demand,capacity), revenue=served*paid;
   const overhead=Math.round(day*fixed/26)-Math.round((day-1)*fixed/26);
   const raw=served*p.materials,franchise=Math.round(revenue*d.fee+raw*d.supply);
-  const outreach=p.strategy===1?65:0;
-  const expense=overhead+loss+franchise+outreach;
+  const outreach=[0,65,0,180,45][strategy];
+  const interest=Math.round(p.topups*loanRate/26);
+  const expense=overhead+loss+franchise+outreach+interest;
   const net=revenue-raw-expense;
   p.regulars=Math.max(0,Math.min(15,p.regulars+(served<demand*.7?-2:served?1:0)));
   p.cash+=net;p.net+=net;p.orders+=served;
   const event=news.join(" · ")||"平日营业";
-  p.last={event,demand,served,revenue,expense,net,capacity,potential,overhead,loss,franchise,outreach,
-    diversion:Math.round(100*(1-share)),diverted:potential-demand,lostOrders:Math.min(potential,capacity)-served};
+  p.last={event,demand,served,revenue,expense,net,capacity,potential,overhead,loss,franchise,outreach,interest,
+    diversion:Math.round(100*(1-share)),diverted:potential-demand,lostOrders:Math.min(potential,capacity)-served,
+    chain:{footfall:Math.round(place.footfall*flow),target:Math.round(place.target*flow),effective:Math.round(effective),
+      contested:Math.round(effective*share),conversion}};
+  const b=p.book||={from:day-1,revenue:0,raw:0,overhead:0,loss:0,franchise:0,outreach:0,interest:0};
+  b.revenue+=revenue;b.raw+=raw;b.overhead+=overhead;b.loss+=loss;b.franchise+=franchise;b.outreach+=outreach;b.interest+=interest;
+  (p.log||=[]).push([day,net,p.cash,demand,served,capacity,potential,loss,revenue,p.last.diversion,rivals.length,p.crew,p.last.chain.footfall]);
   p.journal=[{day,event,net,diverted:potential-demand},...(p.journal||[])].slice(0,7);
   if(p.cash<0){
     p.running=false;
-    if(p.topups>=10000){p.closed=true;p.closeReason=event}
+    if(p.topups>=loanCap){p.closed=true;p.closeReason=event}
   }
 }
 const tradeKey="nanshan.virtual.shops.v1", businesses=new Map(), dayProgress=new Map();
@@ -5650,6 +5950,14 @@ function loadTrades(){
         ![p.last.served,p.last.demand,p.last.net,p.last.revenue,p.last.expense].every(Number.isSafeInteger)))continue;
       p.journal=Array.isArray(p.journal)?p.journal.filter(x=>x&&Number.isInteger(x.day)&&Number.isInteger(x.net)&&typeof x.event==="string").slice(0,7):[];
       if(!Array.isArray(p.past))p.past=[];
+      for(const key of ["log","events","decisions","said"])if(!Array.isArray(p[key]))p[key]=[];
+      p.log=p.log.filter(r=>Array.isArray(r)&&r.length>=11&&r.every(Number.isFinite));
+      p.events=p.events.filter(e=>e&&typeof e.event==="string"&&typeof e.group==="string"&&Number.isFinite(e.charge));
+      p.decisions=p.decisions.filter(d=>d&&Number.isInteger(d.day)&&typeof d.type==="string");
+      delete p.lab;p.policy=null;
+      if(![0,1,2,3,4].includes(p.strategy))p.strategy=0;
+      // Older saves have no opening snapshot. Their replay starts from today.
+      if(!p.origin||!Number.isInteger(p.origin.day))p.origin=originOf(p);
       if(p.closed)p.running=false;
       businesses.set(p.id,p);
     }
@@ -5658,6 +5966,7 @@ function loadTrades(){
 function scheduleTrades(){
   if(businessTimer!==null)clearInterval(businessTimer);
   businessTimer=null;
+  if(typeof forecast!=="undefined"&&forecast)return;
   if(document.hidden||![...businesses.values()].some(p=>p.running))return;
   let lastTime=performance.now();
   businessTimer=setInterval(()=>{
@@ -5670,8 +5979,8 @@ function scheduleTrades(){
       let elapsed=(dayProgress.get(p.id)||0)+dt*p.speed;
       if(elapsed>=6000){
         elapsed-=6000;
-        settleDay(p,byId(p.id));changed=true;
-        if(p===venture){updateTradeBar();updateTradePin();if(p.closed){paintYear=-1;draw()}else layout();tradePulse(p.last.net)}
+        settleDay(p,byId(p.id));changed=true;tradeQuip(p);
+        if(p===venture){updateTradeBar();updateTradePin();if(p.closed)closeUp();else layout();tradePulse(p.last.net)}
       }
       dayProgress.set(p.id,elapsed);
       if(p===venture)$("#dayFill").style.transform="scaleX("+elapsed/6000+")";
@@ -5873,6 +6182,80 @@ function bake(tile) {
 }
 // The terrain is cached as 200 m tiles. Only a changed address
 // invalidates the cutaway. Year changes reuse all district geometry.
+// Scouting looks at the whole district at once. Buildings are lowered to thin
+// slabs, roads are widened and only recognised facilities keep some height.
+let flatPart=null, flatMesh=null;
+const flatView=()=>!!scouting?.flat;
+function bakeFlat(){
+  const raw=source,out=[],known=new Map(atlas().facilities.filter(f=>f.sure).map(f=>[f.p,f.kind]));
+  const tri=(x,y,h,u,v,g,b,c,d,k)=>out.push(x*2,y*2,h*2,u*2,v*2,g*2,b*2,c*2,d*2,(k>>16)|((k>>8&255)<<8),k&255);
+  for(let i=layers.Parks;i<layers["China Resources Tower"];i++){
+    const j=i*11,x=raw[j]/2,y=raw[j+1]/2,z=raw[j+2]/2,u=raw[j+3]/2,v=raw[j+4]/2,w=raw[j+5]/2,b=raw[j+6]/2,c=raw[j+7]/2,d=raw[j+8]/2;
+    if(i<layers.Streets){
+      const lake=i>=layers.Lakes;tri(x,y,.1,u,v,.1,b,c,.1,lake?0xa9ccc7:0xd3dcc0);
+    }else if(i<layers.Buildings){
+      const line=streetLinks.get(i);
+      if(!line)continue;
+      const [ax,ay,ex,ey,r]=line,dx=ex-ax,dy=ey-ay,L=Math.hypot(dx,dy);
+      if(L<1)continue;
+      const width=Math.min(26,4+r*.95),nx=-dy/L*width,ny=dx/L*width,main=r>13;
+      const h=main?.34:.26,k=main?0xfffdf6:0xf3efe4;
+      tri(ax+nx,ay+ny,h,ax-nx,ay-ny,h,ex-nx,ey-ny,h,k);tri(ax+nx,ay+ny,h,ex-nx,ey-ny,h,ex+nx,ey+ny,h,k);
+    }else{
+      const owner=groundOwners.get(i),kind=known.get(owner),site=tenants.has(owner);
+      const h=kind!=null?Math.max(9,topAt.get(owner)*1.2):site?3:1.6;
+      const rgb=kind!=null?zones[kind].color:null;
+      const tone=rgb?(((rgb[0]+510)/3|0)<<16)|(((rgb[1]+510)/3|0)<<8)|((rgb[2]+510)/3|0):site?0xfaf6ea:0xefece1;
+      if(z===w&&w===d){
+        tri(x,y,h,u,v,h,b,c,h,tone);
+        if(h>2)tri(x+h*.9,y+h*.5,.36,u+h*.9,v+h*.5,.36,b+h*.9,c+h*.5,.36,0xcfcbbb);
+      }else if(h>2&&z===w&&d-z>20){
+        const L=Math.hypot(u-x,v-y);
+        if(L<4)continue;
+        const k=tint(tone,.86-(v-y)/L*.05-(x-u)/L*.05);
+        tri(x,y,0,u,v,0,u,v,h,k);tri(x,y,0,u,v,h,x,y,h,k);
+      }
+    }
+  }
+  return new Float32Array(out);
+}
+function showFlat(){
+  if(!source)source=indexCity();
+  if(!flatPart)flatPart=bakeFlat();
+  if(m===flatPart)return;
+  m=flatPart;len=m.length;lastBounds=null;paintYear=-1;walkers.length=0;
+  if(!gl)return;
+  startRenderer();
+  if(!flatMesh)flatMesh=meshOf(m);
+  if(mesh&&mesh!==flatMesh){scene.remove(mesh);mesh.geometry.dispose()}
+  mesh=flatMesh;scene.add(mesh);
+}
+function startRenderer(){
+  if(renderer)return;
+  renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
+  renderer.setClearColor(0,0);
+  scene=new T.Scene();
+  cam=new T.OrthographicCamera(-1,1,1,-1,1,6000);
+  cam.up.set(0,0,1);
+  material=new T.ShaderMaterial({
+    vertexColors:true,side:T.DoubleSide,
+    vertexShader:"varying vec3 v;void main(){v=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:"varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}"
+  });
+}
+function meshOf(data){
+  const xyz=new Float32Array(data.length/11*9),colors=new Uint8Array(xyz.length);
+  for(let i=0,p=0;i<data.length;i+=11)for(let j=0;j<9;j++,p++){
+    xyz[p]=data[i+j]*0.5;colors[p]=j%3===0?data[i+9]&255:j%3===1?data[i+9]>>8:data[i+10];
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.BufferAttribute(xyz,3));
+  g.setAttribute("color",new T.BufferAttribute(colors,3,true));
+  const o=new T.Mesh(g,material);
+  // The flat district is larger than its bounding sphere check is worth.
+  o.frustumCulled=false;
+  return o;
+}
 let lastBounds, shopStart=0, shopGeometry, shopOffset=0, shopScale=1;
 function liftShop(scale){
   shopScale=scale;
@@ -5892,6 +6275,7 @@ function liftShop(scale){
   }
 }
 function prepareMesh(){
+  if(flatView())return showFlat();
   if(!source)source=indexCity();
   const moved=renderedSite!==focused;
   if(moved){currentStreet();renderedSite=focused}
@@ -5915,32 +6299,15 @@ function prepareMesh(){
   for(const part of parts){m.set(part,offset);offset+=part.length}
   m.set(shop,offset);
   if(!gl){if(opening)liftShop(shopScale);moveGuests(guestTime);return}
-  if(!renderer){
-    renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
-    renderer.setClearColor(0,0);
-    scene=new T.Scene();
-    cam=new T.OrthographicCamera(-1,1,1,-1,1,6000);
-    cam.up.set(0,0,1);
-    material=new T.ShaderMaterial({
-      vertexColors:true,side:T.DoubleSide,
-      vertexShader:"varying vec3 v;void main(){v=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader:"varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}"
-    });
-  }
-  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}
-  const xyz=new Float32Array(len/11*9),colors=new Uint8Array(xyz.length);
-  for(let i=0,p=0;i<len;i+=11)for(let j=0;j<9;j++,p++){
-    xyz[p]=m[i+j]*0.5;colors[p]=j%3===0?m[i+9]&255:j%3===1?m[i+9]>>8:m[i+10];
-  }
-  const g=new T.BufferGeometry();
-  g.setAttribute("position",new T.BufferAttribute(xyz,3));
-  g.setAttribute("color",new T.BufferAttribute(colors,3,true));
-  mesh=new T.Mesh(g,material);scene.add(mesh);
+  startRenderer();
+  if(mesh){scene.remove(mesh);if(mesh!==flatMesh)mesh.geometry.dispose()}
+  mesh=meshOf(m);scene.add(mesh);
   if(opening)liftShop(shopScale);
   moveGuests(guestTime);
 }
 
 const backend = gl ? "Three.js · WebGL 2" : "CPU · 软件光栅化";
+let scouting = null;
 const view = { x: 0, y: 0, a: 0.68, t: 0.6, z: 1 };
 let unit, base, W, H;
 let sx,
@@ -5955,7 +6322,7 @@ function prepare() {
   W = canvas.clientWidth;
   H = canvas.clientHeight;
   sx = W * (venture && H<=500 ? .296 : .5);
-  sy = venture ? tradeCenter() : H * .566;
+  sy = venture ? tradeCenter() : H * (scouting ? .566 + (scoutMiddle() - .566) * altitude() : .566);
   base = Math.max(W/1500, H/940, .63);
   unit = view.z * base;
   ca = Math.cos(view.a);
@@ -6071,10 +6438,11 @@ prepare();
 
 // A miniature on the selected building's centroid. All dimensions here are
 // illustrative. Neither the footprint nor the sign is a surveyed frontage.
-const shopInks=[0xb4492c,0x20605b,0x9f3531,0xcc7441];
+const shopInks=[0xb4492c,0x20605b,0x9f3531,0xcc7441,0x8a5a2b,0xb98a3a,0x3f6b4f,0x5b3a33,0x5f8a45,0x7a4a5e,0xb85573,0x335984];
 const walkers=[];
+let shutter=1;                                    // 0 open, 1 fully down, own shops only.
 const shopStyle=s=>tradeFace(s)||s.h[year]||historyOf(s,year).at(-1);
-const shopInk=s=>tradeFace(s)?parseInt(inks[venture.color].slice(1),16):shopInks[shopStyle(s)?.type]??0xb04b30;
+const shopInk=s=>tradeFace(s)?tint(parseInt(inks[venture.color].slice(1),16),venture.closed?.62:1):shopInks[shopStyle(s)?.type]??0xb04b30;
 function miniature(s){
   walkers.length=0;
   const out=[], [X,Y]=s.p, own=tradeFace(s),open=own?!own.closed:!!s.h[year], ink=shopInk(s);
@@ -6165,7 +6533,8 @@ function miniature(s){
   box(-11.6,-6.65,2,11.6,9.15,2.95,wood);
   // Shop window and shutter. An empty plot retains the previous sign.
   box(-10,-6.89,2.1,10,-6.54,9,dark);
-  if(open){
+  const falling=own?.closed&&shutter<1;
+  if(open||falling){
     for(let i=0;i<5;i++){
       const x=-9.65+i*3.95;
       box(x,-7,2.8,x+3.55,-6.9,8.5,i===3?0x4e6250:0xfabb68);
@@ -6176,8 +6545,14 @@ function miniature(s){
     box(-10,-7.8,4.5,2,-7.14,4.85,wood);
     for(let i=0;i<6;i++)box(-9+i*1.7,-7.48,4.85,-8.35+i*1.7,-7.1,5.6,0xffefd0);
     box(2.7,-7.2,4.4,3.1,-7,5.7,0xf1c675);
+    if(falling){
+      const low=8.8-6.7*shutter;
+      box(-9.8,-8.02,low,9.8,-7.92,8.8,0x7d8177);
+      for(let z=low+.3;z<8.6;z+=.56)box(-9.7,-8.1,z,9.7,-8.02,z+.18,0x9c9c8d);
+    }
   }else{
     box(-9.65,-7,2.1,9.65,-6.9,8.8,0x7d8177);
+    if(own)box(-4.9,-7.42,2.3,4.9,-7.3,5.5,0xf3e6c4);
     for(let i=0;i<11;i++)box(-9.6,-7.12,2.5+i*.56,9.6,-7,2.68+i*.56,0x9c9c8d);
     box(-1,-7.25,2.4,1,-7.06,2.75,0x494b41);
     box(4,-7.25,4.45,7,-7.1,6.55,0xeed9ac);
@@ -6311,15 +6686,24 @@ function fascia(s){
   const [px,py]=project(x,y-7.56,11.65);
   const k=unit/12;
   pen.transform(ca*k,sa*st*k,0,ct*k,px,py);
-  pen.fillStyle="#fff3d2";pen.textAlign="center";pen.textBaseline="middle";
+  pen.fillStyle=venture?.closed?"#b7a483":"#fff3d2";pen.textAlign="center";pen.textBaseline="middle";
   pen.font='900 31px "Microsoft YaHei",sans-serif';
   pen.fillText(Array.from(tenant?.name||"待 租").join(" "),0,0,228);
   pen.restore();
+  if(venture?.closed&&shutter===1){
+    // A handwritten lease notice, only on a shop the player has closed.
+    const [u,v]=project(x,y-7.44,4);
+    pen.save();pen.transform(ca*k,sa*st*k,0,ct*k,u,v);
+    pen.textAlign="center";pen.textBaseline="middle";pen.fillStyle="#9f3322";
+    pen.font='900 21px "Microsoft YaHei",sans-serif';pen.fillText("旺铺转让",0,-4);
+    pen.font='600 10px "Microsoft YaHei",sans-serif';pen.fillStyle="#5b4636";pen.fillText("虚拟经营 · 空转免谈",0,13);
+    pen.restore();
+  }
   const [a,b]=project(x+13.95,y-6.62,10.46);
   pen.save();pen.transform(ca*k,sa*st*k,0,ct*k,a,b);
   pen.font='bold 23px "Microsoft YaHei",sans-serif';
   pen.textAlign="center";pen.textBaseline="middle";pen.fillStyle="#35291f";
-  pen.fillText(tradeFace(s)?tradeTypes[tenant.k][2]:s.h[year]?["茶","啡","锅","甜"][tenant.type]:"休",0,0);
+  pen.fillText(tradeFace(s)?venture.closed?"休":tradeTypes[tenant.k][2]:s.h[year]?signs[tenant.type]:"休",0,0);
   pen.restore();
 }
 
@@ -6431,8 +6815,1263 @@ function placeContext(boxes){
   for(const [i,el] of contextMarks)if(!kept.has(i)){el.remove();contextMarks.delete(i)}
 }
 
+// Spatial model. Every number here is a simulation derived from the names,
+// positions and roads in the offline OSM snapshot. None of it was measured.
+const zones=[
+  {name:"办公与科技园",crowd:"上班族",color:[104,137,178]},
+  {name:"居民区",crowd:"居民",color:[124,162,116]},
+  {name:"学校与大学",crowd:"学生",color:[214,181,84]},
+  {name:"商业中心",crowd:"逛街客",color:[197,112,98]},
+  {name:"旅游与娱乐",crowd:"游客",color:[153,127,178]},
+  {name:"交通枢纽",crowd:"通勤客",color:[218,148,84]},
+  {name:"信息不足或低活跃",crowd:"",color:[150,151,145]}
+];
+const QUIET=6;
+const numberedBlock=/^(.{0,6}期)?.{0,4}?[\dA-Z一二三四五六七八九十-]+(栋|座|号楼|幢)[A-Z]?座?$/;
+function placeKind(n){
+  if(!n)return -1;
+  if(kindsOfPlace[3].match(n))return 5;
+  if(kindsOfPlace[0].match(n)||/幼儿园|书院|实验楼|研究生院/.test(n))return 2;
+  if(/世界之窗|欢乐谷|民俗|锦绣中华|美术馆|博物馆|剧院|剧场|影城|影院|海上世界|艺术|乐园|度假|体育|球馆|游泳|酒店|宾馆|文化中心/.test(n))return 4;
+  if(kindsOfPlace[2].match(n)||/市场|超市|百货|家居|食街|酒楼|天虹|沃尔玛|B&Q/.test(n))return 3;
+  if(kindsOfPlace[1].match(n)||/[苑阁轩居村府]\d*[栋座]?$|公馆|组团|名邸|豪庭/.test(n))return 1;
+  if(/大厦|科技|产业|创业|创新|研发|办公|软件|集团|银行|总部|孵化|写字楼|生态园|工业|厂房/.test(n))return 0;
+  return -1;
+}
+const CELL=100, GX=-8400, GY=-9800, GW=170, GH=208;
+const cellOf=(x,y)=>Math.max(0,Math.min(GH-1,Math.floor((y-GY)/CELL)))*GW+Math.max(0,Math.min(GW-1,Math.floor((x-GX)/CELL)));
+let atlasCache=null;
+// Kernel density on a 100 m grid. Influence is damped across a major road,
+// so the road network shapes the edges between neighbouring functions.
+function atlas(){
+  if(atlasCache)return atlasCache;
+  if(!source)source=indexCity();
+  const facilities=[],numbered=[];
+  roofs.forEach((p,i)=>{
+    const kind=placeKind(landmarks[i]);
+    if(kind>=0)facilities.push({name:landmarks[i],kind,p,sure:true});
+    else if(numberedBlock.test(landmarks[i]))numbered.push({name:landmarks[i],p});
+  });
+  const known=facilities.length,near=new Map();
+  for(let i=0;i<known;i++){
+    const f=facilities[i],k=Math.floor(f.p[0]/250)+":"+Math.floor(f.p[1]/250);
+    if(!near.has(k))near.set(k,[]);near.get(k).push(f);
+  }
+  // "3栋" says nothing about use. Borrow the nearest named complex.
+  for(const f of numbered){
+    const a=Math.floor(f.p[0]/250),b=Math.floor(f.p[1]/250),vote=[0,0,0];
+    for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of near.get(a+i+":"+(b+j))||[])
+      if(o.kind<3)vote[o.kind]+=Math.exp(-Math.hypot(o.p[0]-f.p[0],o.p[1]-f.p[1])/90);
+    const best=vote.indexOf(Math.max(...vote));
+    facilities.push({...f,kind:vote[best]>.03?best:1,sure:false});
+  }
+  const major=new Uint8Array(GW*GH),lanes=new Float32Array(GW*GH),built=new Float32Array(GW*GH);
+  const widths=roads.map(r=>r[4]).sort((a,b)=>a-b),wide=widths[Math.floor(widths.length*.9)]||1e9;
+  for(const [a,b,c,d,w] of roads){
+    const L=Math.hypot(c-a,d-b),n=Math.max(1,Math.ceil(L/50));
+    for(let i=0;i<n;i++){
+      const q=cellOf(a+(c-a)*(i+.5)/n,b+(d-b)*(i+.5)/n);
+      lanes[q]+=L/n*Math.min(2,w/12);
+      if(w>=wide)major[q]=1;
+    }
+  }
+  const field=Array.from({length:6},()=>new Float32Array(GW*GH));
+  const splat=(target,x,y,v,R,sigma,barrier)=>{
+    const a=Math.floor((x-GX)/CELL),b=Math.floor((y-GY)/CELL),from=cellOf(x,y);
+    for(let j=Math.max(0,b-R);j<=Math.min(GH-1,b+R);j++)for(let i=Math.max(0,a-R);i<=Math.min(GW-1,a+R);i++){
+      const d=Math.hypot(GX+(i+.5)*CELL-x,GY+(j+.5)*CELL-y);
+      let w=v*Math.exp(-d*d/(2*sigma*sigma));
+      if(barrier&&d>CELL){
+        const mid=((b+j)>>1)*GW+((a+i)>>1),q=j*GW+i;
+        if(major[mid]&&mid!==from&&mid!==q)w*=.55;
+      }
+      target[j*GW+i]+=w;
+    }
+  };
+  for(const f of facilities)splat(field[f.kind],f.p[0],f.p[1],f.sure?1:.3,5,190,true);
+  for(const p of roofs)splat(built,p[0],p[1],1,2,110,false);
+  const quantile=(a,q)=>{const v=[...a].sort((x,y)=>x-y);return v[Math.floor((v.length-1)*q)]||1e-6};
+  const here=all.map(s=>cellOf(s.p[0],s.p[1]));
+  const scale=field.map(f=>quantile(here.map(q=>f[q]).filter(v=>v>.02),.6));
+  const label=new Int8Array(GW*GH).fill(-1),second=new Int8Array(GW*GH).fill(-1);
+  for(let q=0;q<GW*GH;q++){
+    if(built[q]<.35)continue;
+    const v=field.map((f,k)=>f[q]/scale[k]),order=[0,1,2,3,4,5].sort((a,b)=>v[b]-v[a]);
+    label[q]=v[order[0]]<.42?QUIET:order[0];
+    if(label[q]!==QUIET&&v[order[1]]>.55&&v[order[1]]>v[order[0]]*.72)second[q]=order[1];
+  }
+  const roadCells=new Map();
+  for(const r of roads)for(let i=Math.floor((Math.min(r[0],r[2])-160)/200);i<=Math.floor((Math.max(r[0],r[2])+160)/200);i++)
+    for(let j=Math.floor((Math.min(r[1],r[3])-160)/200);j<=Math.floor((Math.max(r[1],r[3])+160)/200);j++){
+      const k=i+":"+j;if(!roadCells.has(k))roadCells.set(k,[]);roadCells.get(k).push(r);
+    }
+  const laneScale=quantile(here.map(q=>lanes[q]).filter(Boolean),.6);
+  return atlasCache={facilities,field,scale,label,second,lanes,laneScale,built,roadCells};
+}
+// Share of a group's day spent outdoors in the morning, noon, afternoon, night.
+const dayParts=["早","午","下午","晚"];
+const presence=[[.2,.42,.18,.2],[.24,.16,.2,.4],[.2,.3,.3,.2],[.04,.22,.3,.44],[.06,.26,.36,.32],[.36,.12,.14,.38]];
+const weekendCrowd=[.32,1.12,.35,1.5,1.7,.7], crowdSize=[5200,4200,3400,5200,3200,4300];
+const crowdPower=[1.15,.95,.65,1.12,1.1,.85];
+// Category x crowd, then category x part of the day. Design assumptions.
+const taste=[[.8,.5,1.1,1.1,.9,.5],[1.3,.35,.6,.8,.7,.6],[.6,.8,.6,1.1,.6,.2],[.4,.6,1.1,1.1,.9,.3],
+  [1.1,.8,.8,.6,.5,.7],[.8,1,.7,.8,.4,.9],[.4,1.2,.2,.9,.9,.2],[.6,.9,.8,.8,.6,.2],[1.4,.4,.5,.6,.3,.3],
+  [.5,1.2,.5,.6,.3,.9],[.6,.9,.4,1,.6,.5],[.5,.6,1.1,.9,.7,.2],[.7,.7,.7,.7,.7,.7]];
+const hours=[[.15,.8,1.3,1],[1.3,1.1,1,.3],[0,.5,.2,1.6],[.05,.5,1.2,1.2],[.7,1.5,.4,1],[1.4,.6,1,1],[1.6,1.1,.3,.2],
+  [0,.1,.2,1.9],[.3,1.7,.4,.8],[.1,.5,.7,1.5],[.3,.6,1,1],[.1,.6,1.3,1.1],[.6,1,.8,1]];
+const priceTier=[.3,.5,.8,.4,.35,.45,.72,.75,.62,.5,.78,.5,.5];
+const siteCache=new Map();
+function siteProfile(s){
+  let o=siteCache.get(s.id);
+  if(o)return o;
+  const A=atlas(),q=cellOf(s.p[0],s.p[1]);
+  const mix=A.field.map((f,k)=>f[q]/(f[q]+A.scale[k]));
+  const lane=A.lanes[q]/(A.lanes[q]+A.laneScale);
+  let road=1e9,width=0;
+  for(const [a,b,c,d,w] of A.roadCells.get(Math.floor(s.p[0]/200)+":"+Math.floor(s.p[1]/200))||[]){
+    const dx=c-a,dy=d-b,L=dx*dx+dy*dy;
+    const t=L?Math.max(0,Math.min(1,((s.p[0]-a)*dx+(s.p[1]-b)*dy)/L)):0;
+    const n=Math.hypot(a+t*dx-s.p[0],b+t*dy-s.p[1]);
+    if(n<road){road=n;width=w}
+  }
+  const people=crowdSize.map((n,g)=>n*mix[g]);
+  people[5]=crowdSize[5]*(.62*mix[5]+.38*lane);
+  people[1]+=260;                                    // Background residents, unknown is not empty.
+  const total=people.reduce((a,b)=>a+b,0);
+  const wealth=Math.pow(districts[s.r][4]/13000,.35);
+  const spend=people.reduce((a,n,g)=>a+n*crowdPower[g],0)/total*wealth;
+  // Frontage: distance to the nearest mapped road and how wide that road is.
+  const visibility=Math.min(1.18,.68+.34*Math.exp(-road/45)+.16*Math.min(1,width/16));
+  let changes=0,vacant=0;
+  for(let t=0;t<5;t++){if(s.h[t-1]&&s.h[t]!==s.h[t-1])changes++;if(!s.h[t])vacant++}
+  o={mix,people,total,spend,visibility,road,width,access:.55*mix[5]+.45*lane,zone:Math.max(0,A.label[q]<0?QUIET:A.label[q]),
+    also:A.second[q],changes,vacant,need:[]};
+  siteCache.set(s.id,o);return o;
+}
+const afford=(k,spend)=>1/(1+Math.exp((priceTier[k]-.62*spend)*4.5));
+// People with a plausible reason to buy, per crowd, on an ordinary weekday.
+function siteNeed(s,k){
+  const o=siteProfile(s);
+  return o.need[k]||(o.need[k]=o.people.map((n,g)=>n*taste[k][g]*presence[g].reduce((a,v,t)=>a+v*hours[k][t],0)));
+}
+const crowdDay=(g,weekend,holiday)=>(weekend?weekendCrowd[g]:1)*(g===2&&holiday?.45:1);
+const calibration=[];
+// One constant per category. The median address reproduces the category's
+// baseline demand, every other address differs only through the chain above.
+function conversionBase(k){
+  if(calibration[k])return calibration[k];
+  const v=all.map(s=>{
+    const o=siteProfile(s),n=siteNeed(s,k);
+    return n.reduce((a,x,g)=>a+x*(5+2*weekendCrowd[g])/7,0)*afford(k,o.spend)*o.visibility;
+  }).sort((a,b)=>a-b);
+  return calibration[k]=tradeTypes[k][8]*1.12/v[Math.floor(v.length/2)];
+}
+function placeDemand(p,s,{weekend,holiday}){
+  const o=siteProfile(s),need=siteNeed(s,p.k);
+  let footfall=0,target=0;
+  for(let g=0;g<6;g++){const c=crowdDay(g,weekend,holiday);footfall+=o.people[g]*c;target+=need[g]*c}
+  return {footfall,target,effective:target*afford(p.k,o.spend),
+    conversion:conversionBase(p.k)*o.visibility,sensitivity:1.45*Math.max(.7,1.5-.5*o.spend)};
+}
+const strongest=s=>{const o=siteProfile(s);return o.people.indexOf(Math.max(...o.people))};
+function nearFacilities(s,r=500){
+  const seen=new Set();
+  return atlas().facilities.map(f=>({...f,d:Math.round(Math.hypot(f.p[0]-s.p[0],f.p[1]-s.p[1]))}))
+    .filter(f=>f.sure&&f.d<=r).sort((a,b)=>a.d-b.d).filter(f=>!seen.has(f.name)&&seen.add(f.name));
+}
+// Average-day estimate for planning. It uses the same chain as settleDay but
+// leaves out weather, luck and incidents, and says so in the interface.
+function evaluate(s,plan){
+  const p={...plan,id:s.id};
+  const rivals=rivalsAt(p,s,40),{share}=competition(1,rivals);
+  let demand=0,footfall=0,effective=0;
+  for(const [weekend,n] of [[false,5],[true,2]]){
+    const c=placeDemand(p,s,{weekend});
+    const price=Math.exp(c.sensitivity*(1-p.price/tradeTypes[p.k][3]));
+    demand+=n/7*c.effective*share*c.conversion*Math.min(1.65,price)*contract(p).lift;
+    footfall+=n/7*c.footfall;effective+=n/7*c.effective;
+  }
+  // Quote the crew size that this level of demand can support.
+  const quote=crew=>{const b=shopBudget({...p,crew},s.rent);return {...b,crew,day:Math.min(demand*.9,b.capacity)*unitMargin(p)-b.fixed/26}};
+  const {fixed,initial,capacity,target,equipment,crew}=[0,1,2,3].map(quote).sort((a,b)=>b.day-a.day)[0];
+  const o=siteProfile(s),margin=unitMargin(p),daily=fixed/26;
+  const net=Math.min(demand*.9,capacity)*margin-daily-210;
+  const stress=Math.min(demand*.62,capacity)*margin-daily-210;
+  const safety=initial<0?0:stress>=0?999:Math.floor(initial/-stress);
+  const fit=siteNeed(s,p.k).reduce((a,b)=>a+b,0)/o.total;
+  const risk=Math.max(0,Math.min(1,.42*Math.min(1,target/Math.max(1,demand)/1.6)+.24*(1-share)/.6+
+    .2*Math.min(1,daily/900)+.14*(1-Math.min(1,safety/150))));
+  return {s,demand,footfall,effective,share,rivals,fixed,initial,capacity,target,equipment,net,safety,fit,risk,crew,
+    coverage:Math.min(demand,capacity)/target};
+}
+function newVacancies(center,range){
+  return all.filter(s=>!s.h[4]&&!businesses.has(s.id)&&Math.hypot(s.p[0]-center[0],s.p[1]-center[1])<range);
+}
+// Three deliberately different briefs over the same estimates.
+function recommend(plan,center){
+  let pool=newVacancies(center,2600);
+  if(pool.length<12)pool=newVacancies(center,20000);
+  const list=pool.map(s=>evaluate(s,plan)).filter(o=>o.initial>=0);
+  if(!list.length)return [];
+  const rank=f=>{const v=list.map(f).sort((a,b)=>a-b);return o=>{
+    let a=0,b=v.length,x=f(o);while(a<b){const m=(a+b)>>1;v[m]<x?a=m+1:b=m}return a/v.length}};
+  const rent=rank(o=>o.fixed),flow=rank(o=>o.footfall),safe=rank(o=>o.safety),cover=rank(o=>o.coverage),
+    gain=rank(o=>o.net),churn=rank(o=>siteProfile(o.s).changes),fight=rank(o=>1-o.share);
+  const briefs=[
+    ["稳健经营","固定成本低，现金撑得久",o=>1.3*cover(o)+safe(o)+.9*(1-rent(o))],
+    ["富贵险中求","人多，租金也高",o=>1.2*flow(o)+rent(o)+1.1*gain(o)],
+    ["逆天改命","换店频繁，竞争激烈",o=>1.3*churn(o)+fight(o)+.6*(1-cover(o))]
+  ];
+  const chosen=[];
+  for(const [title,why,score] of briefs){
+    const next=list.filter(o=>chosen.every(c=>Math.hypot(c.s.p[0]-o.s.p[0],c.s.p[1]-o.s.p[1])>160))
+      .sort((a,b)=>score(b)-score(a)||a.s.id-b.s.id)[0];
+    if(next)chosen.push({...next,title,why});
+  }
+  return chosen;
+}
+
+// Fast forecasts. They step the same settleDay as live play, one day at a
+// time, on a copy. The save only changes when the player adopts the result.
+const horizonCap=3*yearLength;
+const policies=[
+  {name:"保守经营",note:"人手吃紧才招工，常做检修，亏损见底就止损",hireAt:.25,fireAt:.45,reserve:30,topup:false},
+  {name:"正常经营",note:"看需求增减人手，被分流时维护熟客，最多补资一次",hireAt:.15,fireAt:.4,reserve:15,topup:true},
+  {name:"激进扩张",note:"提前招人，持续投放，最多补资一次",hireAt:.05,fireAt:.2,reserve:5,topup:true},
+  {name:"不信邪，继续坚持",note:"什么都不改，补资一次，撑到现金耗尽",topup:true}
+];
+function policyStep(p,site){
+  const n=p.policy,rule=policies[n];
+  if(!rule||p.closed)return;
+  if(p.cash<0){
+    if(rule.topup&&decide(p,"fund",loanCap,"auto"))return;
+    if(!p.closed)decide(p,"retire",rule.topup?"现金耗尽，已无补资额度":"现金耗尽，按保守策略不再补资","auto");
+    return;
+  }
+  if(n===3)return;
+  const week=p.log.slice(-7),sum=i=>week.reduce((a,r)=>a+r[i],0);
+  const daily=shopBudget(p,site.rent).fixed/26;
+  if(n===0&&p.day>=21&&week.length===7&&sum(1)<0&&p.cash<12*daily){
+    decide(p,"retire","保守策略主动止损","auto");return;
+  }
+  if(p.day%7||week.length<7)return;
+  const unmet=1-sum(4)/Math.max(1,sum(3)),util=sum(4)/Math.max(1,sum(5)),split=sum(9)/7/100;
+  const extra=shopBudget({...p,crew:p.crew+1},site.rent).capacity-shopBudget(p,site.rent).capacity;
+  const worth=Math.min(extra,(sum(3)-sum(4))/7)*unitMargin(p)>pay/26;
+  if(unmet>rule.hireAt&&p.crew<maxCrew&&p.cash>rule.reserve*daily&&(worth||n===2))decide(p,"crew",p.crew+1,"auto");
+  else if(util<rule.fireAt&&p.crew>0)decide(p,"crew",p.crew-1,"auto");
+  let next=0;
+  if(n===0)next=split>.35?1:p.log.at(-1)[7]>0||week.some(r=>r[7]>1500)?4:0;
+  if(n===1)next=split>.3?1:util<.55&&p.cash>30*daily?3:0;
+  if(n===2)next=split>.42?2:3;
+  decide(p,"strategy",next,"auto");
+}
+function stepDay(p,site){
+  settleDay(p,site);
+  policyStep(p,site);
+}
+function beginRun(p,policy){
+  const run=copy(p);
+  delete run.lab;
+  run.decisions||=[];run.log||=[];run.events||=[];
+  if(run.closed)return run;
+  run.wasRunning=p.running;
+  decide(run,"policy",policy);
+  if(run.cash<0)policyStep(run,byId(run.id));
+  if(!run.closed)run.running=true;
+  return run;
+}
+function endRun(run){
+  if(!run.closed){
+    decide(run,"policy",null);
+    if(run.wasRunning===false&&run.cash>=0)run.running=false;
+  }
+  run.policy=null;delete run.wasRunning;
+  return run;
+}
+const horizonOf=(p,days)=>days==="life"?Math.max(p.day,horizonCap):p.day+days;
+function forecastNow(p,site,days,policy){
+  const run=beginRun(p,policy),until=horizonOf(p,days);
+  while(!run.closed&&run.day<until&&run.running)stepDay(run,site);
+  return endRun(run);
+}
+// Yield between slices so cancelling works and the page stays responsive.
+async function forecastLater(p,site,days,policy,token){
+  const run=beginRun(p,policy),until=horizonOf(p,days);
+  while(!run.closed&&run.day<until&&run.running){
+    for(let i=0;i<60&&!run.closed&&run.day<until&&run.running;i++)stepDay(run,site);
+    await new Promise(r=>setTimeout(r));
+    if(token.cancelled)return null;
+  }
+  return endRun(run);
+}
+// Rebuild a shop from its opening snapshot. Manual choices are replayed on
+// their original day, automatic policies are run again. A change alters one
+// decision and leaves the seed, and so the shared shocks, untouched.
+function replay(p,change={},until=p.day,keepExit=false){
+  const o=copy(p.origin);
+  let site=change.site||byId(o.id),run=o;
+  if(o.day===0){
+    const plan={...o,...(change.plan||{}),id:site.id};
+    const issue=planIssue(plan,site.rent);
+    if(issue)return {issue};
+    run=startTrading(plan,site);
+  }else if(change.site||change.plan)return {issue:"这家店开在旧版存档，缺少开业快照"};
+  for(const k of ["log","events","decisions"])run[k]=[];
+  run.lab=change.lab;run.policy=null;
+  if(change.strategy!=null)run.strategy=change.strategy;
+  const script=(p.decisions||[]).filter(d=>d.by!=="auto");
+  const crew=n=>Math.max(0,n+(change.crew||0));
+  if(change.crew)run.crew=crew(run.crew);
+  let i=0;
+  const apply=()=>{
+    for(;i<script.length&&script[i].day<=run.day;i++){
+      const {type,value}=script[i];
+      if(type==="retire"&&!keepExit)continue;
+      if(type==="strategy"&&change.strategy!=null)continue;
+      if(type==="policy"){if(change.policy==null)run.policy=value;continue}
+      decide(run,type,type==="crew"?crew(value):value);
+      if(run.closed)return;
+    }
+  };
+  if(change.policy!=null)run.policy=change.policy;
+  run.running=run.cash>=0;
+  apply();
+  while(!run.closed&&run.day<until){
+    // Past the recorded history an unattended shop follows the normal plan.
+    if(run.cash<0){
+      if(keepExit&&run.policy==null)break;
+      const held=run.policy;
+      if(run.policy==null)run.policy=1;
+      policyStep(run,site);run.policy=held;
+      if(run.closed)break;
+    }
+    run.running=true;
+    stepDay(run,site);
+    apply();
+  }
+  return run;
+}
+
+// Accounting, endings and explanations. Everything is read from the ledger
+// or measured by a replay that changes one thing.
+function finances(p,site){
+  const b=p.book||{from:0,revenue:0,raw:0,overhead:0,loss:0,franchise:0,outreach:0,interest:0};
+  const c=p.capital||{equipment:tradeTypes[p.k][5],deposit:2*site.rent,entry:contract(p).entry};
+  const invested=c.equipment+c.deposit+c.entry;
+  // Assumptions: leaving within a year forfeits one month of deposit, and
+  // used equipment sells for 25% of its cost.
+  const deposit=p.day<yearLength?c.deposit/2:c.deposit,resale=Math.round(c.equipment*.25);
+  const recover=deposit+resale;
+  // Cash already contains the trading result, so nothing is added twice.
+  const final=p.cash+recover-p.budget-p.topups;
+  return {...b,...c,invested,gross:b.revenue-b.raw,trading:p.net,depositBack:deposit,resale,recover,final,
+    roi:final/invested,partial:b.from>0};
+}
+function recent(p,n=26){
+  const v=(p.log||[]).slice(-n),mean=i=>v.length?v.reduce((a,r)=>a+r[i],0)/v.length:0;
+  return {n:v.length,net:mean(1),demand:mean(3),served:mean(4),capacity:mean(5),diversion:mean(9)/100,
+    unmet:mean(3)?1-mean(4)/mean(3):0,util:mean(5)?mean(4)/mean(5):0};
+}
+function ending(p,site){
+  const f=finances(p,site),r=recent(p),o=siteProfile(site);
+  const rentPaid=p.day/26*site.rent,log=p.log||[];
+  const avg=(a,b)=>{const v=log.slice(a,b);return v.reduce((x,y)=>x+y[8],0)/Math.max(1,v.length)};
+  const say=(key,why)=>({key,why,failed:p.closed});
+  // Rivals only count as the cause when the undivided demand could have paid the bills.
+  const undivided=r.demand/Math.max(.05,1-r.diversion),needed=shopBudget(p,site.rent).fixed/26/Math.max(1,unitMargin(p));
+  if(p.closed){
+    if(p.day<=14)return say("光速闭店","第 "+p.day+" 天就关门了");
+    const extra=f.franchise+f.entry+(p.deal===2?18000:0);
+    if(p.deal>0&&extra>.3*(extra+f.loss+f.overhead))return say("加盟踩坑","加盟相关支出共 ¥"+fmt(extra));
+    if(r.diversion>=.36&&undivided>=needed)return say("被竞品挤出市场","最后 "+r.n+" 天平均被分走 "+Math.round(100*r.diversion)+"% 的需求");
+    if(log.length>28&&avg(0,7)>1.5*avg(-14))return say("开业即巅峰","最后两周的日均营业额只有开业首周的 "+Math.round(100*avg(-14)/avg(0,7))+"%");
+    if(f.gross>0&&rentPaid>.5*f.gross)return say("给房东打工","房租约占累计毛利的 "+Math.round(100*rentPaid/f.gross)+"%");
+    return say("现金流断裂","营业现金撑到第 "+p.day+" 天");
+  }
+  if(p.day<26)return say("还在营业","营业 "+p.day+" 天，现在下结论还早");
+  const month=26*r.net;
+  if(r.net>0&&p.net>0){
+    if(p.day>=yearLength&&p.regulars>=10&&(o.zone===1||o.also===1))return say("社区老店","开满一年，熟客撑起了日常生意");
+    if(r.util>=.9&&r.demand>r.served*1.05)return say("区域热门店","近 "+r.n+" 天平均接单率 "+Math.round(100*r.util)+"%，还有客人没接住");
+    return say("稳定盈利","近 "+r.n+" 天平均每天净流入 ¥"+fmt(r.net));
+  }
+  if(r.net<0&&f.gross>0&&rentPaid>.5*f.gross)return say("给房东打工","仍在营业，房租约占累计毛利的 "+Math.round(100*rentPaid/f.gross)+"%");
+  return say("勉强维持","仍在营业，近 "+r.n+" 天折合每月"+(month<0?"流出":"流入")+" ¥"+fmt(Math.abs(month)));
+}
+const bestVacancyNear=(p,site)=>{
+  const list=newVacancies(site.p,1500).filter(s=>s!==site).map(s=>evaluate(s,p.origin)).filter(o=>o.initial>=0);
+  return list.sort((a,b)=>b.net-a.net||a.s.id-b.s.id)[0]?.s;
+};
+// One decision per line. The remaining inputs, including the seed, stay put.
+function whatIfs(p,site){
+  const o=p.origin,items=[];
+  const add=(label,change,note="")=>items.push({label,change,note});
+  if(o.day===0){
+    if(p.deal>0)add("不加盟",{plan:{deal:0}},"同一间铺，自营");
+    const move=bestVacancyNear(p,site);
+    if(move)add("换到"+addr(move),{site:move},"1.5 公里内估算最好的空铺");
+    const other=tradeTypes.slice(0,customType).map((t,k)=>({k,e:evaluate(site,{...newPlan(site,k,p.budget),deal:p.deal})}))
+      .filter(x=>x.k!==p.k&&x.e.initial>=0).sort((a,b)=>b.e.net-a.e.net)[0];
+    if(other)add("改开"+tradeTypes[other.k][0],{plan:{k:other.k,kind:tradeTypes[other.k][0],price:tradeTypes[other.k][3],materials:tradeTypes[other.k][4]}},"按该品类默认价格和成本");
+    add("售价提高一成",{plan:{price:Math.max(p.materials+1,Math.round(o.price*1.1))}});
+    const low=Math.round(o.price*.9);
+    if(low>p.materials)add("售价降低一成",{plan:{price:low}});
+  }
+  if((p.log||[]).some(r=>r[11]>0)||o.crew>0)add("少雇一个人",{crew:-1},"每个时段都少一名雇员");
+  const used=(p.decisions||[]).filter(d=>d.type==="policy"&&d.value!=null).at(-1)?.value;
+  for(const k of [0,1])if(k!==used)add("全程"+policies[k].name,{policy:k},"从开业起自动执行");
+  return items;
+}
+function compareRuns(p,site){
+  const until=p.closed?horizonCap:p.day,baseEnd=finances(p,site).final;
+  return whatIfs(p,site).map(item=>{
+    const place=item.change.site||site,run=replay(p,item.change,until);
+    if(run.issue)return {...item,issue:run.issue};
+    const same=run.day>p.day?replay(p,item.change,p.day):run;
+    const f=finances(same,place),r=recent(run),was=recent(p);
+    const mine=finances(p,site),reasons=[];
+    const diff=(name,a,b,good)=>{if(Math.abs(a-b)>400)reasons.push([Math.abs(a-b),name+(a>b?"多":"少")+" ¥"+fmt(Math.abs(a-b))])};
+    diff("毛利",f.gross,mine.gross);diff("固定成本",f.overhead,mine.overhead);diff("加盟支出",f.franchise+f.entry,mine.franchise+mine.entry);
+    diff("事件损失",f.loss,mine.loss);diff("开店设备",f.equipment,mine.equipment);diff("推广与维护",f.outreach,mine.outreach);
+    reasons.sort((a,b)=>b[0]-a[0]);
+    return {...item,run,days:run.day,capped:!run.closed&&run.day>=until,alive:!run.closed,day:same.day,
+      cash:same.cash-p.cash,profit:f.final-baseEnd,risk:biggestRisk(run,place),
+      why:reasons.slice(0,2).map(x=>x[1]).join("，")||"主要账目几乎没有变化"};
+  });
+}
+function biggestRisk(p,site){
+  const r=recent(p),f=finances(p,site);
+  const share=[["竞品分流",r.diversion],["固定成本",f.gross>0?f.overhead/f.gross*.45:.9],
+    ["突发事件",f.gross>0?f.loss/f.gross:.5],["接不住订单",r.unmet]];
+  return share.sort((a,b)=>b[1]-a[1])[0][0];
+}
+// Remove one outside pressure and replay. Effects overlap, so they are shown
+// as separate measurements and never forced to add up to 100%.
+function pressures(p,site){
+  if(!p.origin)return [];
+  const base=finances(p,site).final;
+  return [["附近竞品",{noRivals:true}],["突发事件",{noEvents:true}]].map(([name,lab])=>{
+    const run=replay(p,{lab},p.day);
+    return {name,gain:finances(run,site).final-base};
+  }).sort((a,b)=>b.gain-a.gain);
+}
+
+// Original remarks. Each one carries its own condition over real ledger
+// facts, and jokes about decisions, never about the person making them.
+const pct=n=>Math.round(100*n)+"%";
+function siteFacts(e){
+  const s=e.s,o=siteProfile(s);
+  return {stage:"site",k:e.k,kind:kinds[e.k]||"这门生意",rent:s.rent,footfall:e.footfall,effective:e.effective,ratio:e.effective/e.footfall,
+    target:e.target,demand:e.demand,cover:e.coverage,share:e.share,rivals:e.rivals.filter(r=>r.direct).length,twins:market(s).filter(r=>r.type===e.k&&r.d<=300).length,
+    changes:o.changes,vacant:o.vacant,zone:o.zone,also:o.also,road:o.road,access:o.access,spend:o.spend,safety:e.safety,initial:e.initial,crew:e.crew,taken:!!s.h[4],last:historyOf(s,4).at(-1)?.name,near:nearFacilities(s,300).length};
+}
+function shopFacts(p,site){
+  const f=finances(p,site),r=recent(p),o=siteProfile(site),log=p.log||[],ev=p.events||[],end=ending(p,site);
+  const did=(type,by)=>(p.decisions||[]).filter(d=>d.type===type&&(!by||d.by===by));
+  const crews=did("crew"),sum=i=>log.reduce((a,x)=>a+x[i],0);
+  const rivals=rivalsAt(p,site,p.day),names=new Set(ev.map(e=>e.event));
+  return {p,k:p.k,kind:p.kind,name:p.name,day:p.day,crew:p.crew,price:p.price,cost:p.materials,margin:p.price-p.materials,unit:unitMargin(p),
+    rent:site.rent,rentPaid:p.day/26*site.rent,net:p.net,cash:p.cash,budget:p.budget,topups:p.topups,orders:p.orders,gross:f.gross,final:f.final,
+    invested:f.invested,equipment:f.equipment,loss:f.loss,franchise:f.franchise,entry:f.entry,fees:f.franchise+f.entry,outreach:f.outreach,
+    deal:p.deal||0,strategy:p.strategy||0,served:r.served,demand:r.demand,capacity:r.capacity,util:r.util,unmet:r.unmet,split:r.diversion,avg:r.net,
+    zone:o.zone,footfall:o.total,changes:o.changes,rivals:rivals.length,direct:rivals.filter(x=>x.direct).length,near:Math.min(...rivals.map(x=>x.d),9999),
+    events:ev.length,big:ev.reduce((a,e)=>e.charge>(a?.charge||0)?e:a,null),had:n=>names.has(n),group:g=>ev.filter(e=>e.group===g).length,
+    hires:crews.filter((d,i)=>d.value>(i?crews[i-1].value:p.origin?.crew||0)).length,fires:crews.filter((d,i)=>d.value<(i?crews[i-1].value:p.origin?.crew||0)).length,
+    turns:did("strategy").length,policy:(p.decisions||[]).filter(d=>d.type==="policy"&&d.value!=null).at(-1)?.value,
+    lostOrders:sum(3)-sum(4),bestDay:log.reduce((a,x)=>x[1]>(a?.[1]??-1e9)?x:a,null),worstDay:log.reduce((a,x)=>x[1]<(a?.[1]??1e9)?x:a,null),
+    regulars:p.regulars,regularsLost:p.regulars===0&&p.day>30,closed:!!p.closed,retired:!!p.retired,reason:p.closeReason||"",ending:end.key,wages:sum(11)*pay/26,
+    weekdays:log.length,red:log.filter(x=>x[1]<0).length,past:(p.past||[]).length};
+}
+const remarks=[];
+const say=(stage,rows)=>rows.forEach(([test,text])=>remarks.push({id:remarks.length,stage,test,text}));
+say("site",[
+ [f=>f.footfall>11000&&f.ratio<.28,f=>"这里每天约有 "+fmt(f.footfall)+" 人次经过，想买"+f.kind+"的只占 "+pct(f.ratio)+"。剩下的人是来锻炼的。"],
+ [f=>f.footfall>12500&&f.cover<1,()=>"人确实多。可惜房东也数过了。"],
+ [f=>f.footfall<4500,f=>"门前很安静，适合"+f.kind+"，更适合思考为什么要开"+f.kind+"。"],
+ [f=>f.changes>=4,f=>"五年换了 "+f.changes+" 次招牌。这间铺最稳定的业务是印招牌。"],
+ [f=>f.changes===3,()=>"五年三次易主，卷帘门的手感应该相当顺滑。"],
+ [f=>f.changes===0&&f.taken,()=>"五年没换过老板。要么生意好，要么脾气好。"],
+ [f=>f.vacant>=3,f=>"五年里空了 "+f.vacant+" 年，它可能只是在等一个不看记录的人。"],
+ [f=>f.rent>19000&&f.cover<1.1,f=>"月租 ¥"+fmt(f.rent)+"，你还没开门，已经有人提前盈利了。"],
+ [f=>f.rent>19000&&f.cover>=1.4,f=>"月租 ¥"+fmt(f.rent)+"，贵，但账算得过来。先别高兴，房东也会算账。"],
+ [f=>f.rent<8000&&f.footfall<6500,()=>"租金很便宜。便宜通常是有原因的，原因就在门口，没人。"],
+ [f=>f.rent<9000&&f.cover>1.4,()=>"租金低，需求够。这种铺子不太上镜，但比较活得下去。"],
+ [f=>f.twins>=4,f=>"300 米内已有 "+f.twins+" 家同行。你管这叫氛围，他们管这叫围观。"],
+ [f=>f.twins===0&&f.demand<f.target,f=>"附近没有同行。有时候是蓝海，有时候是大家都算过了。"],
+ [f=>f.twins===0&&f.cover>1.5,()=>"附近没有同行，需求也够。请控制住告诉朋友的冲动。"],
+ [f=>f.share<.55,f=>"扣掉对手，你能摸到的需求剩 "+pct(f.share)+"。蛋糕很大，叉子很多。"],
+ [f=>f.zone===0&&f.k===2,()=>"在写字楼脚下卖火锅，中午没人敢带着味道回去开会。"],
+ [f=>f.zone===0&&f.k===1,()=>"办公区卖咖啡，需求真实存在，同行也真实存在。"],
+ [f=>f.zone===0,()=>"这里的繁荣按工作日计算，周末会突然想起来自己是办公区。"],
+ [f=>f.zone===1&&f.k===1,()=>"居民区的咖啡需求，往往败给家里那台积灰的咖啡机。"],
+ [f=>f.zone===1&&f.k===9,()=>"居民区卖卤味，晚饭前那一小时会决定你的一天。"],
+ [f=>f.zone===1,()=>"街坊生意来得慢，走得也慢。急着暴富的话，这里会教你耐心。"],
+ [f=>f.zone===2&&f.spend<.85,()=>"学生很多，预算很少，对第二杯半价的理解比你深。"],
+ [f=>f.zone===2,()=>"学校旁边一年有两个假期，房租没有。"],
+ [f=>f.zone===3&&f.cover<1,()=>"商业中心什么都有，包括比你更懂商业中心的人。"],
+ [f=>f.zone===4,()=>"游客周末来，平日不来，好评来自外地，差评也来自外地。"],
+ [f=>f.zone===5,()=>"交通枢纽的客人都在赶时间，你的装修他们打算下辈子欣赏。"],
+ [f=>f.zone===6,()=>"底图对这里了解不多。没有数据不等于没有人，也不等于有。"],
+ [f=>f.road>60,()=>"离主路有点远。熟客找得到，新客得先迷路。"],
+ [f=>f.initial>=0&&f.initial<20000,f=>"开业后只剩 ¥"+fmt(f.initial)+"。这笔钱的专业名称叫侥幸。"],
+ [f=>f.initial<0,()=>"钱还不够交押金，现实提前帮你做了一次风控。"],
+ [f=>f.cover>1.8,f=>"预计需求远超保本线，纸面上很美。纸面不下雨。"],
+ [f=>f.cover>1.05&&f.cover<=1.3,()=>"预计刚好过保本线。一场雨的距离。"],
+ [f=>f.cover<.6,f=>"保本要 "+f.target+" 单，估算只有 "+fmt(f.demand)+" 单。差额建议用梦想填。"],
+ [f=>f.crew>=2,f=>"要接住这里的客人得请 "+f.crew+" 个人。先学排班，再学拉花。"],
+ [f=>f.near===0,()=>"300 米内没有可识别的设施，你会成为这里的第一个地标。"],
+ [f=>f.last&&!f.taken,f=>"上一家叫「"+f.last+"」。它的离场原因没人知道，墙上的钉子孔还在。"],
+ [()=>true,()=>"账面上没什么特别的毛病。大多数铺子签约那天都这样。"]
+]);
+say("open",[
+ [f=>f.deal===2,()=>"加盟费很低，承诺很满。两者的差额会在第二天寄到。"],
+ [f=>f.deal===1&&f.entry>.15*f.budget,f=>"加盟费先花掉预算的 "+pct(f.entry/f.budget)+"，品牌的第一单生意就是你。"],
+ [f=>f.deal===1,()=>"现在你有了总部。以后做决定的人多了，付钱的人没变。"],
+ [f=>f.cash<30000,f=>"开门时手里还有 ¥"+fmt(f.cash)+"。花篮很大，现金流很小。"],
+ [f=>f.crew>=2&&f.day<8,f=>"第一天就有 "+f.crew+" 名雇员，客人还没来，热闹先有了。"],
+ [f=>f.crew===0&&f.capacity<45,()=>"自己守店，老板、员工和质检都已到岗，三个人挤在一件围裙里。"],
+ [f=>f.unit<8,f=>"每单到手 ¥"+f.unit.toFixed(1)+"，请以量取胜，并祈祷有量。"],
+ [f=>f.price>1.3*tradeTypes[f.k][3],()=>"定价很有自信。接下来看看街坊有没有。"],
+ [f=>f.price<.8*tradeTypes[f.k][3],()=>"定价很亲民，亲到房东都有点担心。"],
+ [f=>f.past>=2,f=>"这是你在原址的第 "+(f.past+1)+" 块招牌，做招牌的师傅已经给你打折了。"],
+ [f=>f.past===1,()=>"原址再来一次。墙没变，希望账变了。"],
+ [f=>f.changes>=4,()=>"卷帘门升起来了。它对这个动作并不陌生。"],
+ [f=>f.k===11,()=>"开书店的人都说不图赚钱，账本会帮忙实现这个愿望。"],
+ [f=>f.k===10,()=>"鲜花的保质期比大多数商业计划短，但更诚实。"],
+ [()=>true,()=>"招牌挂正了。从现在起，每天早上房租都比你先醒。"]
+]);
+say("run",[
+ [f=>f.crew>=2&&f.util<.45,f=>"每天卖出约 "+fmt(f.served)+" 单，成功为 "+(f.crew+1)+" 个人创造了发呆的机会。"],
+ [f=>f.crew>=1&&f.util<.35,f=>"接单率 "+pct(f.util)+"，店员和你都很闲，只有工资在认真上班。"],
+ [f=>f.unmet>.35&&f.crew<3,f=>"有 "+pct(f.unmet)+" 的客人没接住。他们没有消失，只是去了对面。"],
+ [f=>f.unmet>.2&&f.crew===0,()=>"排队的人越来越多，做事的还是你一个。这叫生意好，也叫扛不住。"],
+ [f=>f.crew===3&&f.unmet>.1,()=>"人手已经排满还是接不过来。这种烦恼，隔壁愿意出钱买。"],
+ [f=>f.rentPaid>.5*f.gross&&f.gross>0&&f.day>25,f=>"毛利的 "+pct(f.rentPaid/f.gross)+" 交了房租。你的商业模式已经跑通了，只不过受益人是房东。"],
+ [f=>f.rentPaid>f.gross&&f.day>25,()=>"毛利还不够付房租。严格来说，你是房东的一项爱好。"],
+ [f=>f.strategy===2&&f.avg<0,f=>"打九折以后每天还净流出 ¥"+fmt(-f.avg)+"。好消息是，亏得很热闹。"],
+ [f=>f.strategy===2&&f.avg>0,()=>"打折还能赚钱，说明原价里确实有一点自信。"],
+ [f=>f.strategy===3&&f.util>.9,()=>"店里已经满了还在投放，相当于花钱请人来排队生气。"],
+ [f=>f.strategy===3&&f.avg<0,()=>"推广每天花 ¥180，平台表示这是一次成功的合作。"],
+ [f=>f.strategy===3&&f.avg>0,()=>"投放带来了客人，也带来了离不开投放的你。"],
+ [f=>f.strategy===1&&f.regulars>=12,()=>"熟客开始自己拿杯子了。这比任何会员系统都贵。"],
+ [f=>f.strategy===4&&f.loss<3000,()=>"检修费花得很没存在感，这正是它工作的样子。"],
+ [f=>f.regularsLost,()=>"熟客数归零。大家都还住在附近，只是换了条路走。"],
+ [f=>f.regulars>=15,()=>"熟客攒满了。他们什么都知道，包括你上次涨价的日期。"],
+ [f=>f.avg>800,f=>"日均净流入 ¥"+fmt(f.avg)+"。先别装修第二家，把这家的空调修好。"],
+ [f=>f.avg>0&&f.avg<150&&f.day>25,f=>"日均净赚 ¥"+fmt(f.avg)+"，折算下来，你给自己开的工资低于你给别人开的。"],
+ [f=>f.avg<-400,f=>"每天净流出 ¥"+fmt(-f.avg)+"。店没关，钱已经先走了。"],
+ [f=>f.avg<0&&f.avg>=-120&&f.day>25,()=>"每天只亏一点点。温水的温度刚刚好。"],
+ [f=>f.topups>0&&f.avg<0,()=>"借来的一万元正在以熟悉的速度离开你。"],
+ [f=>f.topups>0&&f.avg>0,()=>"补的那一万元用在了刀刃上，刀目前还握在你手里。"],
+ [f=>f.cash<5000&&f.cash>=0,f=>"账上还剩 ¥"+fmt(f.cash)+"，够付一次意外，不够付两次。"],
+ [f=>f.cash>1.5*f.budget,()=>"现金已经超过当初带来的预算，建议不要告诉亲戚。"],
+ [f=>f.turns>=6,f=>"策略换了 "+f.turns+" 次。客人还没记住你卖什么，先记住了你善变。"],
+ [f=>f.hires>=3&&f.fires>=3,()=>"招了又裁，裁了又招，围裙比人稳定。"],
+ [f=>f.day>=100&&f.day<130,f=>"满百日了。很多店的百日宴和散伙饭是同一顿。"],
+ [f=>f.day>=312&&f.day<340,()=>"开满一年。台历用完了，你还在。"],
+ [f=>f.day>=624&&f.day<650,()=>"两周年。装修已经从风格变成了包浆。"],
+ [f=>f.red>.7*f.weekdays&&f.day>30,f=>f.weekdays+" 天里有 "+f.red+" 天是赤字。红色确实是这家店的主色调。"],
+ [f=>f.red<.2*f.weekdays&&f.day>30,()=>"大多数日子都在赚钱。平淡得让人有点不好意思写点评。"],
+ [f=>f.loss>.4*f.gross&&f.day>20,f=>"意外支出占了毛利的 "+pct(f.loss/f.gross)+"。这家店的稳定客户是意外。"],
+ [f=>f.zone===2&&f.day>60,()=>"学校附近的寒暑假，像有人把街道调成了静音。"],
+ [()=>true,f=>"第 "+f.day+" 天，店开着，灯亮着，账在走。"]
+]);
+say("rival",[
+ [f=>f.split>=.5,f=>"超过一半的需求被分走了。严格地说，现在你是他们的竞品。"],
+ [f=>f.split>=.35&&f.strategy!==2,f=>pct(f.split)+" 的需求去了别家。客人没有背叛你，他们只是多走了几步。"],
+ [f=>f.near<60&&f.direct>0,f=>"最近的对手离你 "+f.near+" 米，近到可以借酱油，也近到可以抄菜单。"],
+ [f=>f.direct>=3,f=>f.direct+" 家同行把你围在中间，地图上看像团建。"],
+ [f=>f.strategy===2&&f.split>.3,()=>"你打折，他们也便宜。最后的赢家是路过的人。"],
+ [f=>f.rivals>f.direct&&f.direct===0,()=>"没有同行抢生意，抢生意的是不同行。"],
+ [f=>f.split<.12&&f.rivals>0,()=>"对手开着门，影响不大。先别嘲笑，他们也看得见你。"],
+ [f=>f.rivals===0,()=>"周围没有对手，亏了只能怪自己，非常清爽。"],
+ [()=>true,f=>f.rivals+" 家竞品分走了 "+pct(f.split)+" 的需求。大家都没吃饱，所以大家都还在。"]
+]);
+const eventLines={
+"门前围挡":"围挡上印着“施工带来不便，敬请谅解”。房租没有印这句话。","公交站迁走":"公交站搬走了，它没有带走你的租约。","天桥封闭":"天桥封了，对面的人第一次觉得你很远。","商场改入口":"商场改了入口，人流像水一样，绕着你流。","停车场停用":"停车场停用，开车来的客人在附近绕了三圈，绕回了家。","临街招牌被遮":"招牌被挡住了，你成了一家需要口口相传的店。","门前道路积水":"门前积水，客人站在对岸，与你深情对望。","人行道开挖":"人行道挖开了，你家门口暂时属于考古现场。",
+"写字楼搬迁":"一整栋楼的老客户，搬走时只说了句改天来。","周边学校放假":"学生放假了，热闹也跟着放了。","园区居家办公":"园区改成居家办公，你的午高峰现在分布在三百个厨房。","主力商户撤场":"隔壁的大店撤了，人们终于发现原来自己是冲它来的。","附近工地完工":"工地完工，城市多了一栋楼，你少了一百个吃得很多的客人。","社区入口改道":"小区换了个门，邻居忽然都不顺路了。","展会临时取消":"展会取消，备的货没有取消。","游客团改线":"旅行团改线了，导游的一个决定，抵你三场促销。",
+"物业补收公摊":"公摊补收到账，你为一段自己没走过的走廊付了钱。","租金优惠到期补差":"优惠到期，原来当初省下的只是时间差。","招牌位加收费用":"招牌也要交钱，连你的名字都在付租。","装修复原索赔":"房东要求恢复原状，包括你进来之前的那份天真。",
+"电路过载跳闸":"跳闸那一刻全店安静，只有冰柜在计算损失。","空调压缩机故障":"空调坏了，客人和热情都没能久留。","收银主机损坏":"收银机坏了，今天的营业额靠记忆力维护。","监控进水":"监控进了水，它看到的最后一幕是账单。","卷帘门卡死":"卷帘门卡住了，这家店终于有了它自己的想法。","消防喷淋漏水":"喷淋误启动，店里唯一没有湿的是保修条款。","门店水管爆裂":"水管爆了，这是本月最猛烈的一次客流。","后仓货架倒塌":"货架倒了，库存第一次做到了全面铺货。",
+"供应商断货":"供应商断货了，菜单忽然变成了愿望清单。","上游临时提价":"进货涨价立即生效，你的涨价需要勇气。","采购起订量翻倍":"起订量翻倍，供应商对你的销量比你更有信心。","到货批次不合格":"这批货不合格，合同里写得很清楚，运费归你。","物流延误":"货在路上，客人在门口，你在解释。",
+"备货过量报损":"备多了的货扔掉了，乐观主义的残值为零。","仓库返潮":"仓库返潮，存货比你先有了弹性。","滞销品被迫清仓":"清仓那天终于有人排队，可惜是最后一天。","新品试销失败":"新品卖不动。研发团队就你一个，会议很快开完。",
+"主力店员离职":"主力店员走了，你才发现店的一半记忆在他脑子里。","临时工爽约":"临时工没来，手机没接，工作服叠得很整齐。","排班撞上高峰":"最忙的一小时排了最少的人，排班表很有幽默感。","新人连续出错":"新人把三杯做成了五杯，对客人来说是培训福利。","培训后集体跳槽":"培训做得很好，对面店的服务水平明显提高了。",
+"排队过长引发差评":"差评说队太长。能因为生意好被骂，也算少见的体面。","退款争议扩散":"退了十几块，讨论了两百楼。","图片与实物不符":"图片和实物不符，客人用一张新图片完成了更正。","熟客流失":"熟客不来了，没有告别，只是杯子一直放在架子上。","社交平台负面帖":"你的店终于上了热门，方式和计划略有出入。",
+"搜索排名下滑":"搜索排名掉到第二页，那里风景很好，没有人。","同城广告竞价上涨":"广告涨价了，因为你的同行也睡不着。","平台补贴取消":"补贴取消后，你第一次见到真实的订单量。","团购抽成上涨":"抽成又涨了一点，平台说这是为了更好地赋能你。","优惠券叠加失控":"优惠券叠加后客人倒赚两块，数学赢了。","线上门店误下架":"线上店被误下架，客服说很抱歉，机器人说的。",
+"探店投放未转化":"探店视频有三万播放，到店两位，其中一位是他同事。","传单地址印错":"传单地址印错了，三条街外的店今天生意不错。","联名活动取消":"联名取消，周边已经印好，够你用到退休。","赠品预算超支":"赠品发完了，客人也刚好记起自己还有别的事。","充值赠送过量":"充值送太多，你提前收下了未来三个月的亏损。","推广代理失联":"推广代理联系不上了，这是他最有效的一次隐身投放。",
+"错发订单集中退款":"订单发错了几份，陌生人因此尝到了你的手艺。","大客户临时撤单":"大客户撤单，做好的那批成了全店的员工餐。","订单系统重复接单":"系统把一单接成两单，成本很认真地都执行了。","配送丢件":"餐丢了，骑手、客人和你，三方都没吃上。",
+"收银交接短款":"交班少了钱，每个人都很惊讶，惊讶得很一致。","采购重复付款":"同一张单付了两次，供应商夸你爽快。","账期坏账":"那笔账收不回来了，对方的朋友圈倒是更新得很勤。","标价录入错误":"价签少打了一个零，当天的客流创了纪录。","合作方突然撤资":"合作方撤资了，留下一个群和一个群公告。",
+"消防通道整改":"整改通知贴在门上，比菜单显眼。","门头拆改":"门头要拆了重做，你的品牌升级是被动完成的。","噪声扰民限时营业":"限时营业，邻居终于睡好了，你开始睡不好。","用电增容施工":"增容施工，花钱买来的是未来用电的权利。",
+"暴雨客流骤减":"暴雨把客人留在了家里，也把你留在了店里。","台风提前打烊":"台风天提前打烊，这是本月唯一合法的偷懒。","高温午市冷清":"高温预警，街上只剩你和隔壁的空调外机。","大风刮坏雨棚":"雨棚被风吹坏了，它走得比客人还急。",
+"对街半价周":"对街半价，你看着他们排队，学习什么叫客流。","连锁品牌发券":"连锁品牌发券，他们的亏损叫战略，你的叫亏损。","同行复制爆款":"同行抄了你的爆款，至少有人认真研究过你的菜单。","竞品会员日":"对面会员日，你的熟客也是会员。",
+"冷柜故障整批报废":"冷柜坏了一夜，全店最贵的一锅汤诞生了。","核心厨师离职":"厨师走了，招牌菜从此成了传说。","食材冷链中断":"冷链断了，食材比计划提前熟成。","油烟投诉停厨":"油烟被投诉，楼上邻居对你的菜单了如指掌。",
+"总部强制门头换代":"总部要求换门头，旧的那块你还在分期。","指定设备返厂":"指定设备返厂了，指定的等待时间是未定。","总部撤回驻店督导":"总部承诺全程陪跑，目前督导已经跑出视线了。","品牌广告费追缴":"广告费补缴通知到了，广告没有。","总部提高进货门槛":"进货门槛提高，总部对你的信任以箱为单位。","培训改为收费":"培训开始收费，第一课是认识合同。","总部要求更换指定设备":"第二天就要换设备，¥18,000。加盟手册里它藏在“其他”。"
+};
+for(const [event,text] of Object.entries(eventLines))say("event",[[f=>f.latest===event,()=>text]]);
+say("end",[
+ [f=>f.ending==="光速闭店",f=>"营业 "+f.day+" 天。开业花篮还没谢，它们见证了全过程。"],
+ [f=>f.ending==="开业即巅峰",()=>"巅峰出现在开业那周，之后的每一天都在怀念它。"],
+ [f=>f.ending==="加盟踩坑"&&f.deal===2,()=>"总部承诺全程陪跑，目前已经跑得联系不上了。"],
+ [f=>f.ending==="加盟踩坑",f=>"加盟相关支出 ¥"+fmt(f.fees)+"。你买到了一套完整的经验，以及别人的品牌。"],
+ [f=>f.ending==="被竞品挤出市场",f=>"最后阶段有 "+pct(f.split)+" 的需求在别人店里。市场验证成功了，验证的是他们。"],
+ [f=>f.ending==="给房东打工",f=>"约 ¥"+fmt(f.rentPaid)+" 房租按时付清。房东对这次合作非常满意。"],
+ [f=>f.ending==="现金流断裂"&&f.net>0,()=>"账面上是赚的，现金上是没的。利润是观点，现金是事实。"],
+ [f=>f.ending==="现金流断裂"&&f.day>78,f=>"经过 "+f.day+" 天的不懈努力，你终于把 "+f.budget/10000+" 万元变成了工作经验。"],
+ [f=>f.ending==="现金流断裂",()=>"现金先走一步，招牌随后跟上。"],
+ [f=>f.retired&&f.cash>.4*f.budget,f=>"带着 ¥"+fmt(f.cash)+" 离场。认输认得早，是这份报告里最赚钱的决定。"],
+ [f=>f.retired&&f.cash>0,()=>"主动关门的人不多。这个动作叫止损，通常被误写成失败。"],
+ [f=>f.policy===3&&f.closed,()=>"你说再坚持一下，账本说好，于是坚持到了零。"],
+ [f=>f.policy===2&&f.closed,()=>"扩张的速度很快，快到现金没有跟上。"],
+ [f=>f.policy===0&&f.closed,()=>"每一步都很谨慎，谨慎地走到了门口。"],
+ [f=>f.topups>0&&f.closed&&!f.retired,()=>"补进去的一万元没有救回这家店，只是让它多亮了一阵子灯。"],
+ [f=>f.crew>=2&&f.util<.5,f=>"关门那天还有 "+f.crew+" 名雇员在岗，客人没有到齐，人倒是到齐了。"],
+ [f=>f.unmet>.25,f=>"累计有 "+fmt(f.lostOrders)+" 单没接住。店是忙死的，这个死因比较少见。"],
+ [f=>f.big&&f.big.charge>5000,f=>"最贵的一天是第 "+f.big.day+" 天，「"+f.big.event+"」收走 ¥"+fmt(f.big.charge)+"，没有开发票。"],
+ [f=>f.day>=312,f=>"撑了 "+f.day+" 天才关门。这不算光速，算马拉松里没喝到水。"],
+ [f=>f.final>0,()=>"关门结算居然有盈余。请把这件事告诉所有劝过你的人，然后别再开一家。"],
+ [f=>f.changes>=3,()=>"这间铺的换店记录又添一笔，它对此没有表态。"],
+ [()=>true,f=>"「"+f.name+"」关门了。钉子孔留在墙上，等下一块招牌来遮。"]
+]);
+say("win",[
+ [f=>f.ending==="社区老店",()=>"你居然活成了老店。街坊给人指路时，开始用你当参照物。"],
+ [f=>f.ending==="社区老店"&&f.rent>12000,()=>"熟客记得你，房东也记得你，两者的感情略有不同。"],
+ [f=>f.ending==="区域热门店",f=>"还有 "+pct(f.unmet)+" 的客人没接住。排队的人问你开不开分店，请假装没听见。"],
+ [f=>f.ending==="区域热门店"&&f.crew===3,()=>"店里连转身都要排队，这是本店最成功的一处设计。"],
+ [f=>f.ending==="稳定盈利"&&f.final>0,f=>"连本带利还多出 ¥"+fmt(f.final)+"。隔壁负责转让店铺的中介对此表示遗憾。"],
+ [f=>f.ending==="稳定盈利",()=>"每天都在赚，投资还没回本。你已经领先大多数人，领先得不多。"],
+ [f=>f.day>=936,()=>"三年了。当初劝你别开店的人，现在找你打折。"],
+ [f=>f.deal>0&&f.final>0,()=>"加盟还能赚钱，总部正在考虑把你写进招商手册。"],
+ [f=>f.rivals>=3&&f.final>0,()=>"对手开了一圈，你还在中间。他们可能在你这里吃午饭。"],
+ [f=>f.crew===0,()=>"一个人撑起一家店，全勤奖也是自己发给自己的。"]
+]);
+say("alive",[
+ [f=>f.ending==="勉强维持"&&f.avg<0,f=>"还没倒，但每天流出 ¥"+fmt(-f.avg)+"。店是活的，账本在喘。"],
+ [f=>f.ending==="勉强维持",()=>"不赚不亏，属于用一家店的成本买了一份作息规律的工作。"],
+ [f=>f.ending==="给房东打工",()=>"店还开着，主要的受益人住在别处，每月十五号上线。"],
+ [f=>f.ending==="还在营业",f=>"才 "+f.day+" 天，任何总结都为时过早，包括庆功宴。"],
+ [f=>f.cash<0,()=>"钱不够了，门还开着。这种状态通常被称为周转。"],
+ [f=>f.final<0&&f.avg>0,f=>"现在每天在赚，只是离回本还差 ¥"+fmt(-f.final)+"。前方不是坑，是坡。"],
+ [()=>true,()=>"没有大赚，也没有倒闭。大部分真实的生意就长这样。"]
+]);
+// Specific lines come first, recent ones are held back, the choice is seeded.
+function remark(facts,stage,seed=0,heard=[]){
+  const ok=remarks.filter(r=>r.stage===stage&&r.test(facts));
+  const plain=ok.at(-1),special=ok.length>1?ok.filter(r=>r!==plain||!isFallback(plain)):ok;
+  const fresh=special.filter(r=>!heard.includes(r.id)),pool=fresh.length?fresh:special;
+  if(!pool.length)return "";
+  const r=pool[Math.floor(rand(seed*13+stage.length*101+(facts.day||0))*pool.length)];
+  if(!heard.includes(r.id)){heard.push(r.id);if(heard.length>40)heard.shift()}
+  return r.text(facts);
+}
+const isFallback=r=>r.test.toString().replace(/\s/g,"")==="()=>true";
+const endStage=p=>p.closed?"end":["社区老店","区域热门店","稳定盈利"].includes(ending(p,byId(p.id)).key)?"win":"alive";
+// Live play: a line on event days that have one, otherwise about every ten days.
+function tradeQuip(p){
+  const e=p.events?.at(-1),site=byId(p.id);
+  const fresh=e&&e.day===p.day&&eventLines[e.event];
+  if(!fresh&&p.day%10!==3&&!p.closed)return;
+  const facts=shopFacts(p,site);facts.latest=e?.event;
+  p.quip=remark(facts,p.closed?"end":fresh?"event":p.day%20===3&&facts.rivals?"rival":"run",p.id,p.said||=[]);
+}
+
+// Cards for shops the player ran. They live under their own key and never
+// touch the simulated five-year archive or the player's active shops.
+const memorialKey="nanshan.memorial.v1";
+let memorials=[];
+function loadMemorials(){
+  try{
+    memorials=(JSON.parse(localStorage.getItem(memorialKey)||"[]")||[]).filter(c=>c&&typeof c.name==="string"&&typeof c.kind==="string"&&
+      typeof c.key==="string"&&Number.isInteger(c.site)&&plots[Math.floor(c.site/1000)]?.[c.site%1000]&&Number.isInteger(c.days)&&Number.isInteger(c.color)&&inks[c.color]).slice(0,60);
+  }catch{memorials=[]}
+}
+function storeMemorials(){try{localStorage.setItem(memorialKey,JSON.stringify(memorials))}catch{flash("浏览器存储不可用，纪念卡只保留到关闭页面")}}
+const cardKey=p=>p.id+"-"+(p.opened||"")+"-"+(p.past||[]).length;
+const hasCard=p=>memorials.some(c=>c.key===cardKey(p));
+function makeCard(p){
+  const site=byId(p.id),f=finances(p,site),end=ending(p,site);
+  const big=[...(p.events||[])].sort((a,b)=>b.charge-a.charge||a.day-b.day).slice(0,3).sort((a,b)=>a.day-b.day);
+  const log=p.log||[],n=Math.max(1,Math.ceil(log.length/60));
+  return {key:cardKey(p),site:p.id,name:p.name,kind:p.kind,k:p.k,color:p.color,opened:p.opened||"旧版存档",days:p.day,
+    ending:end.key,cause:p.closeReason||end.why,why:end.why,events:big.map(e=>"第 "+e.day+" 天 "+e.event),
+    net:p.net,final:f.final,orders:p.orders,curve:log.filter((_,i)=>i%n===0||i===log.length-1).map(r=>r[2]),
+    quip:p.epitaph||(p.epitaph=remark(shopFacts(p,site),endStage(p),p.id,p.said||=[]))};
+}
+function saveCard(p){
+  if(hasCard(p))return;
+  memorials.unshift(makeCard(p));memorials=memorials.slice(0,60);
+  storeMemorials();flash("纪念卡已收进纪念册");
+}
+function curve(values,cls=""){
+  if(!values||values.length<2)return "";
+  const lo=Math.min(0,...values),hi=Math.max(1,...values),x=i=>(i*300/(values.length-1)).toFixed(1),y=v=>(66-62*(v-lo)/(hi-lo)).toFixed(1);
+  return '<svg class="curve '+cls+'" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label="现金余额曲线"><path class="zero" d="M0 '+y(0)+'H300"/><path d="M'+values.map((v,i)=>x(i)+" "+y(v)).join("L")+'"/></svg>';
+}
+function cardFace(c){
+  return '<article class="keepsake" style="--paint:'+inks[c.color]+'"><header><i>'+(tradeTypes[c.k]?.[2]||"铺")+"</i><div><b>"+safe(c.name)+"</b><small>"+safe(c.kind)+" · "+addr(byId(c.site))+"</small></div><em>"+safe(c.ending)+
+    "</em></header><p>"+safe(String(c.opened))+" 开业，营业 "+fmt(c.days)+" 天，接待 "+fmt(c.orders||0)+" 单。</p>"+
+    ((c.events||[]).length?"<p>"+c.events.map(safe).join("；")+"。</p>":"")+"<p>"+safe(c.why||c.cause||"")+"</p><blockquote>"+safe(c.quip||"")+"</blockquote></article>";
+}
+function album(){
+  modal("小店纪念册",memorials.length?memorials.map((c,i)=>cardFace(c)+'<div class="cardActs">'+btn("memo:record:"+i,"经营记录")+btn("memo:visit:"+i,"返回原址")+"</div>").join("")+
+    '<p class="muted">这里只记录你虚拟经营过的店，与五年街区档案分开保存。</p>':"<p>还没有纪念卡。你的小店闭店后，可以把它收进这里。</p>");
+}
+function memoAction(a,i){
+  const c=memorials[+i];
+  if(a==="album")return album();
+  if(!c)return;
+  if(a==="visit"){D.close();endScouting();return enter(byId(c.site),4)}
+  modal("经营记录",cardFace(c)+"<h3>现金余额</h3>"+curve(c.curve)+row("经营净额","<b>"+signed(c.net)+"</b>","bill")+row("最终投资损益","<b>"+signed(c.final)+"</b>","bill")+
+    btn("memo:drop:"+i,"移除这张纪念卡","link"),"memo:album");
+  if(a==="drop"){memorials.splice(+i,1);storeMemorials();album()}
+}
+
+// Site scouting. The map stays in front, a single bar at its foot carries
+// the decision. Layers are painted on the ground from the location model.
+const layerList=[
+  {name:"智能综合",unit:"功能分区，加上你这个品类的客源和对手",use:"综合"},
+  {name:"人流密度",use:"参与结算",get:e=>e.footfall,show:e=>fmt(e.footfall)+" 人次/天"},
+  {name:"有效消费客流",use:"参与结算",get:e=>e.effective,show:e=>fmt(e.effective)+" 人/天"},
+  {name:"租金水平",use:"参与结算",get:e=>e.s.rent,show:e=>"¥"+fmt(e.s.rent)+"/月"},
+  {name:"消费能力",use:"参与结算",get:e=>siteProfile(e.s).spend,show:e=>"指数 "+siteProfile(e.s).spend.toFixed(2)},
+  {name:"直接竞品",use:"参与结算",get:e=>market(e.s).filter(r=>r.type===e.k&&r.d<=300).length,show:(e,v)=>"300 米内 "+v+" 家"},
+  {name:"替代竞品",use:"参与结算",get:e=>market(e.s).filter(r=>substitutes[e.k].includes(r.type)&&r.d<=300).length,show:(e,v)=>"300 米内 "+v+" 家"},
+  {name:"历史闭店频率",use:"仅供参考",get:e=>siteProfile(e.s).changes,show:(e,v)=>"五年换店 "+v+" 次"},
+  {name:"空置铺位",use:"仅供参考",get:e=>e.s.h[4]?0:1,show:(e,v)=>v?"目前空置":"有店在营"},
+  {name:"交通便利性",use:"参与结算",get:e=>siteProfile(e.s).access,show:(e,v)=>"指数 "+v.toFixed(2)},
+  {name:"客群适配度",use:"参与结算",get:e=>e.fit,show:(e,v)=>"指数 "+v.toFixed(2)},
+  {name:"商业风险",use:"由结算参数推算",get:e=>e.risk,show:(e,v)=>["较低","中等","偏高","很高"][Math.min(3,Math.floor(v*4))]},
+  {name:"预计保本难度",use:"由结算参数推算",get:e=>1/Math.max(.05,e.coverage),show:(e,v)=>"保本 "+e.target+" 单，预计 "+expected(e)+" 单"}
+];
+const expected=e=>fmt(Math.min(e.demand,e.capacity));
+const appetites=["求稳","都看看","敢赌"];
+let scoutPrefs={k:1,b:2,risk:1};
+const scoutPlan=()=>newPlan(focused,scoutPrefs.k,budgets[scoutPrefs.b]);
+const assess=s=>({...evaluate(s,scoutPlan()),k:scoutPrefs.k});
+let surveyKey="",survey=null;
+function surveyAll(){
+  if(surveyKey!==scoutPrefs.k+":"+scoutPrefs.b){surveyKey=scoutPrefs.k+":"+scoutPrefs.b;survey=all.map(assess)}
+  return survey;
+}
+// ---- Ground paint -------------------------------------------------------
+const paintCache=new Map();
+function groundPaint(layer){
+  const key=layer?layer+":"+scoutPrefs.k+":"+scoutPrefs.b:"zones";
+  if(paintCache.has(key))return paintCache.get(key);
+  const A=atlas(),up=layer?1:5,w=GW*up,h=GH*up;
+  const c=document.createElement("canvas");c.width=w;c.height=h;
+  const x=c.getContext("2d"),img=x.createImageData(w,h),out=img.data;
+  if(layer){
+    const sum=new Float32Array(GW*GH),mass=new Float32Array(GW*GH),list=surveyAll(),get=layerList[layer].get;
+    const v=list.map(get),sorted=[...v].sort((a,b)=>a-b),lo=sorted[Math.floor(v.length*.04)],hi=sorted[Math.floor(v.length*.96)];
+    list.forEach((e,n)=>{
+      const [px,py]=e.s.p,a=Math.floor((px-GX)/CELL),b=Math.floor((py-GY)/CELL);
+      const value=Math.max(0,Math.min(1,(v[n]-lo)/(hi-lo||1)));
+      for(let j=Math.max(0,b-3);j<=Math.min(GH-1,b+3);j++)for(let i=Math.max(0,a-3);i<=Math.min(GW-1,a+3);i++){
+        const d=Math.hypot(GX+(i+.5)*CELL-px,GY+(j+.5)*CELL-py),k=Math.exp(-d*d/18000);
+        sum[j*GW+i]+=k*value;mass[j*GW+i]+=k;
+      }
+    });
+    const low=[244,226,184],high=[164,62,38];
+    for(let q=0;q<sum.length;q++){
+      if(mass[q]<.12)continue;
+      const t=sum[q]/mass[q];
+      for(let n=0;n<3;n++)out[q*4+n]=low[n]+(high[n]-low[n])*t;
+      out[q*4+3]=Math.min(1,mass[q]*1.6)*(52+104*t);
+    }
+  }else{
+    // Interpolate densities, then label, so borders curve with the kernel.
+    const f=A.field.map((v,k)=>[v,A.scale[k]]),at=(v,u,t)=>{
+      const i=Math.max(0,Math.min(GW-2,Math.floor(u))),j=Math.max(0,Math.min(GH-2,Math.floor(t))),a=Math.max(0,Math.min(1,u-i)),b=Math.max(0,Math.min(1,t-j)),q=j*GW+i;
+      return (v[q]*(1-a)+v[q+1]*a)*(1-b)+(v[q+GW]*(1-a)+v[q+GW+1]*a)*b;
+    };
+    for(let y=0;y<h;y++)for(let z=0;z<w;z++){
+      const u=(z+.5)/up-.5,t=(y+.5)/up-.5,land=at(A.built,u,t);
+      if(land<.35)continue;
+      let one=-1,two=-1,p=0,r=0;
+      for(let k=0;k<6;k++){const v=at(f[k][0],u,t)/f[k][1];if(v>p){two=one;r=p;one=k;p=v}else if(v>r){two=k;r=v}}
+      let kind=p<.42?QUIET:one,mix=null;
+      // Overlapping functions share the ground as wide diagonal stripes.
+      if(kind!==QUIET&&r>.55&&r>p*.72&&((z+y)%9)<4)mix=zones[two].color;
+      const q=(y*w+z)*4,rgb=zones[kind].color.map((v,n)=>mix?v*.45+mix[n]*.55:v);
+      out[q]=rgb[0];out[q+1]=rgb[1];out[q+2]=rgb[2];
+      out[q+3]=Math.min(1,(land-.35)*2.4)*(kind===QUIET?44:68+30*Math.min(1,p-.4));
+    }
+  }
+  x.putImageData(img,0,0);
+  const result={c,size:CELL/up};
+  if(paintCache.size>9)paintCache.delete([...paintCache.keys()].find(k=>k!=="zones"));
+  paintCache.set(key,result);return result;
+}
+function drawGround(layer){
+  const {c,size}=groundPaint(layer),[x,y]=project(GX,GY),k=unit*size;
+  pen.save();pen.imageSmoothingEnabled=true;
+  pen.transform(ca*k,sa*st*k,sa*k,-ca*st*k,x,y);
+  pen.drawImage(c,0,0);pen.restore();
+}
+// ---- Entering and leaving -----------------------------------------------
+function scoutCamera(s=focused){
+  const z=Math.min(W/1750,H/1500)/base;
+  return {x:s.p[0],y:s.p[1],a:.52,t:.98,z:Math.max(.34,z)};
+}
+function startScouting(ask=true){
+  if(venture)leaveTrade();
+  cancelFlight();stop();D.close();touring=false;story();$("#time").hidden=true;
+  if(year!==4){year=4;updateTime()}
+  if(M.hidden)reveal();
+  scouting={home:focused,layer:0,pick:null,compare:[],ask,list:[],open:false};
+  $("#scout").hidden=false;M.classList.add("scouting");
+  for(const list of [marks,contextMarks,shopWaypoints]){for(const el of list.values())el.remove();list.clear()}
+  $("#storeHit").hidden=$("#pointer").hidden=true;
+  // The first half of the climb still shows the detailed street.
+  prepare();renderScout();
+  animate(scoutCamera(),1700);
+}
+function endScouting(){
+  if(!scouting)return;
+  scouting=null;$("#scout").hidden=true;M.classList.remove("scouting");
+  for(const [k,el] of scoutMarks){el.remove();scoutMarks.delete(k)}
+  paintYear=-1;
+}
+function descend(s,after){
+  const go=()=>{endScouting();after()};
+  animate({x:s.p[0],y:s.p[1],a:Math.PI/6,t:.7,z:landing},900,go,k=>k*k);
+}
+const landing=2.9, settle=k=>1-(1-k)*(1-k);
+// 0 at street level, 1 once the camera has cleared the roofs.
+const altitude=()=>Math.max(0,Math.min(1,(3-view.z)/1.9));
+function scoutMiddle(){
+  const top=tiny()?100:70,foot=$("#scoutBar").offsetHeight+24;
+  return Math.max(.3,Math.min(.6,(top+H-foot)/2/H));
+}
+function backToShop(walk=false){
+  const scouting0=scouting.home,s=walk&&scouting.pick?scouting.pick.s:scouting0;
+  descend(s,()=>{
+    enter(s,year);
+    if(walk&&s===scouting0){Object.assign(view,homeCam());walkTo(nearbySite());return}
+    Object.assign(view,{x:s.p[0],y:s.p[1],a:Math.PI/6,t:.7,z:landing});
+    animate(homeCam(),1000,null,settle);
+  });
+}
+function openHere(){
+  const s=scouting.pick.s,p=businesses.get(s.id),plan={...scoutPlan(),id:s.id,crew:scouting.pick.crew};
+  descend(s,()=>{
+    if(focused!==s){trail.push(focused);focused=s;region=s.r}
+    beginTrade(s,p?null:plan);
+    const target=tradeCamera();
+    Object.assign(view,target,{z:landing,t:.7,a:Math.PI/6});draw();
+    animate(target,1000,null,settle);
+  });
+}
+function searchSites(){
+  const c=scouting.home.p;
+  scouting.ask=false;scouting.list=recommend(scoutPlan(),[c[0],c[1]]);
+  scouting.pick=null;scouting.compare=[];
+  if(!scouting.list.length)flash("这笔资金在附近付不起押金和设备，试试提高资金");
+  renderScout();layout();
+  const best=scouting.list[[0,0,1][scoutPrefs.risk]];
+  if(best)frameSites(scouting.list.map(o=>o.s));
+}
+function frameSites(list){
+  const xs=list.map(s=>s.p[0]),ys=list.map(s=>s.p[1]);
+  const w=Math.max(900,Math.max(...xs)-Math.min(...xs)+700),h=Math.max(800,Math.max(...ys)-Math.min(...ys)+700);
+  animate({x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2,z:Math.max(.3,Math.min(W/(w*1.25),H/(h*1.5))/base)},700);
+}
+function pickSite(s,move=true){
+  const known=scouting.list.find(o=>o.s===s);
+  scouting.ask=false;scouting.pick=known?{...known,k:scoutPrefs.k}:assess(s);scouting.open=false;
+  scouting.near=nearFacilities(s);
+  scouting.pick.quip=remark(siteFacts(scouting.pick),"site",s.id);
+  renderScout();layout();
+  if(move)animate({x:s.p[0],y:s.p[1]-(tiny()?170:90),z:Math.min(W/1250,H/1250)/base*(tiny()?1:1.15)},620);
+}
+function tapScout(x,y){
+  let best=26,hit=null;
+  for(const s of all){
+    const [u,v]=project(s.p[0],s.p[1],2),d=Math.hypot(u-x,v-y)-(s.h[4]?0:5);
+    if(d<best){best=d;hit=s}
+  }
+  if(hit)pickSite(hit,false);
+}
+// ---- Bar ----------------------------------------------------------------
+const scoutButton=(a,label,cls="",extra="")=>btn("scout:"+a,label,cls,extra);
+const pickList=(id,label,items,value)=>'<label>'+label+'<select id="'+id+'">'+items.map((t,i)=>'<option value="'+i+'"'+(i===value?" selected":"")+">"+t+"</option>").join("")+"</select></label>";
+function renderScout(){
+  const S=scouting,L=layerList[S.layer];
+  $("#scoutTop").innerHTML=scoutButton("back",ic("back")+"回到门店")+scoutButton("street",ic("pin")+"街景漫步")+
+    '<label class="layerPick">'+ic("layers")+'<select id="scoutLayer" aria-label="商业情报图层">'+
+    layerList.map((l,i)=>'<option value="'+i+'"'+(i===S.layer?" selected":"")+">"+l.name+"</option>").join("")+"</select></label>";
+  $("#scoutLayer").onchange=e=>{S.layer=+e.target.value;renderScout();layout()};
+  $("#scoutKey").innerHTML=S.layer?'<b>'+L.name+'</b><i class="ramp"></i><span>低 — 高</span><small>'+L.use+" · 模拟推断</small>":
+    zones.map((z,i)=>'<span><i style="background:rgb('+z.color+')"></i>'+z.name+"</span>").join("")+"<small>由底图建筑名称推断，条纹表示功能重叠。灰色只代表信息不足，不等于没人。</small>";
+  const setup='<div class="scoutSetup">'+pickList("scoutKind","想做什么",kinds,scoutPrefs.k)+
+    pickList("scoutBudget","带多少钱",budgets.map(n=>n/10000+" 万"),scoutPrefs.b)+pickList("scoutRisk","风险偏好",appetites,scoutPrefs.risk);
+  let html;
+  if(S.ask)html=setup+scoutButton("find","帮我找铺","accent")+scoutButton("find","跳过，用默认","plain")+"</div>";
+  else if(S.pick)html=pickPanel(S.pick);
+  else html=setup+"</div>"+'<div class="scoutTrio">'+S.list.map((o,i)=>scoutButton("pick:"+o.s.id,
+    "<b>"+"ABC"[i]+" · "+o.title+"</b><small>"+addr(o.s)+" · 月租 ¥"+fmt(o.s.rent)+"</small><small>"+o.why+" · 保本 "+o.target+" 单，预计 "+expected(o)+" 单</small>",
+    i===[0,-1,1][scoutPrefs.risk]||scoutPrefs.risk===2&&i===2?"likely":"")).join("")+'</div><p class="hint">也可以直接点地图上的任何铺位。空心圆是空铺。</p>';
+  $("#scoutBar").innerHTML=html+compareTable();
+  for(const [id,key] of [["#scoutKind","k"],["#scoutBudget","b"],["#scoutRisk","risk"]]){
+    const el=$(id);if(el)el.onchange=e=>{scoutPrefs[key]=+e.target.value;if(!S.ask){if(key==="risk")renderScout();else searchSites()}};
+  }
+}
+function pickPanel(e){
+  const o=siteProfile(e.s),z=zones[o.zone],own=businesses.get(e.s.id),S=scouting,n=S.list.findIndex(x=>x.s===e.s);
+  const cell=(a,b,c="")=>"<div><small>"+a+'</small><b class="'+c+'">'+b+"</b></div>";
+  const chain=[["路过",e.footfall],["有效需求",e.effective],["分流后",e.effective*e.share],["预计进店",e.demand]];
+  return '<div class="pickHead"><div><b>'+(n<0?"":"ABC"[n]+" · "+e.title+"　")+addr(e.s)+'</b><small>'+z.name+(o.also>=0?" / "+zones[o.also].name:"")+
+    " · 主要客群"+zones[strongest(e.s)].crowd+" · "+(e.s.h[4]?"现有 "+e.s.h[4].name+"（模拟可接手）":"空铺")+"</small></div>"+scoutButton("clear",ic("close"),"round",'aria-label="收起铺位"')+"</div>"+
+    '<div class="pickStats">'+cell("月租","¥"+fmt(e.s.rent))+cell("有效客流",fmt(e.effective)+" 人")+cell("保本",e.target+" 单/天")+
+    cell("预计",expected(e)+" 单/天",e.coverage<1?"loss":"gain")+cell("竞品分流",Math.round(100*(1-e.share))+"%")+cell("经营风险",layerList[11].show(e,e.risk),e.risk>.5?"loss":"")+"</div>"+
+    (S.layer?'<p class="hint">'+layerList[S.layer].name+"："+layerList[S.layer].show(e,layerList[S.layer].get(e))+"</p>":"")+
+    '<p class="quip">'+safe(e.quip)+"</p>"+
+    (S.open?'<div class="pickMore"><div class="years5">'+years.map(t=>"<span><small>"+Y(t)+"</small>"+(e.s.h[t]?.name||"空铺")+"</span>").join("")+"</div>"+
+      "<p>"+chain.map(([a,b])=>a+" "+fmt(b)).join(" → ")+"。接单上限 "+e.capacity+" 单（"+e.crew+" 名雇员）。"+(e.initial<0?"资金还差 ¥"+fmt(-e.initial):"开业后剩 ¥"+fmt(e.initial))+"。</p><p>500 米内："+
+      (S.near.slice(0,6).map(f=>safe(f.name)+" "+f.d+" 米").join("、")||"底图没有可识别的设施")+"。历史换店 "+o.changes+" 次，只是风险信号，不能证明这里开不成店。以上均为模拟推断，按平日均值估算，不含天气和突发事件。</p></div>":"")+
+    '<div class="pickActs">'+scoutButton("compare",S.compare.some(c=>c.s===e.s)?"移出对比":"加入对比")+scoutButton("history",S.open?"收起详情":"查看历史店铺")+
+    scoutButton("open",ic("shop")+(own?"回到我的店":"在这里开店"),"accent")+"</div>";
+}
+function compareTable(){
+  const c=scouting.compare;
+  if(c.length<2)return c.length?'<p class="hint">已加入 '+addr(c[0].s)+"，再选一个就能对比，最多 3 个。</p>":"";
+  const rows=[["月租",e=>"¥"+fmt(e.s.rent),e=>-e.s.rent],["有效客流",e=>fmt(e.effective),e=>e.effective],["保本 / 预计",e=>e.target+" / "+expected(e),e=>e.coverage],
+    ["竞品分流",e=>Math.round(100*(1-e.share))+"%",e=>e.share],["风险",e=>layerList[11].show(e,e.risk),e=>-e.risk],["五年换店",e=>siteProfile(e.s).changes+" 次",()=>0]];
+  return '<table class="versus"><tr><th></th>'+c.map(e=>"<th>"+scoutButton("pick:"+e.s.id,addr(e.s))+"</th>").join("")+"</tr>"+rows.map(([t,f,g])=>{
+    const best=Math.max(...c.map(g)),flat=c.every(e=>g(e)===best);
+    return "<tr><td>"+t+"</td>"+c.map(e=>'<td class="'+(!flat&&g(e)===best?"gain":"")+'">'+f(e)+"</td>").join("")+"</tr>"}).join("")+"</table>";
+}
+function scoutAction(a,x){
+  const S=scouting;
+  if(a==="start")return startScouting(!scoutPrefs.used);
+  if(!S)return;
+  if(a==="find"){scoutPrefs.used=true;return searchSites()}
+  if(a==="back")return backToShop();
+  if(a==="street")return backToShop(true);
+  if(a==="pick")return pickSite(byId(+x));
+  if(!S.pick)return;
+  if(a==="open")return openHere();
+  if(a==="clear"){S.pick=null;S.near=null;if(!S.list.length)return searchSites()}
+  if(a==="history")S.open=!S.open;
+  if(a==="compare"){
+    const i=S.compare.findIndex(c=>c.s===S.pick.s);
+    if(i>=0)S.compare.splice(i,1);
+    else if(S.compare.length>2)return flash("最多同时对比 3 个铺位");
+    else S.compare.push(S.pick);
+  }
+  renderScout();layout();
+}
+// ---- Marks on the map ---------------------------------------------------
+const scoutMarks=new Map();
+function ring(p,r,alpha){
+  const [x,y]=project(p[0],p[1],.3);
+  pen.beginPath();pen.ellipse(x,y,r*unit,r*unit*st,0,0,Math.PI*2);
+  pen.strokeStyle="rgba(150,54,34,"+alpha+")";pen.lineWidth=1.6;pen.setLineDash([6,5]);pen.stroke();pen.setLineDash([]);
+  if(r*unit*st>26){pen.font="600 11px system-ui";pen.textAlign="center";pen.fillStyle="#7c3524";
+    pen.strokeStyle="#fffaf0";pen.lineWidth=3;pen.strokeText(r+" 米",x,y-r*unit*st-4);pen.fillText(r+" 米",x,y-r*unit*st-4)}
+}
+function spot(x,y,r,fill,stroke){
+  pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);
+  if(fill){pen.fillStyle=fill;pen.fill()}
+  pen.strokeStyle=stroke;pen.lineWidth=1.5;pen.stroke();
+}
+function scoutLayout(){
+  const S=scouting,pick=S.pick,k=scoutPrefs.k;
+  M.style.setProperty("--bar",$("#scoutBar").offsetHeight+"px");
+  const lift=altitude();
+  if(lift<=.02)return;
+  pen.globalAlpha=lift;
+  drawGround(S.layer);
+  // Main roads stay readable above the paint.
+  pen.strokeStyle="rgba(255,252,243,.62)";pen.lineCap="round";
+  for(const [a,b,c,d,r] of roads){
+    if(r<13)continue;
+    const [x,y]=project(a,b,.3),[u,v]=project(c,d,.3);
+    if(Math.max(x,u)<0||Math.min(x,u)>W||Math.max(y,v)<0||Math.min(y,v)>H)continue;
+    pen.lineWidth=Math.max(1,Math.min(8,r*unit*.42));pen.beginPath();pen.moveTo(x,y);pen.lineTo(u,v);pen.stroke();
+  }
+  pen.lineCap="butt";
+  const seen=(x,y)=>x>-20&&x<W+20&&y>-20&&y<H+20;
+  const big=unit>.75?1:.7;
+  let shown=0;
+  for(const s of all){
+    const type=s.h[4]?.type,direct=type===k,swap=substitutes[k].includes(type);
+    const d=pick?distance(s,...pick.s.p):0;
+    if(type!=null&&(!(direct||swap&&pick)||pick&&d>500))continue;
+    if(type==null&&S.layer!==0&&S.layer!==8&&pick&&d>500)continue;
+    const [x,y]=project(s.p[0],s.p[1],2);
+    if(!seen(x,y)||++shown>700)continue;
+    if(type==null)spot(x,y,3.4*big,"#fffdf3","#59645b");
+    else spot(x,y,(direct?4.4:3.3)*big,direct?"#a53a26":"#d39a5c",pick?"#fffaf0":"#fffaf0aa");
+  }
+  for(const p of businesses.values()){const s=byId(p.id),[x,y]=project(s.p[0],s.p[1],2);if(seen(x,y))spot(x,y,6,inks[p.color],"#fff8e4")}
+  const want=[],[hx,hy]=[S.home.p[0],S.home.p[1]];
+  if(pick){
+    for(const r of [100,300,500])ring(pick.s.p,r,.85-r/900);
+    const [x,y]=project(pick.s.p[0],pick.s.p[1],2);
+    spot(x,y,9,"#ad4227","#fffaf0");
+    want.push({key:"pick",p:pick.s.p,cls:"site on",html:addr(pick.s),a:"scout:pick:"+pick.s.id});
+    const kindsSeen=new Map(),cap=tiny()?3:6;
+    for(const f of S.near){
+      const n=kindsSeen.get(f.kind)||0;
+      if(n>1||want.length>cap)continue;
+      kindsSeen.set(f.kind,n+1);
+      const [u,v]=project(f.p[0],f.p[1],2);
+      if(!seen(u,v))continue;
+      // Thicker lines come from facilities that feed this category more.
+      pen.beginPath();pen.moveTo(u,v);pen.quadraticCurveTo((u+x)/2,(v+y)/2-24,x,y);
+      pen.strokeStyle="rgba("+zones[f.kind].color+",.9)";pen.lineWidth=1+2.6*taste[k][f.kind];pen.stroke();
+      want.push({key:"f"+f.name,p:f.p,cls:"facility",html:ic(["office","homes","campus","retail","ticket","rail"][f.kind])+"<span>"+safe(f.name)+"</span><small>"+f.d+" m</small>"});
+    }
+  }else S.list.forEach((o,i)=>want.push({key:"c"+i,p:o.s.p,cls:"site",html:"<b>"+"ABC"[i]+"</b>"+o.title,a:"scout:pick:"+o.s.id}));
+  if(!pick||distance(S.home,...pick.s.p)>60)want.push({key:"home",p:S.home.p,cls:"home",html:ic("pin")+"出发的门店",a:"scout:back"});
+  const boxes=[];
+  for(const id of ["#scoutTop","#scoutBar","#scoutKey","#controls","#orient","header .place","header .brand",".actions"]){
+    const el=$(id);if(!el||el.hidden)continue;const r=el.getBoundingClientRect();boxes.push([r.left-4,r.top-4,r.right+4,r.bottom+4]);
+  }
+  const keep=new Set();
+  for(const o of want){
+    let el=scoutMarks.get(o.key);
+    if(!el){el=document.createElement("button");el.className="scoutMark";$("#markers").append(el);scoutMarks.set(o.key,el)}
+    if(el.dataset.html!==o.html){el.dataset.html=o.html;el.innerHTML=o.html}
+    el.className="scoutMark "+o.cls;el.dataset.a=o.a||"scout:none";
+    const [x,y]=project(o.p[0],o.p[1],2),u=el.offsetWidth/2+3,v=el.offsetHeight/2+3;
+    let top=null;
+    for(const off of [-v-9,v+9,-v*3-8,v*3+8]){
+      const q=y+off;
+      if(x-u<0||x+u>W||q<v||q>H-v||boxes.some(([a,b,c,d])=>x+u>a&&x-u<c&&q+v>b&&q-v<d))continue;
+      top=q;break;
+    }
+    if(top==null)continue;
+    boxes.push([x-u,top-v,x+u,top+v]);keep.add(o.key);
+    el.style.left=x+"px";el.style.top=top+"px";
+  }
+  for(const [key,el] of scoutMarks)if(!keep.has(key)){el.remove();scoutMarks.delete(key)}
+}
+
+// Forecast controls, the time-lapse, endings and post-mortems. A forecast
+// never touches the save until the player adopts it.
+let forecast=null, lastPolicy=1;
+const undoKey="nanshan.forecast.undo.v1", undos=new Map();
+function readUndos(){
+  if(readUndos.done)return;readUndos.done=true;
+  try{for(const p of JSON.parse(localStorage.getItem(undoKey)||"[]"))if(Number.isInteger(p?.id)&&Number.isInteger(p.day)&&businesses.has(p.id))undos.set(p.id,p)}catch{}
+}
+const undoOf=id=>{readUndos();return undos.get(id)};
+function writeUndos(){try{localStorage.setItem(undoKey,JSON.stringify([...undos.values()].slice(-3)))}catch{}}
+function dropUndo(id){readUndos();if(undos.delete(id))writeUndos()}
+const spans=[[30,"推演 30 天"],[90,"推演 90 天"],[365,"推演 365 天"],["life","看看我能活多久"]];
+function forecastAction(action,x){
+  const f=forecast;
+  if(!f){
+    if(preview||venture.closed||venture.cash<0)return flash("现金不足时先补资，再推演");
+    staffMenu=false;rivalFocus=null;
+    forecast={p:venture,policy:lastPolicy,seed:venture.seed??venture.id,phase:"setup",token:{}};
+    // The live clock is parked for as long as a forecast is on screen.
+    scheduleTrades();cancelAnimationFrame(guestFrame);
+    return showForecast();
+  }
+  if(action==="back"){leaveForecast();return returnToStreet()}
+  if(action==="look"||action==="rival")return inspectRival(+x);
+  if(action==="policy"&&f.phase==="setup"){f.policy=lastPolicy=+x;return showForecast()}
+  if(action==="luck"&&f.phase==="setup"){f.seed=(f.seed*7+1013)%99991;return showForecast()}
+  if(action==="span"&&f.phase==="setup")return startForecast(spans[+x][0]);
+  if(action==="skip"&&f.phase==="film")return showResult();
+  if(action==="again"){venture=f.p;f.phase="setup";f.token={};f.run=null;shutter=1;paintYear=-1;return showForecast()}
+  if(action==="adopt"&&f.phase==="result"&&!f.foreign)return adoptForecast();
+  if(action==="dismiss")leaveForecast();
+}
+function leaveForecast(){
+  const f=forecast;if(!f)return;
+  f.token.cancelled=true;forecast=null;filmOff();shutter=1;
+  venture=f.p;
+  settleView(renderLedger);scheduleTrades();watchGuests();
+}
+function settleView(fill){
+  fill();updateTradePin();prepare();Object.assign(view,tradeCamera());paintYear=-1;draw();
+}
+function showForecast(){
+  const f=forecast,own=f.p.seed??f.p.id,crew=policies[f.policy];
+  settleView(()=>{$("#tradeBar").innerHTML='<div class="tradeNews"><span>实时经营已暂停 · 从第 '+f.p.day+' 天往后推</span>'+tradeButton("dismiss","返回","plain")+'</div>'+
+    '<div class="forecastSetup"><div class="policyRow" role="group" aria-label="自动经营策略">'+policies.map((q,i)=>tradeButton("policy:"+i,q.name,i===f.policy?"on":"",'aria-pressed="'+(i===f.policy)+'"')).join("")+
+    '</div><p class="hint">'+crew.note+'。</p><div class="spanRow">'+spans.map(([,t],i)=>tradeButton("span:"+i,t,i===3?"accent":"")).join("")+
+    '</div><p class="hint">'+(f.seed===own?"沿用这家店原本的运气，结果可以采用。":"平行世界的运气 #"+f.seed+"，只能看，不能采用。")+tradeButton("luck","换一批运气","link")+"</p></div>"});
+}
+async function startForecast(days){
+  const f=forecast,token=f.token={},base=copy({...f.p,origin:undefined});
+  base.origin=f.p.origin;f.foreign=f.seed!==(f.p.seed??f.p.id);
+  if(f.foreign)base.seed=f.seed;
+  f.phase="running";f.days=days;
+  const run=await forecastLater(base,focused,days,f.policy,token);
+  if(!run||forecast!==f||token.cancelled)return;
+  // Policy bookkeeping aside, the run is the same day-by-day settlement.
+  f.run=run;
+  run.quip=run.closed?"":remark(shopFacts(run,focused),endStage(run),run.id,run.said);
+  if(reducedMotion()||document.hidden||run.day===f.p.day)showResult();
+  else startFilm();
+}
+// ---- Time-lapse ---------------------------------------------------------
+const seasonTint={春:[196,222,170],夏:[255,226,150],秋:[238,180,112],冬:[176,200,220]};
+function filmOff(){
+  cancelAnimationFrame(filmOff.frame);
+  $("#filmSky").hidden=true;$("#tradePin").style.filter="";M.classList.remove("filming");
+}
+function startFilm(){
+  const f=forecast,run=f.run,rows=run.log.filter(r=>r[0]>f.p.day),n=rows.length;
+  const length=Math.min(6000,3000+3000*Math.sqrt(n/horizonCap)),sky=$("#filmSky");
+  // Surface the costliest moments, spaced so each can be read.
+  const events=run.events.filter(e=>e.day>f.p.day),openings=[];
+  for(const r of rivalsAt({...run,strategy:0},focused,horizonCap*2).concat(rivalsAt({...run,strategy:0},focused,20)))
+    if(r.start>f.p.day&&!openings.some(o=>o.day===r.start))openings.push({day:r.start,text:r.d+" 米外"+r.name+"开张"});
+  const choices=run.decisions.filter(d=>d.day>f.p.day&&d.by==="auto"&&["crew","fund","retire"].includes(d.type)).map(d=>({day:d.day,text:decisionText(d)}));
+  const shown=[...events.sort((a,b)=>b.charge-a.charge).slice(0,5).map(e=>({day:e.day,text:e.event+(e.charge?" −¥"+fmt(e.charge):""),bad:true})),...openings,...choices.slice(0,4)].sort((a,b)=>a.day-b.day);
+  f.phase="film";M.classList.add("filming");sky.hidden=false;
+  const peak=Math.max(f.p.cash,1);
+  settleView(()=>{$("#tradeBar").innerHTML='<div class="filmBar"><div><b id="filmDay"></b><span id="filmSeason"></span></div><div id="filmLine">'+curve([f.p.cash,...rows.map(r=>r[2])])+
+    '</div><div><b id="filmCash"></b><span>可用现金</span></div>'+tradeButton("skip","跳过","accent")+tradeButton("dismiss","取消")+'</div><p id="filmEvent" aria-live="polite">时间开始加速</p>'});
+  const start=performance.now();let past=-1,crew=run.crew,drawn=0,quiet=0;
+  const cycles=Math.min(7,Math.max(3,n/20));
+  function next(t){
+    if(forecast!==f||f.phase!=="film")return;
+    const k=Math.min(1,Math.max(0,(t-start)/length)),i=Math.min(n-1,Math.floor(n*Math.pow(k,1.45))),row=rows[i];
+    const time=calendar(run,row[0]);
+    // A handful of soft day and night swells stand in for the days that pass.
+    const dark=.5-.5*Math.cos(2*Math.PI*cycles*Math.pow(k,1.25)),night=Math.max(0,dark-.45)/.55;
+    const [a,b,c]=seasonTint[time.season];
+    sky.style.background="rgb("+[a,b,c].map((v,j)=>Math.round(v+([52,64,96][j]-v)*night))+")";
+    sky.style.opacity=(.26+.24*night).toFixed(2);
+    const health=Math.max(0,Math.min(1,row[2]/peak));
+    $("#tradePin").style.filter="brightness("+(.55+.5*health).toFixed(2)+") saturate("+(.4+.6*health).toFixed(2)+")";
+    if(i!==past){
+      past=i;
+      venture={...run,closed:false,running:true,day:row[0],cash:row[2],crew:row[11],last:{demand:row[3],served:row[4],net:row[1],capacity:row[5]}};
+      $("#filmDay").textContent="第 "+row[0]+" 天";$("#filmSeason").textContent=time.season+"季 · "+(row[1]<0?"当日亏 ¥":"当日赚 ¥")+fmt(Math.abs(row[1]));
+      $("#filmCash").textContent=yuan(row[2]);$("#filmCash").className=row[2]<peak*.2?"loss":"";
+      const now=shown.filter(e=>e.day<=row[0]).at(-1);
+      if(now&&now!==quiet&&t-drawn>380){quiet=now;drawn=t;$("#filmEvent").textContent="第 "+now.day+" 天 · "+now.text;$("#filmEvent").className=now.bad?"bad":""}
+      updateTradePin();
+      layout();
+    }
+    $("#filmLine").style.clipPath="inset(0 "+(100-100*(i+1)/n).toFixed(1)+"% 0 0)";
+    guestTime+=60+320*k;
+    if(gl){moveGuests(guestTime);renderer.render(scene,cam)}
+    if(k<1)filmOff.frame=requestAnimationFrame(next);
+    else showResult();
+  }
+  filmOff.frame=requestAnimationFrame(next);
+}
+// ---- Result -------------------------------------------------------------
+function showResult(){
+  const f=forecast,run=f.run;
+  filmOff();f.phase="result";venture=run;
+  const end=ending(run,focused),fin=finances(run,focused),win=["社区老店","区域热门店","稳定盈利"].includes(end.key);
+  if(run.closed)makeCard(run);
+  const cell=(a,b,c="")=>"<div><small>"+a+'</small><b class="'+c+'">'+b+"</b></div>";
+  settleView(()=>{$("#tradeBar").innerHTML='<div class="verdict '+(run.closed?"down":win?"up":"")+'"><span class="stampMark">'+end.key+'</span><div><b>'+(run.closed?"营业 "+run.day+" 天，关门":"第 "+run.day+" 天，仍在营业")+
+    "</b><small>"+end.why+"</small></div></div>"+'<p class="quip">'+safe(run.epitaph||run.quip)+'</p><div class="pickStats">'+
+    cell("剩余现金",yuan(run.cash),run.cash<0?"loss":"")+cell("累计经营利润",signed(run.net),run.net<0?"loss":"gain")+cell("退出总盈亏",signed(fin.final),fin.final<0?"loss":"gain")+cell("借款","¥"+fmt(run.topups))+
+    '</div><div class="pickActs">'+tradeButton("report",run.closed?"商业尸检":"经营复盘")+(f.foreign?"":tradeButton("whatif","如果当初…"))+tradeButton("again","再推一次")+
+    (f.foreign?"":tradeButton("adopt","采用这段结果","accent"))+tradeButton("dismiss","放弃","plain")+'</div><p class="hint">假设推演，存档还停在第 '+f.p.day+" 天。"+(f.foreign?"换过运气的结果只供参考。":"")+"</p>"});
+  if(run.closed)closeUp();
+  else if(win)celebrate();
+}
+function adoptForecast(){
+  const f=forecast,id=f.p.id;
+  undoOf(id);undos.delete(id);undos.set(id,copy(f.p));writeUndos();
+  businesses.set(id,f.run);dayProgress.delete(id);
+  forecast=null;filmOff();venture=f.run;
+  saveTrades();header();settleView(renderLedger);scheduleTrades();watchGuests();
+  flash("已采用推演结果，账本里可以恢复到推演前");
+}
+function undoForecast(){
+  const p=undoOf(venture.id);
+  if(!p||!confirm("恢复到第 "+p.day+" 天？推演以及之后的经营都会撤销。"))return;
+  undos.delete(p.id);writeUndos();
+  businesses.set(p.id,p);dayProgress.delete(p.id);venture=p;D.close();shutter=1;
+  saveTrades();header();settleView(renderLedger);scheduleTrades();watchGuests();
+}
+// The shutter drops in a few steps. Only the small shop part changes.
+function closeUp(){
+  const p=venture;
+  if(!p?.closed||M.hidden||reducedMotion()){shutter=1;paintYear=-1;if(!M.hidden)draw();return}
+  const start=performance.now();let step=-1;
+  shutter=0;
+  function next(t){
+    if(venture!==p){shutter=1;return}
+    const k=Math.min(1,Math.max(0,(t-start)/850)),now=Math.floor(k*12);
+    if(now!==step){step=now;shutter=k*k;paintYear=-1;draw(k<1)}
+    if(k<1)requestAnimationFrame(next);
+  }
+  requestAnimationFrame(next);
+}
+// ---- Review -------------------------------------------------------------
+const decisionText=d=>d.type==="crew"?"雇员调整为 "+d.value+" 人":d.type==="strategy"?"策略改为「"+["照常经营","维护熟客","全场九折","投放推广","日常检修"][d.value]+"」":
+  d.type==="fund"?"借入 ¥10,000 周转":d.type==="retire"?"关门："+(d.value||"主动止损"):d.value==null?"结束自动经营":"交给「"+policies[d.value].name+"」";
+const compared0=new WeakMap();
+function comparisons(p){
+  const site=byId(p.id),old=compared0.get(p);
+  if(old?.day===p.day&&old.n===(p.decisions||[]).length)return old.list;
+  const list=compareRuns(p,site);
+  compared0.set(p,{day:p.day,n:(p.decisions||[]).length,list});return list;
+}
+function showReport(){
+  const p=venture,site=focused,f=finances(p,site),end=ending(p,site),log=p.log||[];
+  const money=(a,n,c="")=>row(a,'<b class="'+c+'">'+(typeof n==="string"?n:"¥"+fmt(n))+"</b>","bill");
+  const foreign=forecast?.foreign;
+  const tests=foreign?[]:comparisons(p).filter(c=>!c.issue),worst=[...tests].sort((a,b)=>b.profit-a.profit)[0];
+  const rivals=rivalsAt(p,site,p.day).sort((a,b)=>b.weight-a.weight).slice(0,3);
+  const press=foreign?[]:pressures(p,site);
+  const moves=(p.decisions||[]).slice(-14);
+  const n=Math.max(1,Math.ceil(log.length/160));
+  modal((p.closed?"商业尸检":"经营复盘")+(forecast?" · 推演":""),'<div class="verdict '+(p.closed?"down":"")+'"><span class="stampMark">'+end.key+"</span><div><b>"+safe(p.name)+"</b><small>"+safe(p.kind)+" · "+addr(site)+" · "+end.why+"</small></div></div>"+
+    '<p class="quip">'+safe(p.closed?makeCard(p).quip:p.quip||"")+"</p>"+
+    "<h3>现金余额</h3>"+curve(log.filter((_,i)=>i%n===0||i===log.length-1).map(r=>r[2]))+'<p class="muted">第 '+(log[0]?.[0]||0)+" 天到第 "+p.day+" 天，每日收市后的可用现金。虚线为 0。</p>"+
+    "<h3>三个不同的数</h3>"+money("经营利润",signed(p.net),p.net<0?"loss":"")+money("剩余现金",yuan(p.cash),p.cash<0?"loss":"")+money("现在退出的总盈亏",signed(f.final),f.final<0?"loss":"")+
+    '<p class="muted">经营利润只看开业后的收支。总盈亏 = 剩余现金 + 可收回押金和设备 − 初始预算 − 借款。'+(p.closed?"":"还没回本不等于倒闭，这家店仍在营业。")+"</p>"+
+    "<h3>账目</h3>"+money("实际经营天数",p.day+" 个营业日")+money("初始预算",p.budget)+money("开业投入",f.invested)+money("　设备 / 押金 / 加盟首付",fmt(f.equipment)+" / "+fmt(f.deposit)+" / "+fmt(f.entry))+
+    money("累计营业额",f.revenue)+money("累计毛利",f.gross)+money("固定成本（房租、人工、杂费）",f.overhead)+money("风险事件损失",f.loss)+money("加盟抽成与采购溢价",f.franchise)+money("推广、维护与检修",f.outreach)+money("现金补充（借款）",p.topups)+money("借款利息",f.interest)+
+    money("可收回押金 / 设备残值",fmt(f.depositBack)+" / "+fmt(f.resale))+
+    (f.partial?'<p class="muted">这家店开在旧版本，累计营业额等分项从第 '+(f.from+1)+" 天开始记录。</p>":"")+
+    "<h3>"+(p.closed?"最大经营失误":"目前最值得改的一步")+"</h3><p>"+(foreign?"换过运气的推演没有可对照的原始记录。":worst&&worst.profit>1500?"「"+worst.label+"」。同一份运气下重算，到第 "+worst.day+" 天会多出 ¥"+fmt(worst.profit)+"。"+worst.why+"。":
+      "逐项改动后重算，没有哪一步能明显改善结果。"+(p.closed?"这次主要输给了环境。":"目前的打法站得住。"))+"</p>"+
+    (press.length?'<p class="muted">单独拿掉一项外部压力重算：'+press.map(x=>"没有"+x.name+"时"+(x.gain>=0?"多出":"少了")+" ¥"+fmt(Math.abs(x.gain))).join("；")+"。各项互相影响，不能相加。</p>":"")+
+    "<h3>主要竞争对手</h3>"+(rivals.length?rivals.map(r=>row(r.name+" · "+r.d+" 米","<b>分流约 "+Math.round(100*r.weight)+"%</b>","bill")).join(""):"<p>附近没有竞品。</p>")+
+    "<h3>关键决策回放</h3>"+(moves.length?'<ol class="replayList">'+moves.map(d=>"<li><small>第 "+d.day+" 天"+(d.by==="auto"?" · 自动":"")+"</small>"+safe(decisionText(d))+"</li>").join("")+"</ol>":"<p>开业后没有调整过任何东西。</p>")+
+    (p.events.length?"<h3>花钱最多的事件</h3>"+[...p.events].sort((a,b)=>b.charge-a.charge).slice(0,4).map(e=>row("第 "+e.day+" 天 · "+safe(e.event),"<b>¥"+fmt(e.charge)+"</b>","bill")).join(""):"")+
+    (foreign?"":tradeButton("whatif","如果当初我没有这么干呢？","primary"))+
+    '<p class="muted">全部为虚拟经营数据。押金按未满一年扣一个月、设备按 25% 折价估算。</p>');
+}
+function showWhatIf(){
+  const p=venture;
+  modal("如果当初我没有这么干呢？",'<p class="muted">每次只改一件事，其余决定照旧，用同一份运气从开业那天重算。天气和行业性突发事件保持相同；换地址时，门前施工这类只属于某条街的事件会换成当地的。</p>','business:report');
+  const list=comparisons(p),sign=(n,unit="")=>(n>0?"+":n<0?"−":"±")+unit+fmt(Math.abs(n)),tone=n=>n>0?"gain":n<0?"loss":"";
+  const mine=biggestRisk(p,focused);
+  $("#dialog .pop").insertAdjacentHTML("beforeend",list.map(c=>'<section class="ifCard"><h3>'+safe(c.label)+"</h3>"+(c.issue?"<p>没法开："+safe(c.issue)+"</p>":
+    "<small>"+safe(c.note)+'</small><div class="pickStats"><div><small>寿命</small><b class="'+(p.closed?tone(c.days-p.day):c.alive?"":"loss")+'">'+(p.closed?(c.alive?"三年仍开着":c.days+" 天（"+sign(c.days-p.day)+"）"):c.alive?"同样在营业":"第 "+c.days+" 天关门")+
+    '</b></div><div><small>现金变化</small><b class="'+tone(c.cash)+'">'+sign(c.cash,"¥")+'</b></div><div><small>盈亏变化</small><b class="'+tone(c.profit)+'">'+sign(c.profit,"¥")+'</b></div><div><small>最大风险</small><b>'+(c.risk===mine?"仍是"+mine:mine+" → "+c.risk)+"</b></div></div><p>"+c.why+
+    (c.day!==p.day?"（金额比到第 "+c.day+" 天）":"")+"。</p>")+"</section>").join("")+
+    (p.origin?.day?'<p class="muted">这家店开在旧版本，没有开业快照，只能从第 '+p.origin.day+" 天开始重算，因此不能更换品类、售价和地址。</p>":""));
+}
+function reviewAction(action){
+  const p=venture;
+  if(preview)return;
+  if(action==="report")return showReport();
+  if(action==="whatif")return forecast?.foreign?undefined:showWhatIf();
+  if(!p.closed||forecast)return;
+  if(action==="keep"){if(hasCard(p))return album();saveCard(p);saveTrades();return updateTradeBar()}
+  if(action==="elsewhere"){
+    scoutPrefs={...scoutPrefs,k:p.k<customType?p.k:1,b:Math.max(0,budgets.indexOf(p.budget)),used:true};
+    startScouting(false);searchSites();
+  }
+}
+function chainText(r){
+  const c=r?.chain;
+  return c?'<p class="chain">路过 '+fmt(c.footfall)+" 人次 → 目标客群 "+fmt(c.target)+" → 有效需求 "+fmt(c.effective)+" → 竞品分流后 "+fmt(c.contested)+" → 进店 "+fmt(r.demand)+" → 接单 "+fmt(r.served)+"</p>":"";
+}
+
 // Map controls and live preview share the actual focused site's projected anchor.
 const tradeButton=(action,label,cls="",extra="")=>btn("business:"+action,label,cls,extra);
+const yuan=n=>(n<0?"−":"")+"¥"+fmt(Math.abs(n));
 const signed=n=>(n<0?"−":"+")+"¥"+fmt(Math.abs(n));
 const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 let guestTime=3200,guestFrame=0;
@@ -6469,6 +8108,8 @@ function showShopList(){
 }
 function leaveTrade(){
   if(!venture)return;
+  if(forecast){forecast.token.cancelled=true;forecast=null;filmOff()}
+  shutter=1;
   cancelAnimationFrame(opening);opening=0;shopScale=1;
   cancelAnimationFrame(guestFrame);
   rivalFocus=null;$("#rivalLayer")?.remove();venture=null;preview=false;staffMenu=false;
@@ -6484,13 +8125,13 @@ function returnToStreet(){
   Object.assign(view,homeCam());renderMap();draw();
 }
 function beginTrade(site,plan,retry=false){
-  cancelFlight();leaveTrade();stop();
+  cancelFlight();endScouting();leaveTrade();stop();
   if(focused!==site){trail=[];compared=3;year=4;cat=-1}
   focused=site;region=site.r;touring=false;
   $("#time").hidden=true;$("#story").hidden=true;
   reveal();
   preview=retry||!businesses.has(site.id);
-  venture=(!retry&&businesses.get(site.id)) || (plan?newPlan(site,plan[0],budgets[plan[1]],plan[2]):newPlan(site));
+  venture=(!retry&&businesses.get(site.id)) || (Array.isArray(plan)?newPlan(site,plan[0],budgets[plan[1]],plan[2]):plan||newPlan(site));
   $("#trade").hidden=false;
   M.classList.add("trading");M.classList.toggle("planning",preview);
   $("#tradeNav").innerHTML=tradeButton("back",ic("back")+"回街区")+
@@ -6499,7 +8140,7 @@ function beginTrade(site,plan,retry=false){
   if(preview)renderPlanner();
   else renderLedger();
   updateTradePin();prepare();Object.assign(view,tradeCamera());
-  paintYear=-1;renderMap();draw();watchGuests();
+  paintYear=-1;renderMap();draw();scheduleTrades();watchGuests();
 }
 function tradeBounds(){
   const wide=H<=500;
@@ -6533,9 +8174,10 @@ function positionTrade(x,y,boxes){
 }
 function updateTradePin(){
   const p=venture, pin=$("#tradePin");
-  const state=p.closed?"已闭店":preview?"招牌预览":p.cash<0?"周转不足":p.running?"营业中":"已暂停";
+  const state=forecast?.phase==="film"?"推演 第 "+p.day+" 天":forecast?.phase==="result"?"推演结果":p.closed?"已闭店":preview?"招牌预览":p.cash<0?"周转不足":p.running?"营业中":"已暂停";
   let actions="";
-  if(p.closed)actions='<div class="tradeActions">'+tradeButton("retry","原址重开","accent")+tradeButton("detail","闭店复盘")+'</div>';
+  if(forecast)actions="";
+  else if(p.closed)actions='<div class="tradeActions">'+tradeButton("retry","原址重开","accent")+tradeButton("report","商业尸检")+'</div>';
   else if(!preview){
     if(staffMenu){
       const extra=shopBudget({...p,crew:p.crew+1},focused.rent).capacity-shopBudget(p,focused.rent).capacity;
@@ -6550,7 +8192,7 @@ function updateTradePin(){
         tradeButton("crew",ic("plus")+(p.crew===maxCrew?"排班":"招工"))+'</div>';
     }
   }
-  const key=[preview,state,p.crew,staffMenu].join("-");
+  const key=[preview,forecast?forecast.phase:state,p.crew,staffMenu].join("-");
   // Keep buttons stable when a day settles or the name changes mid-composition.
   if(pin.dataset.layout!==key||!pin.firstChild){
     pin.dataset.layout=key;
@@ -6614,12 +8256,13 @@ function updateEstimate(){
 }
 function renderLedger(){
   $("#tradeBar").innerHTML='<div class="tradeNews"><span id="dailyEvent"></span><span id="tradeRate"></span></div>'+
-    '<div class="riskTools">'+tradeButton("look","周边竞品")+'<span id="impact"></span><select id="strategy" aria-label="应对策略"><option>照常经营</option><option>维护熟客 · ¥65/天</option><option>全场九折</option></select></div>'+
-    '<div class="ledger"><div id="tradeStats"></div><div class="ledgerActions">'+tradeButton("speed","1×")+
+    '<div class="riskTools">'+tradeButton("look","周边竞品")+'<span id="impact"></span><select id="strategy" aria-label="应对策略"><option>照常经营</option><option>维护熟客 · ¥65/天</option><option>全场九折</option><option>投放推广 · ¥180/天</option><option>日常检修 · ¥45/天</option></select></div>'+
+    '<p id="tradeQuip" hidden></p><div id="aftermath" hidden></div>'+
+    '<div class="ledger"><div id="tradeStats"></div><div class="ledgerActions">'+tradeButton("forecast",ic("forward",true)+"推演","accent")+tradeButton("speed","1×")+
     tradeButton("detail",ic("chart")+"账本","","aria-expanded=false")+'</div></div>'+
     '<div id="tradeDetail" hidden></div><div class="dayTrack"><div id="dayFill"></div></div>';
   $("#strategy").selectedIndex=venture.strategy||0;
-  $("#strategy").onchange=e=>{venture.strategy=e.target.selectedIndex;flash("新策略从下个营业日生效");saveTrades();updateTradeBar();layout()};
+  $("#strategy").onchange=e=>{decide(venture,"strategy",e.target.selectedIndex);flash("新策略从下个营业日生效");saveTrades();updateTradeBar();layout()};
   updateTradeBar();
 }
 function updateTradeBar(){
@@ -6632,10 +8275,15 @@ function updateTradeBar(){
   const change=competition(100,rivals);
   $("#impact").textContent="预计分流 "+(100-change.demand)+"% · 今日少接 "+(r?.lostOrders??0)+" 单";
   const stat=(label,value,cls="")=>'<div><small>'+label+'</small><b class="'+cls+'">'+value+'</b></div>';
+  $('[data-a="business:forecast"]').hidden=!!p.closed;
+  $("#tradeQuip").hidden=!p.quip&&!p.closed;
+  $("#tradeQuip").textContent=p.closed?makeCard(p).quip:p.quip||"";
+  $("#aftermath").hidden=!p.closed;
+  if(p.closed)$("#aftermath").innerHTML=tradeButton("whatif","如果当初…","accent")+tradeButton("keep",hasCard(p)?"看纪念册":"保存纪念卡")+tradeButton("elsewhere","换个位置重新经营");
   $("#tradeStats").innerHTML=stat("营业日","第 "+p.day+" 天")+stat("接单 / 上限",(r?.served??0)+" / "+(Number.isSafeInteger(r?.capacity)?r.capacity:capacity))+
     stat("今日净流入",r?signed(r.net):"—",r?.net<0?"loss":"gain")+
-    stat("可用现金","¥"+fmt(p.cash),p.cash<0?"loss":"")+stat("雇员",p.crew+" 人");
-  $("#dailyEvent").textContent=p.closed?"第 "+p.day+" 天闭店 · "+(p.cash<0?"现金缺口 ¥"+fmt(-p.cash):"主动止损")+" · "+(r?.event||"未营业"):p.cash<0?"现金不足 · 仅可补资一次 · "+r.event:
+    stat("可用现金",yuan(p.cash),p.cash<0?"loss":"")+stat("雇员",p.crew+" 人");
+  $("#dailyEvent").textContent=p.closed?"第 "+p.day+" 天闭店 · "+(p.cash<0?"现金缺口 ¥"+fmt(-p.cash):"主动止损")+" · "+(r?.event||"未营业"):p.cash<0?"现金不足 · 可借 ¥10,000，仅一次 · "+r.event:
     !r?"新招牌挂好了，等第一位客人上门":r.event+(r.demand>r.served?" · 未接 "+(r.demand-r.served)+" 单":" · 接下了全部订单");
   $("#tradeRate").textContent=p.running?(6/p.speed)+" 秒 / 天":"已暂停";
   $('[data-a="business:speed"]').textContent=p.speed+"×";
@@ -6644,13 +8292,17 @@ function updateTradeBar(){
     ' − 其他支出 ¥'+fmt(r?.expense||0)+'　·　累计 '+fmt(p.orders)+' 单，净利 '+signed(p.net)+'</p>'+
     '<p>月租 ¥'+fmt(focused.rent)+' ＋ 人工 ¥'+fmt(p.crew*pay)+' ＋ 杂费 ¥'+fmt(utilities)+' ＝ ¥'+fmt(fixed)+
     '，按 26 个营业日分摊。客单 ¥'+p.price+'，成本 ¥'+p.materials+'，每天 '+target+' 单保本（常价，未计突发支出及营销）。上限 '+capacity+' 单/天。</p>'+
-    riskSummary(p,r)+'<p>已补入 ¥'+fmt(p.topups)+' · 未计店主工资、税费及开店投入。仅为模拟。</p>';
+    chainText(r)+riskSummary(p,r)+'<p>已借入 ¥'+fmt(p.topups)+' （月息 1.5%）· 未计店主工资、税费及开店投入。全部为模拟，客流由底图推断。</p>'+
+    (p.closed?"":tradeButton("report","阶段复盘","minor")+tradeButton("whatif","如果当初…","minor"))+(undoOf(p.id)?tradeButton("undo","恢复到推演前","minor"):"");
 }
 function tradeAction(action,index){
   if(!venture)return;
   if(action==="back")return returnToStreet();
   if(action==="rival"||action==="look")return inspectRival(+index);
   if(action==="retry"&&venture.closed)return beginTrade(focused,null,true);
+  if(["report","whatif","keep","elsewhere","epilogue"].includes(action))return reviewAction(action);
+  if(forecast||action==="forecast")return forecastAction(action,index);
+  if(action==="undo")return undoForecast();
   if(venture.closed&&action!=="detail")return;
   const p=venture;
   if(preview){
@@ -6661,6 +8313,9 @@ function tradeAction(action,index){
     venture=startTrading(p,focused);
     const former=businesses.get(p.id);
     if(former?.closed)venture.past=[{name:former.name,day:former.day,net:former.net},...(former.past||[])].slice(0,12);
+    venture.origin=originOf(venture);
+    venture.quip=remark(shopFacts(venture,focused),"open",venture.id,venture.said);
+    dropUndo(p.id);dayProgress.delete(p.id);
     businesses.set(p.id,venture);preview=false;
     M.classList.remove("planning");
     renderLedger();updateTradePin();
@@ -6677,16 +8332,16 @@ function tradeAction(action,index){
     }
     case "retire":
       if(!confirm("结束这家店的经营？门店会落闸并保留账本，之后可以在原址重开。"))return;
-      p.closed=true;p.running=false;staffMenu=false;paintYear=-1;break;
+      decide(p,"retire","主动止损");tradeQuip(p);staffMenu=false;closeUp();break;
     case "toggle":if(p.cash>=0)p.running=!p.running;break;
     case "crew":staffMenu=!staffMenu;break;
     case "hire":case "release":{
       const count=p.crew+(action==="hire"?1:-1);
       if(count<0||count>maxCrew)return;
-      p.crew=count;staffMenu=false;paintYear=-1;
+      decide(p,"crew",count);staffMenu=false;paintYear=-1;
       break;
     }
-    case "fund":if(p.cash<0&&p.topups<10000){p.cash+=10000;p.topups+=10000;if(p.cash<0){p.closed=true;paintYear=-1}}break;
+    case "fund":if(decide(p,"fund",loanCap)&&p.closed)closeUp();break;
     case "speed":p.speed=p.speed===1?3:1;break;
     default:return;
   }
@@ -6705,11 +8360,9 @@ function tradePulse(value){
   if(value<0)el.classList.add("debit");
   $("#tradePin").append(el);setTimeout(()=>el.remove(),1750);
 }
-function animateOpening(){
-  if(reducedMotion()){draw();return}
-  const start=performance.now(),pin=$("#tradePin");
-  pin.classList.add("arriving");
-  const burst=document.createElement("div");
+function celebrate(){
+  if(reducedMotion())return;
+  const pin=$("#tradePin"),burst=document.createElement("div");
   burst.className="ribbons";
   for(let j=0;j<28;j++){
     const strip=document.createElement("i");
@@ -6717,7 +8370,12 @@ function animateOpening(){
     strip.style.cssText="--dx:"+Math.cos(angle)*r+"px;--dy:"+(Math.sin(angle)*r*.62-10)+"px;--spin:"+j*85+"deg;background:"+[inks[venture.color],"#f8bc50","#fff4cc","#2b7768"][j%4];
     burst.append(strip);
   }
-  pin.append(burst);
+  pin.append(burst);setTimeout(()=>burst.remove(),1750);
+}
+function animateOpening(){
+  if(reducedMotion()){draw();return}
+  const start=performance.now(),pin=$("#tradePin");
+  pin.classList.add("arriving");celebrate();
   function rise(t){
     const k=Math.min(1,Math.max(0,(t-start)/960));
     const u=k-1;
@@ -6728,7 +8386,6 @@ function animateOpening(){
     }else{draw(true);opening=requestAnimationFrame(rise)}
   }
   shopScale=.04;opening=requestAnimationFrame(rise);draw(true);
-  setTimeout(()=>burst.remove(),1750);
 }
 
 // Optional personal waypoints on the street. Suppress them during historical replay.
@@ -6768,7 +8425,8 @@ let rivalFocus=null;
 function rivalPins(boxes){
   const layer=$("#rivalLayer");
   if(!layer)return;
-  const p=venture, list=rivalsAt(p,focused,p.day||0);
+  // Substitutes stay in the ledger on phones, where labels would hide the shop.
+  const p=venture, list=rivalsAt(p,focused,p.day||0).filter(r=>r.direct||!tiny());
   const key=list.map(r=>r.id+":"+r.weight).join("|");
   if(layer.dataset.key!==key){
     layer.dataset.key=key;
@@ -6809,19 +8467,19 @@ function rivalPins(boxes){
 function inspectRival(id){
   const list=rivalsAt(venture,focused,venture.day||0);
   const r=list.find(o=>o.id===id)||list[0];
-  if(!r)return flash("当前没有同类竞品");
+  if(!r)return flash("当前没有竞品");
   const s=byId(r.id);
   if(rivalFocus===r.id){rivalFocus=null;fit();return}
   rivalFocus=r.id;
   const z=Math.min(tradeCamera().z,Math.max(.85,Math.min(W*.62,H*.55)/(r.d*base)));
   animate({x:(s.p[0]+focused.p[0])/2,y:(s.p[1]+focused.p[1])/2,z,a:Math.atan2(s.p[1]-focused.p[1],s.p[0]-focused.p[0]),t:.8});
-  flash(r.name+" · 模拟客单 ¥"+r.price+" · "+r.d+" 米 · 再点回店");
+  flash(r.name+(r.direct?" · 模拟客单 ¥":" · 顾客可能改去这里 · 模拟客单 ¥")+r.price+" · "+r.d+" 米 · 再点回店");
 }
 function marketNote(p){
   const d=contract(p),count=rivalsAt(p,focused,0).length;
-  const location=exposure(focused);
+  const e=evaluate(focused,{...p,price:p.price||tradeTypes[p.k][3]}),location=e.demand/Math.max(.2,e.share)/tradeTypes[p.k][8];
   const note=p.deal===2?"仅样板间 · 引流 5 天 · 第 2 天强制设备 ¥18,000":p.deal===1?"品牌引流假设 +18%":"无品牌引流";
-  return "模拟客源 "+(location<.8?"偏弱":location<1?"一般":"较强")+" · 同类 "+count+" 家 · "+note+
+  return "模拟客源 "+(location<.75?"偏弱":location<1.2?"一般":"较强")+" · 有效客流 "+fmt(e.effective)+" 人/天 · 竞品 "+count+" 家 · "+note+
     (d.entry?" · 首付 ¥"+fmt(d.entry)+" · 抽成 "+Math.round(d.fee*100)+"% · 进货加价 "+Math.round(d.supply*100)+"%":"");
 }
 function riskSummary(p,r){
@@ -6851,6 +8509,9 @@ const icons = {
   filter:"M3 6h18M6 12h12M9 18h6",
   chart:"M4 20v-7m8 7V4m8 16V9",
   settings:"M3 8h4m4 0h10M3 16h10m4 0h4M11 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  office:"M5 21V3h9v18M14 9h5v12M3 21h18M8 7h3M8 11h3M8 15h3",
+  ticket:"M3 7h18v4a2 2 0 0 0 0 3v4H3v-4a2 2 0 0 0 0-3zM14 7v11",
+  forward:"M4 5l7 7-7 7zM13 5l7 7-7 7z",
   pin: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
   down: "M5 9l7 7 7-7",
   right: "M9 5l7 7-7 7",
@@ -6862,6 +8523,14 @@ const icons = {
   c1: "M3 8h14v5a7 7 0 0 1-14 0zM17 9h2a3 3 0 0 1 0 6h-2M7 3v2m5-2v2M3 21h15",
   c2: "M3 12h18a9 9 0 0 1-18 0M1 12h22M4 18H2M20 18h2M8 21h8M6 10a6 5 0 0 1 12 0M12 5V2",
   c3: "M7 12l5 10 5-10M7 12a3 3 0 0 1 0-6 5 5 0 0 1 10 0 3 3 0 0 1 0 6zM10 6h4",
+  c4: "M3 12h18a9 9 0 0 1-18 0M8 21h8M7 12V6m4 6V5m4 7V5M4 7l17-4",
+  c5: "M5 11a4 4 0 0 1 1-7h12a4 4 0 0 1 1 7v9H5zM9 12v4m6-4v4",
+  c6: "M3 10h18v4H3zM4 14v6h16v-6M6 10a6 5 0 0 1 12 0M12 5V3",
+  c7: "M3 21l4-4m10-10 4-4M7 13l4 4 3-3-4-4zM12 8l4 4 3-3-4-4z",
+  c8: "M5 19C3 9 10 4 20 4c1 10-5 17-15 15M3 21l10-10",
+  c9: "M4 11h16v7q0 3-3 3H7q-3 0-3-3zM2 14h2m16 0h2M3 11h18M9 8h6M9 5q-1-1 0-3m3 3q-1-1 0-3m3 3q-1-1 0-3",
+  c10: "M12 12v10M12 20q-5 0-6-4 5 0 6 4M12 18q5 0 6-4-5 0-6 4M6 3l3 3 3-4 3 4 3-3v4a6 5 0 0 1-12 0z",
+  c11: "M12 6q-4-3-9-2v14q5-1 9 2 4-3 9-2V4q-5-1-9 2zM12 6v14",
   save: "M6 3h12v18l-6-4-6 4z",
   help: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.1",
   dice: "M4 5l12-3q2 0 3 2l3 12q0 2-2 3L8 22q-2 0-3-2L2 8q0-2 2-3M7 8h.2M15 6h.2M12 12h.2M9 17h.2M17 15h.2",
@@ -6882,15 +8551,23 @@ const btn = (a, t, c = "", attrs = "") =>
   ib = (a, k, name, c = "") => btn(a, ic(k), c, `aria-label="${name}" title="${name}"`),
   row = (a, b, c = "") => `<div class="row ${c}">${a}${b}</div>`,
   gap = '<div class="gap"></div>',
-  photo = (t, c = "") => `<div class="photo s${t} ${c}"></div>`,
+  photo = (t, c = "") => t < 4 ? `<div class="photo s${t} ${c}"></div>` :
+    `<div class="photo plain ${c}" style="--tone:#${shopInks[t].toString(16).padStart(6, "0")}">${ic("c" + t)}</div>`,
   notice = (t, b) => `<div class="notice"><b>${t}</b>${b}</div>`,
   mainbtn = (a, t) => btn(a, t + ic("next"), "primary");
-const kinds = ["茶饮", "咖啡", "火锅", "甜品"],
-  units = ["杯", "杯", "人", "份"],
-  sale = [16, 24, 78, 19],
-  cost = [6, 9, 46, 8],
-  setup = [50000, 85000, 155000, 65000],
-  over = [2200, 2800, 6600, 2700],
+// Streets, filters, statistics and the cost calculator share the categories of
+// the trading mode. A category's position is its ID, so only append new ones.
+const streetTypes = tradeTypes.slice(0, customType),
+  kinds = streetTypes.map((t) => t[0]),
+  signs = streetTypes.map((t) => t[2]),
+  units = ["杯", "杯", "人", "份", "碗", "份", "人", "人", "份", "份", "束", "本"],
+  // Assumed share of the simulated tenants in percent, not a survey.
+  shares = [14, 13, 8, 9, 13, 8, 6, 8, 7, 6, 4, 4],
+  sale = streetTypes.map((t) => t[3]),
+  cost = streetTypes.map((t) => t[4]),
+  setup = streetTypes.map((t) => t[5]),
+  over = streetTypes.map((t) => t[6]),
+  shopKind = (k) => kinds[k] + (/[店馆]$/.test(kinds[k]) ? "" : "店"),
   budgets = [80000, 150000, 250000, 400000],
   wages = [0, 5500, 11000],
   staff = ["自己守店", "请 1 人", "请 2 人"],
@@ -6909,12 +8586,28 @@ const names = [
     "巷口火锅",
   ],
   ["夏日冰室", "小满糖水", "晚风甜品", "小熊冰店", "杏仁小铺", "麦田甜点", "一口芋圆", "橘子冰室"],
+  ["一碗春山", "老槐树面馆", "三鲜面档", "长街拌面", "慢火面馆", "灶边手擀面", "晚归面馆", "葱花小面"],
+  ["麦浪面包", "早安吐司铺", "小炉烘焙", "云朵面包房", "奶油街角", "第三炉面包", "酵母先生", "木勺烘焙"],
+  ["榕荫茶楼", "金笼点心", "晨光茶居", "福满早茶", "老街点心坊", "一盅两件茶室", "荔香小茶楼", "竹笼茶点"],
+  ["炭火巷", "阿海烧烤", "十点半烤串", "小板凳烧烤", "夜航烤吧", "红炉串店", "海风生蚝档", "老友炭烤"],
+  ["青叶食堂", "一盆沙拉", "谷雨轻食", "半饱厨房", "绿灯轻食", "糙米小馆", "晴朗沙拉", "菜园便当"],
+  ["陈皮卤味", "老汤铺子", "阿婆卤水", "巷尾卤鹅", "香叶卤味", "三更卤铺", "五香小馆", "一锅老卤"],
+  ["花时小铺", "向日葵花店", "三月花房", "巷口鲜花", "满天星花铺", "雨后花店", "洋甘菊花房", "阿芳花档"],
+  ["折角书店", "晚灯书屋", "慢读书店", "旧页书房", "海边书店", "灯下书局", "小岛书屋", "纸鸢书店"],
 ];
 const lines = [
   "午后的阳光刚好照在点单窗上，熟客都知道往树荫里排队。",
   "每天早上，第一批咖啡跟着第一班地铁出杯。",
   "店门口摆着几把矮凳，天一凉，等位的人就多了。",
   "放学铃一响，小店门前就停满了自行车。",
+  "面锅的热气一冒，玻璃窗上就看不清街对面了。",
+  "下午四点出最后一炉，整条街都闻得到黄油香。",
+  "天刚亮，头一批街坊已经占好了靠窗的圆桌。",
+  "天黑以后，炭火一亮，路边的小桌就坐满了。",
+  "中午十二点一刻，取餐架上的纸袋排得整整齐齐。",
+  "傍晚下班的人路过，总要切上半斤带回家。",
+  "清早到货的花先在门口醒水，过路的人会放慢脚步。",
+  "靠墙那排旧书不标价，翻到喜欢的再问老板。",
 ];
 let year = 4,
   region = -1,
@@ -7008,6 +8701,11 @@ const districts = [
     "挑个阴雨天，去看看附近居民最常光顾哪家店。",
   ],
 ];
+function pickType(u) {
+  let left = u * shares.reduce((a, b) => a + b, 0);
+  const k = shares.findIndex((n) => (left -= n) < 0);
+  return k < 0 ? shares.length - 1 : k;
+}
 const plots = districts.map((a, r) =>
   Array.from({ length: a[3] }, (_, n) => {
     let id = r * 1000 + n,
@@ -7024,7 +8722,7 @@ const plots = districts.map((a, r) =>
       if (!last || rand(seed) < 0.31) {
         if (rand(seed + 1) < (last ? 0.36 : 0.22)) last = null;
         else {
-          let type = Math.floor(rand(seed + 2) * 4),
+          let type = pickType(rand(seed + 2)),
             name = names[type][Math.floor(rand(seed + 3) * 8)];
           if (last?.name === name) name = names[type][(names[type].indexOf(name) + 1) % 8];
           last = { type, name, start: t };
@@ -7082,7 +8780,7 @@ const samples = plots.map((list, r) => {
     seen = years.map(() => new Set()),
     at = [];
   for (let j of [1, 6, 0, 2, 3, 4, 5, 7, 8, 9]) {
-    let pref = [1, 0, 3, 2, 0, 3, 1, 0, 2, 1][j];
+    let pref = [1, 0, 4, 2, 5, 3, 7, 0, 11, 6][j];
     let choices = list.filter(
       (s) =>
         !used.has(s.id) &&
@@ -7214,8 +8912,11 @@ function header(){
   $("#help").innerHTML=ic("help");
 }
 function home(){
+  landed=null;
+  const aloft=!!scouting;endScouting();
   leaveTrade();
   D.close();stop();cancelFlight(true);
+  if(aloft)Object.assign(view,homeCam());
   M.hidden=true;$("#landing").hidden=false;document.body.classList.add("atHome");
   $("#resume").hidden=!focused;input.value="";search();header();
 }
@@ -7224,7 +8925,7 @@ function reveal(){
   document.body.classList.remove("atHome");prepare();
 }
 function enter(s,t=year,walk=false){
-  leaveTrade();
+  endScouting();leaveTrade();
   cancelFlight();stop();touring=false;
   if(!walk){cat=-1;trail=[];$("#time").hidden=true}
   if(cat>=0&&!what(s,t))cat=-1;
@@ -7248,19 +8949,36 @@ function panel(){
     ib("plus","plus","放大")+ib("minus","minus","缩小")+btn("fit",ic("reset")+"<span>复位</span>","","title=恢复默认视角并回到选中铺位 aria-label=恢复默认视角并回到选中铺位");
   $("#dock").innerHTML=ib("prev","back","上一站")+
     btn("timeline",ic("clock")+when()+" 年"+ic("down"),"date",'aria-expanded="'+!$("#time").hidden+'"')+
-    btn("next","沿街走走"+ic("next"),"forward")+
+    btn("scout:start",ic("target")+"沿街走走","forward",'title="俯瞰街区选址"')+ib("next","next","下一间铺","step")+
     btn("trade",ic("shop")+(businesses.has(focused.id)?"我的小店":"在此开店"),"startTrade");
   $("#dock [data-a=prev]").disabled=!trail.length;
 }
+function tally(list,t){
+  const count=kinds.map(()=>0);
+  for(const s of list)if(s.h[t])count[s.h[t].type]++;
+  return count;
+}
 function filters(){
-  modal("筛选店铺",'<p class="muted">按当年的店铺或空铺上一家店的品类筛选。</p>'+
-    ["全部",...kinds].map((name,i)=>btn("cat:"+(i-1),ic(i?"c"+(i-1):"shop")+"<span>"+name+"</span>"+(i===cat+1?"✓":""),"item")).join(""));
+  const now=tally(plots[region],year);
+  modal("筛选店铺",'<p class="muted">数字是 '+when()+" 年"+area(region)+'在营的家数。筛选时，空铺按上一家店的品类计入。</p><div class="kindGrid">'+
+    ["全部",...kinds].map((name,i)=>btn("cat:"+(i-1),ic(i?"c"+(i-1):"shop")+"<span>"+name+"</span><small>"+
+      fmt(i?now[i-1]:now.reduce((a,b)=>a+b,0))+" 家</small>",i===cat+1?"on":"",'aria-pressed="'+(i===cat+1)+'"')).join("")+"</div>");
 }
 function statistics(whole=false){
-  const [n,a,b]=stats(whole?all:plots[region],year);
-  modal("餐饮变迁 · "+(whole?"南山区":area(region)),row("<b>"+when()+" 年 · "+(cat<0?"全部餐饮":kinds[cat])+"</b>",btn(whole?"stats":"total",whole?"看片区":"看南山全区","link"))+
+  const list=whole?all:plots[region],scope=cat<0?"全部街铺":kinds[cat];
+  const [n,a,b]=stats(list,year),now=tally(list,year),before=tally(list,year-1);
+  const total=now.reduce((x,y)=>x+y,0),most=Math.max(1,...now);
+  const history=years.map(t=>stats(list,t)),top=Math.max(1,...history.map(h=>h[0]));
+  const order=kinds.map((_,k)=>k).sort((x,y)=>now[y]-now[x]||x-y);
+  const change=d=>d?(d>0?"+":"−")+Math.abs(d):"持平";
+  modal("街铺变迁 · "+(whole?"南山区":area(region)),row("<b>"+when()+" 年 · "+scope+"</b>",btn(whole?"stats":"total",whole?"看片区":"看南山全区","link"),"scope")+
     '<div class="stats">'+[n,a,b].map((v,i)=>"<div><small>"+["在营","当年新开","当年歇业"][i]+"</small><b>"+fmt(v)+"</b></div>").join("")+
-    '</div><p class="muted">店铺与经营数据均为模拟。换店会同时计入新开和歇业，歇业不代表亏损。</p>'+
+    '</div><h3>五年走势 · '+scope+'</h3><div class="trend">'+history.map(([v,o,c],t)=>
+      '<div class="'+(t===year?"on":"")+'"><b>'+fmt(v)+'</b><i style="height:'+Math.round(64*v/top)+'px"></i><span>'+Y(t)+"</span><small>开 "+fmt(o)+"<br>歇 "+fmt(c)+"</small></div>").join("")+
+    "</div><h3>"+when()+' 年各品类在营家数</h3><p class="muted">点一个品类，在地图上只看这类店。右侧是占比和较上一年的增减。</p><div class="ranking">'+
+    order.map(k=>btn("cat:"+k,ic("c"+k)+"<span>"+kinds[k]+'</span><i><u style="width:'+100*now[k]/most+'%"></u></i><b>'+fmt(now[k])+"</b><small>"+
+      (total?100*now[k]/total:0).toFixed(1)+"% · "+change(now[k]-before[k])+"</small>",k===cat?"on":"",'aria-pressed="'+(k===cat)+'"')).join("")+
+    '</div><p class="muted">店铺、品类比例与经营数据均为模拟，「我的店」不计入。换店会同时计入新开和歇业，歇业不代表亏损。</p>'+
     mainbtn("current","看选中铺位的经营假设")+btn("tour","看科技园 037 号铺的五年","outline"));
 }
 function mapTools(){
@@ -7269,6 +8987,9 @@ function mapTools(){
 }
 function distance(s,x=view.x,y=view.y){return Math.hypot(s.p[0]-x,s.p[1]-y)}
 function constrain(){
+  if(scouting){
+    view.x=Math.max(-8000,Math.min(8200,view.x));view.y=Math.max(-9400,Math.min(10400,view.y));return;
+  }
   // Keep the camera within walking distance of the site's sampled geometry.
   let near=null,d=Infinity;
   for(const s of all){
@@ -7309,7 +9030,8 @@ function layout(){
   if(fx.width!==Math.round(W*ratio)||fx.height!==Math.round(H*ratio)){
     fx.width=Math.round(W*ratio);fx.height=Math.round(H*ratio);
   }
-  pen.setTransform(ratio,0,0,ratio,0,0);pen.clearRect(0,0,W,H);
+  pen.setTransform(ratio,0,0,ratio,0,0);pen.clearRect(0,0,W,H);pen.globalAlpha=1;
+  if(scouting)return scoutLayout();
   const boxes=[];
   updateCue();
   if(venture)$("#nearbyCue").hidden=true;
@@ -7402,25 +9124,30 @@ function layout(){
 }
 function draw(fast=false){
   if(M.hidden)return;
+  if(scouting&&view.z<2.65)scouting.flat=true;
   constrain();redraw(layout,fast);
   clearTimeout(fastTimer);
   if(fast)fastTimer=setTimeout(()=>draw(),155);
 }
+let landed=null;
 function cancelFlight(finish=false){
   ++stopAnim;
   const moving=!!destination;if(finish&&moving)Object.assign(view,destination);
   destination=null;$("#skip").hidden=true;
-  if(finish&&moving)draw();
+  const next=landed;landed=null;
+  if(finish&&moving){if(next)next();else draw()}
 }
-function animate(dest,duration=480){
+function animate(dest,duration=480,done=null,curve=k=>k*k*(3-2*k)){
   cancelFlight();const token=stopAnim,from={...view},start=performance.now();
-  destination=dest;
+  destination=dest;landed=done;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return cancelFlight(true);
   $("#skip").hidden=false;
   function fly(t){
     if(token!==stopAnim)return;
-    const k=Math.min(1,Math.max(0,(t-start)/duration)),f=k*k*(3-2*k);
+    const k=Math.min(1,Math.max(0,(t-start)/duration)),f=curve(k);
     for(const id in dest)view[id]=from[id]+(dest[id]-from[id])*f;
+    // Large zooms feel even when the scale changes by ratio.
+    if(dest.z&&Math.max(dest.z/from.z,from.z/dest.z)>2)view.z=from.z*Math.pow(dest.z/from.z,f);
     if(k<1){draw(true);requestAnimationFrame(fly)}
     else cancelFlight(true);
   }
@@ -7435,14 +9162,14 @@ function homeCam(){
 }
 function scale(z,x=W/2,y=H/2){
   cancelFlight();
-  const target=Math.max(1.36,Math.min(z,13)),f=1-view.z/target,c=project(view.x,view.y);
+  const target=Math.max(scouting?.2/base:1.36,Math.min(z,scouting?4:13)),f=1-view.z/target,c=project(view.x,view.y);
   pan((c[0]-x)*f,(c[1]-y)*f);view.z=target;draw(true);
 }
 let touches=new Map(),grab,previousPinch;
 M.oncontextmenu=e=>e.preventDefault();
 M.onpointerdown = (e) => {
   block = false;
-  if (e.target.closest("#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue,#trade")) return;
+  if (e.target.closest("#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue,#trade,#scout")) return;
   touches.set(e.pointerId, [e.clientX, e.clientY]);
   grab = [e.clientX, e.clientY];
   previousPinch = null;
@@ -7477,8 +9204,9 @@ M.onpointerup = M.onpointercancel = (e) => {
   grab = [...touches.values()][0];
   previousPinch = null;
   M.classList.remove("drag");
+  if(!block&&scouting&&e.type==="pointerup"&&!touches.size&&!e.target.closest("button,#scout"))tapScout(e.clientX,e.clientY-M.offsetTop);
   if (block) {
-    if(!venture && !touring && distance(focused)>Math.min(W,H)*.36/unit){
+    if(!scouting && !venture && !touring && distance(focused)>Math.min(W,H)*.36/unit){
       const near=all.filter(s=>cat<0||what(s,year)).sort((a,b)=>distance(a)-distance(b))[0];
       if(near && near!==focused){
         trail.push(focused);focused=near;region=near.r;header();panel();updateTime();
@@ -7490,13 +9218,14 @@ M.onpointerup = M.onpointercancel = (e) => {
 M.addEventListener(
   "wheel",
   (e) => {
-    if (e.target.closest("#time,#panel,#story,#trade")) return;
+    if (e.target.closest("#time,#panel,#story,#trade,#scout")) return;
     e.preventDefault();
     scale(view.z * Math.exp(-Math.sign(e.deltaY) * 0.15), e.clientX, e.clientY - M.offsetTop);
   },
   { passive: false },
 );
 function fit() {
+  if(scouting)return animate(scouting.pick?{...scoutCamera(scouting.pick.s),z:scoutCamera().z*1.5}:scoutCamera(),400);
   animate(homeCam(),400);
 }
 function toggleNight() {
@@ -7625,7 +9354,15 @@ const memories=[
   ["打烊前的最后一壶茶，老板总留给来收纸箱的阿姨。","每到下雨天，门口那张手写的柠檬茶价目表就会卷起一角。"],
   ["吧台上有个磨掉了耳朵的杯子。那是第一位熟客寄放在这里的。","周六店里总开得晚些，有人就坐在门槛上等第一杯。"],
   ["等位的小板凳上刻着号码，最受欢迎的那张写着八。","从前隔壁收工晚，师傅总替他们留一锅清汤。"],
-  ["黑板上的今日糖水常常只写一个字，熟客看一眼就知道。","临近放学，老板娘会把红豆沙分成小碗，排在窗边晾凉。"]
+  ["黑板上的今日糖水常常只写一个字，熟客看一眼就知道。","临近放学，老板娘会把红豆沙分成小碗，排在窗边晾凉。"],
+  ["熟客一坐下，老板就知道该少放葱还是多加醋。","收银台旁压着一张纸条，写着谁家孩子的面要煮软一点。"],
+  ["卖剩的吐司边装成小袋，放在门口，谁想要就拿。","烤箱响一声，写作业的孩子就抬头看一眼。"],
+  ["角落那张桌子，总有位老先生从开门坐到第二壶茶凉。","点心纸上盖满了红印，阿姨从来没有算错过。"],
+  ["收摊前最后一把串，老板常说算自己请的。","下雨也有人来，几把大伞拼在一起，照样坐得下一桌。"],
+  ["黑板上写着今天的菜从哪来，字迹每天都不一样。","有人连着三个月点同一份，店员在盒盖上画了一颗星。"],
+  ["那锅老汤，老板关店回家前都要再看一眼。","案板中间凹下去一块，是很多年切出来的。"],
+  ["当天没卖完的花，傍晚会扎成小束送给放学的孩子。","有位客人每周五来买一枝，从来不说送给谁。"],
+  ["书里夹着前一位读者的车票，老板没有拿走。","打烊铃响过，老板会等最后一个人把那一章看完。"]
 ];
 function memory(s,t){
   const o=s.h[t],last=historyOf(s,t).at(-1);
@@ -7653,7 +9390,7 @@ function archive() {
 <p>${s === demo ? ["阿橙茶铺开业那天，把第一杯柠檬茶送给了隔壁修空调的师傅。", "招牌摘了。墙上剩下四个螺丝孔，还有门口那台旧空调。", "糖水铺的菜单正好遮住那四个孔。夏天，路过的人爱在空调外机旁晾雨伞。", "巷子咖啡接手时，老板把新招牌挂得低了点。老熟客说，换了三次招牌，还是那台空调。", "卷帘门又落下了。五年里，这间铺开过三家店，门口的空调一次都没换过。"][idx] : memory(s,idx)}</p>
 ${row("<b>五年里，开过 " + hs.length + " 家店</b>", "<small>点年份换招牌</small>")}
 <div class="tabs">${years.map((j) => btn("history:" + j, Y(j) + "<small>" + (s.h[j]?.name || "空铺") + "</small>", j === idx ? "on" : "")).join("")}</div>
-${o ? row("同年片区内其他" + kinds[o.type] + "店", "<b>" + same + " 家</b>", "bill") : ""}
+${o ? row("同年片区内其他" + shopKind(o.type), "<b>" + same + " 家</b>", "bill") : ""}
 ${row("月租假设", "<b>" + fmt(s.rent) + " 元</b>", "bill")}
 ${notice(risk[5], risk[6])}
 ${mainbtn("tradeArchive", businesses.has(s.id)?"回到我的小店":"在地图上开店")}
@@ -7680,7 +9417,7 @@ function randomOld() {
 function savedList() {
   modal(
     "收藏的铺位",
-    saved.length
+    (saved.length
       ? saved
           .map((id) => {
             let s = byId(id),
@@ -7701,7 +9438,7 @@ function savedList() {
           })
           .join("")
       : "<p>还没有收藏。点开店铺，再点右上角的书签，就能把这间铺留在这里。</p>" +
-          btn("close", "继续找店", "primary"),
+          btn("close", "继续找店", "primary")) + btn("memo:album",ic("stone")+"<span>小店纪念册<small>虚拟经营过的店 · "+memorials.length+" 张纪念卡</small></span>"+ic("right"),"item"),
   );
 }
 
@@ -7715,7 +9452,7 @@ function step(q) {
   ][q];
   modal(
     "试开店 · " + (q + 1) + " / 3",
-    `<small>${addr(store)} · 月租 ${fmt(store.rent)} 元</small><h2>${["打算卖什么？", "准备拿出多少钱？", "店里谁来忙？"][q]}</h2><p>${help}</p><div class="grid">${options.map((n, j) => btn("option:" + q + ":" + j, (q === 0 ? photo(j) : "") + n + (q === 2 ? "<small>每月 " + fmt(wages[j]) + " 元</small>" : ""), "option " + (form[q] === j ? "on" : ""), 'aria-pressed="' + (form[q] === j) + '"')).join("")}</div>
+    `<small>${addr(store)} · 月租 ${fmt(store.rent)} 元</small><h2>${["打算卖什么？", "准备拿出多少钱？", "店里谁来忙？"][q]}</h2><p>${help}</p><div class="grid${q ? "" : " picks"}">${options.map((n, j) => btn("option:" + q + ":" + j, (q === 0 ? photo(j) : "") + n + (q === 2 ? "<small>每月 " + fmt(wages[j]) + " 元</small>" : ""), "option " + (form[q] === j ? "on" : ""), 'aria-pressed="' + (form[q] === j) + '"')).join("")}</div>
 ${q === 1 ? '<p class="muted">预留押金只占用现金，未计入每月费用。</p>' : ""}
 ${mainbtn(q === 2 ? "result" : "step:" + (q + 1), q === 2 ? "看看开店结果" : "下一步")}`,
     q ? "step:" + (q - 1) : "archive",
@@ -7737,9 +9474,9 @@ function result() {
     u = units[k];
   modal(
     "开店试算",
-    `<div class="intro">${photo(k, "smallpic")}<div><small>${addr(store)} · ${staff[a]}</small><h2>${kinds[k]}店 · 预算 ${budgets[b] / 10000} 万</h2></div></div>
+    `<div class="intro">${photo(k, "smallpic")}<div><small>${addr(store)} · ${staff[a]}</small><h2>${shopKind(k)} · 预算 ${budgets[b] / 10000} 万</h2></div></div>
 ${cash < 0 ? notice("开张还差 " + fmt(-cash) + " 元", "装修设备等 " + fmt(setup[k]) + " 元，加两个月押金 " + fmt(2 * store.rent) + " 元，已经超出预算。") : row("开张后手头还剩", "<b>" + fmt(cash) + " 元</b>", "bill")}
-<div class="total">${k === 2 ? "每天至少接待" : "每天至少卖出"}<b>${threshold} ${u}</b>才能付清下面三笔开销</div>
+<div class="total">${u === "人" ? "每天至少接待" : "每天至少卖出"}<b>${threshold} ${u}</b>才能付清下面三笔开销</div>
 ${bill("每月房租", store.rent) + bill("每月人工", wages[a]) + bill("水电杂费", over[k])}
 <p>每${u}收 ${sale[k]} 元，扣掉材料等 ${cost[k]} 元，还剩 ${margin} 元。</p>
 <small>${fmt(month)} 元 ÷ 26 天 ÷ ${margin} 元，向上取整。未计老板工资、税费、平台费和收回开店投入。试算仅供演示。</small>
@@ -7755,7 +9492,7 @@ function game() {
     net = n * 26 * margin - month;
   modal(
     "选玩 · 经营一个月",
-    `<div class="center">${photo(k, (net >= 0 ? "coin" : "portrait past") + " gamepic")}<h2>${area(store.r)}的${kinds[k]}店</h2><p>选一个假设的日销量，看看月底还剩多少钱。</p></div><div class="tabs">${[Math.floor(threshold * 0.72), threshold, Math.ceil(threshold * 1.25)].map((v, j) => btn("trial:" + j, v + " " + units[k], j === trial ? "on" : "")).join("")}</div>
+    `<div class="center">${photo(k, (net >= 0 ? "coin" : "portrait past") + " gamepic")}<h2>${area(store.r)}的${shopKind(k)}</h2><p>选一个假设的日销量，看看月底还剩多少钱。</p></div><div class="tabs">${[Math.floor(threshold * 0.72), threshold, Math.ceil(threshold * 1.25)].map((v, j) => btn("trial:" + j, v + " " + units[k], j === trial ? "on" : "")).join("")}</div>
 <div class="total">这个月付完三项开销${net >= 0 ? "还剩" : "还差"}<b>${fmt(Math.abs(net))} 元</b>${n} × 26 天 × ${margin} 元 − ${fmt(month)} 元</div>
 ${bill("开张后可用现金", cash) + bill("月底可用现金", cash + net)}
 <p>${cash + net < 0 ? "现金不够了。试试减少开张投入，给自己多留一些周转资金。" : net >= 0 ? "小店亮灯了！再试试订单少一点的月份。" : "这个月要动用手头的现金。试试调整开销。"}</p>
@@ -7766,16 +9503,19 @@ ${bill("开张后可用现金", cash) + bill("月底可用现金", cash + net)}
 function help(){
  modal("怎么逛这条街？",mainbtn("tour","看一间铺的五年")+
  "<h3>在这里开店</h3><p>到喜欢的铺位点「在此开店」，选品类、换招牌，写下店名。落成后自动营业，店顶能招工、暂停或继续。每 6 秒模拟一天，页面隐藏时停表。点「我的店」随时回访，模拟经营不会改写五年档案。</p>"+
+ "<h3>沿街走走，选个好位置</h3><p>点「沿街走走」，镜头升到街区上空。选品类、资金和风险偏好，看三个性格不同的候选铺位，也可以点任何一间铺比较。右上角切换十二个情报图层。选好后「在这里开店」，镜头会落回店前。</p>"+
+ "<h3>一键推演</h3><p>开业后点「推演」，选经营策略和天数，几秒内看完未来。推演用的是同一套逐日结算，结果先放在一边，点「采用」才写入存档，之后还能恢复到推演前。</p>"+
  "<h3>找一家店</h3><p>输入片区、模拟铺号、楼名或历年店名。试试「科技园 037」。按回车进入首条结果，留空则从 037 号铺出发。</p>"+
- "<h3>沿街逛逛</h3><p>点招牌读故事，点沿街走走去附近一间铺。左键拖动平移，右键拖动旋转和俯仰，滚轮或双指缩放。点「复位」回到选中店铺的默认视角。黑色箭头指向当前小店，黑白图标代表品类。点「周边」查看学校、居住、商业和交通线索。</p>"+
+ "<h3>沿街逛逛</h3><p>点招牌读故事，点右箭头去附近一间铺。左键拖动平移，右键拖动旋转和俯仰，滚轮或双指缩放。点「复位」回到选中店铺的默认视角。黑色箭头指向当前小店，黑白图标代表品类。点「周边」查看学校、居住、商业和交通线索。</p>"+
  "<h3>在原址换年份</h3><p>点底部年份，拖动或播放时间轴。选择两个年份对照招牌，点开档案可以收藏铺位、试算开店或模拟一个月。</p>"+
- "<small>© OpenStreetMap contributors · ODbL。建筑与道路基于地理数据，店面按建筑中心放大示意，近处楼体为便于观察做了简化。周边分类来自底图名称。探索顺序不作导航。店铺、地址编号、故事及经营数值均属模拟，不代表真实经营情况。收藏仅保存在本机。渲染方式为 "+backend+"。</small>");
+ "<small>© OpenStreetMap contributors · ODbL。建筑与道路基于地理数据，店面按建筑中心放大示意，近处楼体为便于观察做了简化。周边分类来自底图名称。探索顺序不作导航。店铺、地址编号、故事及经营数值均属模拟，不代表真实经营情况。收藏仅保存在本机。功能分区、客流、消费力、风险和锐评由底图名称与固定公式推断，全部为模拟。渲染方式为 "+backend+"。</small>");
 }
 document.addEventListener("keydown",e=>{
  if(e.key!=="Escape"||D.open)return;
  if(!$("#shopList").hidden){$("#shopList").hidden=true;return}
  if(M.hidden)return;
- if(venture){if(staffMenu)tradeAction("crew");else returnToStreet();return}
+ if(scouting){if(scouting.pick)scoutAction("clear");else backToShop();return}
+ if(venture){if(forecast){tradeAction("dismiss");return}if(staffMenu)tradeAction("crew");else returnToStreet();return}
  if(destination)cancelFlight(true);
  else if(!$("#time").hidden)changeTime();
 });
@@ -7792,6 +9532,8 @@ document.addEventListener("click", (e) => {
     case "tradeArchive":beginTrade(store);break;
     case "tradePlan":beginTrade(store,form);break;
     case "business":tradeAction(x,y);break;
+    case "scout":scoutAction(x,y);break;
+    case "memo":memoAction(x,y);break;
     case "day":
       D.close();
       toggleNight();
@@ -7916,8 +9658,9 @@ document.addEventListener("click", (e) => {
       break;
   }
 });
-addEventListener("resize",()=>{if(!M.hidden){prepare();if(venture)Object.assign(view,tradeCamera());renderMap();draw()}});
+addEventListener("resize",()=>{if(!M.hidden){prepare();if(venture)Object.assign(view,tradeCamera());if(scouting)renderScout();renderMap();draw()}});
 loadTrades();
+loadMemorials();
 scheduleTrades();
 document.addEventListener("visibilitychange",scheduleTrades);
 document.addEventListener("visibilitychange",watchGuests);

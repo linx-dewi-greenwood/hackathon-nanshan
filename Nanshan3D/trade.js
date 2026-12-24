@@ -1,5 +1,6 @@
 // Map controls and live preview share the actual focused site's projected anchor.
 const tradeButton=(action,label,cls="",extra="")=>btn("business:"+action,label,cls,extra);
+const yuan=n=>(n<0?"−":"")+"¥"+fmt(Math.abs(n));
 const signed=n=>(n<0?"−":"+")+"¥"+fmt(Math.abs(n));
 const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 let guestTime=3200,guestFrame=0;
@@ -36,6 +37,8 @@ function showShopList(){
 }
 function leaveTrade(){
   if(!venture)return;
+  if(forecast){forecast.token.cancelled=true;forecast=null;filmOff()}
+  shutter=1;
   cancelAnimationFrame(opening);opening=0;shopScale=1;
   cancelAnimationFrame(guestFrame);
   rivalFocus=null;$("#rivalLayer")?.remove();venture=null;preview=false;staffMenu=false;
@@ -51,13 +54,13 @@ function returnToStreet(){
   Object.assign(view,homeCam());renderMap();draw();
 }
 function beginTrade(site,plan,retry=false){
-  cancelFlight();leaveTrade();stop();
+  cancelFlight();endScouting();leaveTrade();stop();
   if(focused!==site){trail=[];compared=3;year=4;cat=-1}
   focused=site;region=site.r;touring=false;
   $("#time").hidden=true;$("#story").hidden=true;
   reveal();
   preview=retry||!businesses.has(site.id);
-  venture=(!retry&&businesses.get(site.id)) || (plan?newPlan(site,plan[0],budgets[plan[1]],plan[2]):newPlan(site));
+  venture=(!retry&&businesses.get(site.id)) || (Array.isArray(plan)?newPlan(site,plan[0],budgets[plan[1]],plan[2]):plan||newPlan(site));
   $("#trade").hidden=false;
   M.classList.add("trading");M.classList.toggle("planning",preview);
   $("#tradeNav").innerHTML=tradeButton("back",ic("back")+"回街区")+
@@ -66,7 +69,7 @@ function beginTrade(site,plan,retry=false){
   if(preview)renderPlanner();
   else renderLedger();
   updateTradePin();prepare();Object.assign(view,tradeCamera());
-  paintYear=-1;renderMap();draw();watchGuests();
+  paintYear=-1;renderMap();draw();scheduleTrades();watchGuests();
 }
 function tradeBounds(){
   const wide=H<=500;
@@ -100,9 +103,10 @@ function positionTrade(x,y,boxes){
 }
 function updateTradePin(){
   const p=venture, pin=$("#tradePin");
-  const state=p.closed?"已闭店":preview?"招牌预览":p.cash<0?"周转不足":p.running?"营业中":"已暂停";
+  const state=forecast?.phase==="film"?"推演 第 "+p.day+" 天":forecast?.phase==="result"?"推演结果":p.closed?"已闭店":preview?"招牌预览":p.cash<0?"周转不足":p.running?"营业中":"已暂停";
   let actions="";
-  if(p.closed)actions='<div class="tradeActions">'+tradeButton("retry","原址重开","accent")+tradeButton("detail","闭店复盘")+'</div>';
+  if(forecast)actions="";
+  else if(p.closed)actions='<div class="tradeActions">'+tradeButton("retry","原址重开","accent")+tradeButton("report","商业尸检")+'</div>';
   else if(!preview){
     if(staffMenu){
       const extra=shopBudget({...p,crew:p.crew+1},focused.rent).capacity-shopBudget(p,focused.rent).capacity;
@@ -117,7 +121,7 @@ function updateTradePin(){
         tradeButton("crew",ic("plus")+(p.crew===maxCrew?"排班":"招工"))+'</div>';
     }
   }
-  const key=[preview,state,p.crew,staffMenu].join("-");
+  const key=[preview,forecast?forecast.phase:state,p.crew,staffMenu].join("-");
   // Keep buttons stable when a day settles or the name changes mid-composition.
   if(pin.dataset.layout!==key||!pin.firstChild){
     pin.dataset.layout=key;
@@ -181,12 +185,13 @@ function updateEstimate(){
 }
 function renderLedger(){
   $("#tradeBar").innerHTML='<div class="tradeNews"><span id="dailyEvent"></span><span id="tradeRate"></span></div>'+
-    '<div class="riskTools">'+tradeButton("look","周边竞品")+'<span id="impact"></span><select id="strategy" aria-label="应对策略"><option>照常经营</option><option>维护熟客 · ¥65/天</option><option>全场九折</option></select></div>'+
-    '<div class="ledger"><div id="tradeStats"></div><div class="ledgerActions">'+tradeButton("speed","1×")+
+    '<div class="riskTools">'+tradeButton("look","周边竞品")+'<span id="impact"></span><select id="strategy" aria-label="应对策略"><option>照常经营</option><option>维护熟客 · ¥65/天</option><option>全场九折</option><option>投放推广 · ¥180/天</option><option>日常检修 · ¥45/天</option></select></div>'+
+    '<p id="tradeQuip" hidden></p><div id="aftermath" hidden></div>'+
+    '<div class="ledger"><div id="tradeStats"></div><div class="ledgerActions">'+tradeButton("forecast",ic("forward",true)+"推演","accent")+tradeButton("speed","1×")+
     tradeButton("detail",ic("chart")+"账本","","aria-expanded=false")+'</div></div>'+
     '<div id="tradeDetail" hidden></div><div class="dayTrack"><div id="dayFill"></div></div>';
   $("#strategy").selectedIndex=venture.strategy||0;
-  $("#strategy").onchange=e=>{venture.strategy=e.target.selectedIndex;flash("新策略从下个营业日生效");saveTrades();updateTradeBar();layout()};
+  $("#strategy").onchange=e=>{decide(venture,"strategy",e.target.selectedIndex);flash("新策略从下个营业日生效");saveTrades();updateTradeBar();layout()};
   updateTradeBar();
 }
 function updateTradeBar(){
@@ -199,10 +204,15 @@ function updateTradeBar(){
   const change=competition(100,rivals);
   $("#impact").textContent="预计分流 "+(100-change.demand)+"% · 今日少接 "+(r?.lostOrders??0)+" 单";
   const stat=(label,value,cls="")=>'<div><small>'+label+'</small><b class="'+cls+'">'+value+'</b></div>';
+  $('[data-a="business:forecast"]').hidden=!!p.closed;
+  $("#tradeQuip").hidden=!p.quip&&!p.closed;
+  $("#tradeQuip").textContent=p.closed?makeCard(p).quip:p.quip||"";
+  $("#aftermath").hidden=!p.closed;
+  if(p.closed)$("#aftermath").innerHTML=tradeButton("whatif","如果当初…","accent")+tradeButton("keep",hasCard(p)?"看纪念册":"保存纪念卡")+tradeButton("elsewhere","换个位置重新经营");
   $("#tradeStats").innerHTML=stat("营业日","第 "+p.day+" 天")+stat("接单 / 上限",(r?.served??0)+" / "+(Number.isSafeInteger(r?.capacity)?r.capacity:capacity))+
     stat("今日净流入",r?signed(r.net):"—",r?.net<0?"loss":"gain")+
-    stat("可用现金","¥"+fmt(p.cash),p.cash<0?"loss":"")+stat("雇员",p.crew+" 人");
-  $("#dailyEvent").textContent=p.closed?"第 "+p.day+" 天闭店 · "+(p.cash<0?"现金缺口 ¥"+fmt(-p.cash):"主动止损")+" · "+(r?.event||"未营业"):p.cash<0?"现金不足 · 仅可补资一次 · "+r.event:
+    stat("可用现金",yuan(p.cash),p.cash<0?"loss":"")+stat("雇员",p.crew+" 人");
+  $("#dailyEvent").textContent=p.closed?"第 "+p.day+" 天闭店 · "+(p.cash<0?"现金缺口 ¥"+fmt(-p.cash):"主动止损")+" · "+(r?.event||"未营业"):p.cash<0?"现金不足 · 可借 ¥10,000，仅一次 · "+r.event:
     !r?"新招牌挂好了，等第一位客人上门":r.event+(r.demand>r.served?" · 未接 "+(r.demand-r.served)+" 单":" · 接下了全部订单");
   $("#tradeRate").textContent=p.running?(6/p.speed)+" 秒 / 天":"已暂停";
   $('[data-a="business:speed"]').textContent=p.speed+"×";
@@ -211,13 +221,17 @@ function updateTradeBar(){
     ' − 其他支出 ¥'+fmt(r?.expense||0)+'　·　累计 '+fmt(p.orders)+' 单，净利 '+signed(p.net)+'</p>'+
     '<p>月租 ¥'+fmt(focused.rent)+' ＋ 人工 ¥'+fmt(p.crew*pay)+' ＋ 杂费 ¥'+fmt(utilities)+' ＝ ¥'+fmt(fixed)+
     '，按 26 个营业日分摊。客单 ¥'+p.price+'，成本 ¥'+p.materials+'，每天 '+target+' 单保本（常价，未计突发支出及营销）。上限 '+capacity+' 单/天。</p>'+
-    riskSummary(p,r)+'<p>已补入 ¥'+fmt(p.topups)+' · 未计店主工资、税费及开店投入。仅为模拟。</p>';
+    chainText(r)+riskSummary(p,r)+'<p>已借入 ¥'+fmt(p.topups)+' （月息 1.5%）· 未计店主工资、税费及开店投入。全部为模拟，客流由底图推断。</p>'+
+    (p.closed?"":tradeButton("report","阶段复盘","minor")+tradeButton("whatif","如果当初…","minor"))+(undoOf(p.id)?tradeButton("undo","恢复到推演前","minor"):"");
 }
 function tradeAction(action,index){
   if(!venture)return;
   if(action==="back")return returnToStreet();
   if(action==="rival"||action==="look")return inspectRival(+index);
   if(action==="retry"&&venture.closed)return beginTrade(focused,null,true);
+  if(["report","whatif","keep","elsewhere","epilogue"].includes(action))return reviewAction(action);
+  if(forecast||action==="forecast")return forecastAction(action,index);
+  if(action==="undo")return undoForecast();
   if(venture.closed&&action!=="detail")return;
   const p=venture;
   if(preview){
@@ -228,6 +242,9 @@ function tradeAction(action,index){
     venture=startTrading(p,focused);
     const former=businesses.get(p.id);
     if(former?.closed)venture.past=[{name:former.name,day:former.day,net:former.net},...(former.past||[])].slice(0,12);
+    venture.origin=originOf(venture);
+    venture.quip=remark(shopFacts(venture,focused),"open",venture.id,venture.said);
+    dropUndo(p.id);dayProgress.delete(p.id);
     businesses.set(p.id,venture);preview=false;
     M.classList.remove("planning");
     renderLedger();updateTradePin();
@@ -244,16 +261,16 @@ function tradeAction(action,index){
     }
     case "retire":
       if(!confirm("结束这家店的经营？门店会落闸并保留账本，之后可以在原址重开。"))return;
-      p.closed=true;p.running=false;staffMenu=false;paintYear=-1;break;
+      decide(p,"retire","主动止损");tradeQuip(p);staffMenu=false;closeUp();break;
     case "toggle":if(p.cash>=0)p.running=!p.running;break;
     case "crew":staffMenu=!staffMenu;break;
     case "hire":case "release":{
       const count=p.crew+(action==="hire"?1:-1);
       if(count<0||count>maxCrew)return;
-      p.crew=count;staffMenu=false;paintYear=-1;
+      decide(p,"crew",count);staffMenu=false;paintYear=-1;
       break;
     }
-    case "fund":if(p.cash<0&&p.topups<10000){p.cash+=10000;p.topups+=10000;if(p.cash<0){p.closed=true;paintYear=-1}}break;
+    case "fund":if(decide(p,"fund",loanCap)&&p.closed)closeUp();break;
     case "speed":p.speed=p.speed===1?3:1;break;
     default:return;
   }
@@ -272,11 +289,9 @@ function tradePulse(value){
   if(value<0)el.classList.add("debit");
   $("#tradePin").append(el);setTimeout(()=>el.remove(),1750);
 }
-function animateOpening(){
-  if(reducedMotion()){draw();return}
-  const start=performance.now(),pin=$("#tradePin");
-  pin.classList.add("arriving");
-  const burst=document.createElement("div");
+function celebrate(){
+  if(reducedMotion())return;
+  const pin=$("#tradePin"),burst=document.createElement("div");
   burst.className="ribbons";
   for(let j=0;j<28;j++){
     const strip=document.createElement("i");
@@ -284,7 +299,12 @@ function animateOpening(){
     strip.style.cssText="--dx:"+Math.cos(angle)*r+"px;--dy:"+(Math.sin(angle)*r*.62-10)+"px;--spin:"+j*85+"deg;background:"+[inks[venture.color],"#f8bc50","#fff4cc","#2b7768"][j%4];
     burst.append(strip);
   }
-  pin.append(burst);
+  pin.append(burst);setTimeout(()=>burst.remove(),1750);
+}
+function animateOpening(){
+  if(reducedMotion()){draw();return}
+  const start=performance.now(),pin=$("#tradePin");
+  pin.classList.add("arriving");celebrate();
   function rise(t){
     const k=Math.min(1,Math.max(0,(t-start)/960));
     const u=k-1;
@@ -295,7 +315,6 @@ function animateOpening(){
     }else{draw(true);opening=requestAnimationFrame(rise)}
   }
   shopScale=.04;opening=requestAnimationFrame(rise);draw(true);
-  setTimeout(()=>burst.remove(),1750);
 }
 
 // Optional personal waypoints on the street. Suppress them during historical replay.
@@ -335,7 +354,8 @@ let rivalFocus=null;
 function rivalPins(boxes){
   const layer=$("#rivalLayer");
   if(!layer)return;
-  const p=venture, list=rivalsAt(p,focused,p.day||0);
+  // Substitutes stay in the ledger on phones, where labels would hide the shop.
+  const p=venture, list=rivalsAt(p,focused,p.day||0).filter(r=>r.direct||!tiny());
   const key=list.map(r=>r.id+":"+r.weight).join("|");
   if(layer.dataset.key!==key){
     layer.dataset.key=key;
@@ -376,19 +396,19 @@ function rivalPins(boxes){
 function inspectRival(id){
   const list=rivalsAt(venture,focused,venture.day||0);
   const r=list.find(o=>o.id===id)||list[0];
-  if(!r)return flash("当前没有同类竞品");
+  if(!r)return flash("当前没有竞品");
   const s=byId(r.id);
   if(rivalFocus===r.id){rivalFocus=null;fit();return}
   rivalFocus=r.id;
   const z=Math.min(tradeCamera().z,Math.max(.85,Math.min(W*.62,H*.55)/(r.d*base)));
   animate({x:(s.p[0]+focused.p[0])/2,y:(s.p[1]+focused.p[1])/2,z,a:Math.atan2(s.p[1]-focused.p[1],s.p[0]-focused.p[0]),t:.8});
-  flash(r.name+" · 模拟客单 ¥"+r.price+" · "+r.d+" 米 · 再点回店");
+  flash(r.name+(r.direct?" · 模拟客单 ¥":" · 顾客可能改去这里 · 模拟客单 ¥")+r.price+" · "+r.d+" 米 · 再点回店");
 }
 function marketNote(p){
   const d=contract(p),count=rivalsAt(p,focused,0).length;
-  const location=exposure(focused);
+  const e=evaluate(focused,{...p,price:p.price||tradeTypes[p.k][3]}),location=e.demand/Math.max(.2,e.share)/tradeTypes[p.k][8];
   const note=p.deal===2?"仅样板间 · 引流 5 天 · 第 2 天强制设备 ¥18,000":p.deal===1?"品牌引流假设 +18%":"无品牌引流";
-  return "模拟客源 "+(location<.8?"偏弱":location<1?"一般":"较强")+" · 同类 "+count+" 家 · "+note+
+  return "模拟客源 "+(location<.75?"偏弱":location<1.2?"一般":"较强")+" · 有效客流 "+fmt(e.effective)+" 人/天 · 竞品 "+count+" 家 · "+note+
     (d.entry?" · 首付 ¥"+fmt(d.entry)+" · 抽成 "+Math.round(d.fee*100)+"% · 进货加价 "+Math.round(d.supply*100)+"%":"");
 }
 function riskSummary(p,r){

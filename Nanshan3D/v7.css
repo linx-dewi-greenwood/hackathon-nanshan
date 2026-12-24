@@ -1,0 +1,180 @@
+/* Scouting, forecasts and post-mortems. The map keeps the middle of the
+   screen, controls stay on thin paper strips along its edges. */
+#map.scouting :is(#dock,#panel,#nearbyCue,#orient,#barScale,#storeHit,#pointer,#controls [data-a=random],#controls [data-a=tools]){display:none!important}
+#scout{position:absolute;inset:0;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums}
+#scout>div{position:absolute;pointer-events:auto}
+#scoutTop{top:80px;left:24px;display:flex;gap:8px;flex-wrap:wrap}
+#scoutTop>*{display:flex;align-items:center;gap:7px;height:40px;padding:0 15px;font-size:14px;border-radius:24px;background:var(--cream);box-shadow:var(--shadow)}
+#scoutTop svg{width:17px;height:17px;flex:none}
+#scoutTop select{border:0;background:none;font:600 14px system-ui;color:var(--ink);height:100%;cursor:pointer;outline-offset:4px}
+#scoutKey{left:24px;top:132px;max-width:180px;display:flex;flex-direction:column;gap:3px;font-size:12px;color:#4d564b;background:#fffcf4d9;padding:10px 13px;border-radius:14px}
+#scoutKey span{display:flex;align-items:center;gap:7px}
+#scoutKey span i{width:12px;height:12px;border-radius:4px;opacity:.75}
+#scoutKey small{line-height:1.5;margin-top:4px;color:#6d6e61}
+.ramp{height:8px;border-radius:5px;background:linear-gradient(90deg,#f4e2b8,#cf9062,#a43e26)}
+#scoutBar{bottom:26px;left:50%;transform:translateX(-50%);width:min(820px,calc(100% - 150px));background:#fffcf4;border-radius:20px;box-shadow:0 8px 30px #25392d24,0 2px 4px #18352312;padding:13px 17px;max-height:46dvh;overflow:auto;cursor:default}
+.scoutSetup{display:flex;gap:12px;align-items:flex-end}
+.scoutSetup label{flex:1;font-size:12px;font-weight:570;color:#60695f}
+.scoutSetup select{display:block;width:100%;height:37px;margin-top:4px;border:1px solid #d8d6ca;border-radius:9px;background:#fffef9;padding:0 8px;color:var(--ink);font:600 15px system-ui}
+#scoutBar button,.verdict+*~.pickActs button,.forecastSetup button,.pickActs button,#aftermath button{border-radius:12px;padding:0 15px;height:40px;background:#eee9dd;font-size:14px;gap:6px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+#scoutBar .accent,.forecastSetup .accent,.pickActs .accent,#aftermath .accent,.ledgerActions .accent,.filmBar .accent{background:var(--red)!important;color:#fff9eb}
+#scoutBar .plain,.pickActs .plain{background:none;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+#scoutBar button svg{width:17px;height:17px}
+.scoutTrio{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+#scoutBar .scoutTrio button{height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 13px;text-align:left;white-space:normal;background:#f6f0e2;border:1.5px solid transparent;line-height:1.45}
+#scoutBar .scoutTrio b{font:800 16px var(--serif)}
+.scoutTrio small{font-size:12px;color:#5f6457}
+#scoutBar .scoutTrio .likely{border-color:#bd6248;background:#fbeee0}
+.hint{font-size:12px;color:#6b6c5f;margin:8px 0 0;line-height:1.5}
+.pickHead{display:flex;align-items:center;gap:10px}
+.pickHead>div{flex:1;min-width:0}
+.pickHead b{font:800 18px var(--serif);display:block}
+.pickHead small{font-size:12px;color:#5f6457}
+#scoutBar .pickHead .round{width:32px;height:32px;padding:0;border-radius:50%;flex:none}
+.pickStats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:9px 0 2px}
+.pickStats>div{min-width:0}
+.pickStats small{display:block;font-size:12px;color:#60695f}
+.pickStats b{font-size:17px;white-space:nowrap}
+.pickStats .loss,.versus .loss,.row .loss,.ifCard .loss,.filmBar .loss{color:#af4026}
+.pickStats .gain,.versus .gain{color:#227552}
+.quip,#tradeQuip{font:600 15px/1.65 var(--serif);color:#6a3a2a;margin:8px 0 2px;border-left:3px solid #c98067;padding-left:11px}
+.pickActs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#scoutBar .pickActs .accent,.pickActs .accent{margin-left:auto}
+.pickMore{font-size:13px;line-height:1.7;color:#555c50;border-top:1px dashed #d2cdbf;margin-top:9px;padding-top:7px}
+.pickMore p{margin:5px 0 0}
+.years5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}
+.years5 span{background:#f3eddd;border-radius:9px;padding:5px 3px;font-size:12px}
+.years5 small{display:block;font-size:11px;color:#77776a}
+.versus{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;border-top:1px dashed #d2cdbf}
+.versus td,.versus th{padding:4px 6px;text-align:right;font-weight:600}
+.versus td:first-child{text-align:left;color:#60695f;font-weight:500}
+#scoutBar .versus button{height:28px;padding:0 8px;font-size:12px}
+#markers .scoutMark{display:flex;align-items:center;gap:5px;min-height:0;padding:4px 9px;font-size:12px;background:#fffcf4ec;border-radius:11px;white-space:nowrap;box-shadow:0 2px 8px #2538311f}
+#markers .scoutMark svg{width:14px;height:14px}
+#markers .scoutMark span{max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.scoutMark small{font-size:11px;color:#6b6c5f}
+#markers .scoutMark.facility{pointer-events:none}
+#markers .scoutMark.site{background:var(--red);color:#fff8ea;font-size:14px;font-weight:700;padding:7px 12px}
+#markers .scoutMark.home{background:#284f43;color:#fdf6de}
+
+/* Forecast */
+.ledgerActions [hidden]{display:none}
+.ledgerActions button{display:inline-flex;align-items:center;gap:5px}
+.forecastSetup{padding:12px 18px 14px}
+.policyRow,.spanRow{display:flex;gap:7px;flex-wrap:wrap}
+.policyRow button{flex:1}
+.policyRow .on{background:#254b3f!important;color:#fff9e8}
+.spanRow{margin-top:9px}
+.spanRow button{flex:1}
+.forecastSetup .link{background:none;padding:0 6px;height:auto;font-size:12px;color:#943d29;text-decoration:underline;text-underline-offset:3px}
+.tradeNews button{color:#ffe3b4;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#filmSky{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply}
+.filmBar{display:flex;align-items:center;gap:15px;padding:12px 18px 4px}
+.filmBar b{display:block;font-size:19px;white-space:nowrap;min-width:5.2em}
+.filmBar span{font-size:12px;color:#60695f;white-space:nowrap}
+.filmBar button{height:36px;border-radius:12px;padding:0 13px;background:#eee9dd;font-size:13px;white-space:nowrap}
+#filmLine{flex:1;min-width:60px;height:48px}
+#filmLine .curve{height:48px;margin:0}
+#filmEvent{font-size:14px;padding:2px 18px 12px;min-height:36px;color:#46574c}
+#filmEvent.bad{color:#9f3d28}
+.filming #controls{visibility:hidden}
+.curve{display:block;width:100%;height:92px;margin:6px 0;overflow:visible}
+.curve path{fill:none;stroke:#2d6552;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.curve .zero{stroke:#b98a74;stroke-width:1;stroke-dasharray:4 4}
+#tradeBar:has(.verdict){padding:13px 18px}
+.verdict{display:flex;align-items:center;gap:14px}
+.verdict>div{min-width:0}
+.verdict b{font-size:17px;display:block}
+.verdict small{font-size:13px;color:#5f6457}
+.stampMark{flex:none;font:900 19px var(--serif);letter-spacing:.06em;color:#8b6a34;border:2.5px solid currentColor;border-radius:9px;padding:7px 11px;transform:rotate(-4deg)}
+.verdict.down .stampMark{color:#a63a25}
+.verdict.up .stampMark{color:#23694f}
+#tradeQuip{margin:9px 19px 0;font-size:14px;line-height:1.5}
+#aftermath{display:flex;gap:8px;padding:9px 19px 0;flex-wrap:wrap}
+#aftermath[hidden]{display:none}
+#tradeDetail .minor{border:1px solid #cfc6b1;border-radius:10px;padding:4px 11px;margin:6px 7px 2px 0;font-size:13px}
+.chain{color:#35594b!important;font-weight:600}
+.pop .gain{color:#227552}
+.replayList{margin:6px 0;padding:0;list-style:none;border-left:3px solid #cc8268}
+.replayList li{padding:3px 0 3px 12px;font-size:14px}
+.replayList small{display:inline-block;min-width:8.5em;color:var(--sub)}
+.ifCard{border-top:1px dashed #cfc7b4;padding:4px 0 10px}
+.ifCard h3{margin:9px 0 0}
+.ifCard p{font-size:14px;margin:6px 0 0}
+.keepsake{border:1px solid #d9cdb2;background:#fffaf0;border-radius:15px;padding:14px 16px;margin:10px 0 6px;border-top:7px solid var(--paint)}
+.keepsake header{position:static;padding:0;display:flex;align-items:center;gap:11px;pointer-events:auto}
+.keepsake header>div{flex:1;min-width:0}
+.keepsake i{font:900 20px var(--serif);background:var(--paint);color:#fff6e2;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.keepsake b{font:900 20px var(--serif);display:block}
+.keepsake small{color:var(--sub)}
+.keepsake em{font:800 14px var(--serif);color:#a63a25;border:2px solid;border-radius:7px;padding:3px 8px;transform:rotate(-3deg);flex:none}
+.keepsake p{font-size:14px;margin:8px 0 0}
+.keepsake blockquote{margin:10px 0 0;font:600 15px/1.65 var(--serif);color:#6a3a2a}
+.cardActs{display:flex;gap:8px;margin-bottom:16px}
+.cardActs button{border-radius:11px;background:#eee9dd;padding:8px 14px;font-size:14px}
+#dock .step{width:43px;padding:0}
+#dock button svg{flex:none}
+
+@media(max-width:940px){.pickStats{gap:6px 16px}.pickStats b{font-size:15px}}
+@media(max-width:760px){
+ #scoutTop{top:62px;left:10px;right:10px;gap:6px}
+ #scoutTop>*{height:36px;padding:0 11px;font-size:12px;gap:5px}
+ #scoutTop select{font-size:12px;max-width:7.5em}
+ #scoutKey{top:105px;left:10px;right:10px;max-width:none;flex-direction:row;flex-wrap:wrap;gap:2px 9px;padding:6px 10px;font-size:11px;background:#fffcf4c9}
+ #scoutKey span{gap:4px}#scoutKey span i{width:9px;height:9px}
+ #scoutKey small{font-size:10px;margin:0;line-height:1.4}
+ #scoutKey .ramp{width:70px;align-self:center}
+ #scoutBar{bottom:8px;width:calc(100% - 16px);padding:10px 12px;border-radius:16px;max-height:44dvh}
+ .scoutSetup{gap:7px;flex-wrap:wrap}
+ .scoutSetup label{min-width:28%;font-size:11px}
+ .scoutSetup select{height:34px;font-size:13px;padding:0 4px}
+ .scoutSetup button{flex:1}
+ .scoutTrio{gap:6px;margin-top:8px}
+ #scoutBar .scoutTrio button{padding:7px 8px}
+ #scoutBar .scoutTrio b{font-size:14px}
+ .scoutTrio small{font-size:11px;line-height:1.35}
+ .scoutTrio small:last-child{display:none}
+ .hint{font-size:11px;margin-top:6px}
+ .pickHead b{font-size:16px}
+ .pickHead small{font-size:11px}
+ .pickStats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 8px;margin-top:6px}
+ .pickStats small{font-size:11px}.pickStats b{font-size:14px}
+ .quip,#tradeQuip{font-size:13px;line-height:1.5;margin-top:6px}
+ #tradeQuip{margin:7px 13px 0}
+ #scoutBar button,.forecastSetup button,.pickActs button,#aftermath button{height:36px;padding:0 10px;font-size:13px}
+ .pickActs{gap:6px;margin-top:8px}
+ #aftermath{padding:7px 12px 0;gap:6px}
+ .versus{font-size:12px}
+ .policyRow button{flex:1 1 45%}
+ .spanRow button{flex:1 1 45%}
+ .forecastSetup{padding:9px 12px 11px}
+ .filmBar{padding:9px 12px 2px;gap:9px;flex-wrap:wrap}
+ .filmBar b{font-size:16px;min-width:4.4em}
+ #filmLine{order:5;flex:1 0 100%}
+ .filmBar button{margin-left:auto;height:32px}.filmBar button+button{margin-left:0}
+ #filmEvent{font-size:13px;padding:2px 12px 9px}
+ #tradeBar:has(.verdict){padding:10px 12px}
+ .stampMark{font-size:16px;padding:5px 8px}
+ .verdict b{font-size:15px}.verdict small{font-size:12px}
+ #map.scouting #controls{top:auto;bottom:47dvh;gap:4px}
+ #markers .scoutMark{font-size:11px;padding:3px 7px}
+ #markers .scoutMark span{max-width:8em}
+ #markers .scoutMark.site{font-size:13px;padding:5px 10px}
+ #dock .step{width:32px;padding:0!important}
+ #dock .forward svg{display:none}
+}
+@media(max-height:500px){
+ #scoutBar{left:auto;right:6px;transform:none;bottom:6px;width:46%;max-height:76dvh}
+ #scoutTop{top:60px;left:7px}
+ #scoutKey{display:none!important}
+ .scoutTrio{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#filmSky{display:none}}
+@media(max-width:760px){#map.scouting .credit{bottom:calc(var(--bar) + 14px)}#map.scouting #skip{top:auto;right:10px;bottom:calc(var(--bar) + 40px)}}
+.ifCard .pickStats>div:last-child{flex-basis:100%;display:flex;gap:9px;align-items:baseline}
+.ifCard .pickStats>div:last-child b{font-size:14px}
+@media(max-width:760px){
+ #tradeBar .pickStats{grid-template-columns:repeat(4,auto)}
+ .ifCard .pickStats>div:last-child{grid-column:1/-1}
+}
+@media(max-width:760px){#markers .marker:not(.focus) i{display:grid;margin:auto}}

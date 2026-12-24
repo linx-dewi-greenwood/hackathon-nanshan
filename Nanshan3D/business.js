@@ -38,11 +38,39 @@ function planIssue(p,rent){
   const {initial}=shopBudget(p,rent);
   return initial<0?"还差 "+fmt(-initial)+" 元，请提高预算":"";
 }
-function startTrading(p,site){
-  const {initial}=shopBudget(p,site.rent);
+// A year has twelve simulated months of 26 trading days.
+const yearLength=12*seasonLength, loanCap=10000, loanRate=.015;
+const copy=o=>JSON.parse(JSON.stringify(o));
+function startTrading(p,site,now=new Date()){
+  const {initial,equipment}=shopBudget(p,site.rent);
   return {...p,name:p.name.trim(),kind:p.kind.trim(),cash:initial,net:0,orders:0,day:0,
-    running:true,speed:1,regulars:0,last:null,topups:0};
+    running:true,speed:1,regulars:0,last:null,topups:0,seed:p.seed??site.id,
+    opened:p.opened??now.toISOString().slice(0,10),
+    startDay:p.startDay??Math.floor((now.getMonth()+(now.getDate()-1)/31)*seasonLength),
+    capital:{equipment,deposit:2*site.rent,entry:contract(p).entry},
+    log:[],events:[],decisions:[],said:[]};
 }
+// What a replay needs: the opening state without its later history.
+const originOf=p=>copy({...p,log:[],events:[],decisions:[],said:[],journal:[],past:[],origin:undefined});
+// Every choice goes through here, by hand or by an automatic policy.
+function decide(p,type,value,by="me"){
+  if(p.closed)return false;
+  if(type==="crew"){
+    if(value<0||value>maxCrew||value===p.crew)return false;
+    p.crew=value;
+  }else if(type==="strategy"){
+    if(value===(p.strategy||0))return false;
+    p.strategy=value;
+  }else if(type==="fund"){
+    if(p.cash>=0||p.topups>=loanCap)return false;
+    p.cash+=loanCap;p.topups+=loanCap;
+    if(p.cash<0)shutDown(p,"补资后仍欠款");else p.running=true;
+  }else if(type==="retire"){shutDown(p,value||"主动止损");p.retired=true}
+  else if(type==="policy")p.policy=value;
+  (p.decisions||=[]).push({day:p.day,type,value,by});
+  return true;
+}
+function shutDown(p,reason){p.closed=true;p.running=false;p.closeReason=reason}
 const deals=[
   {name:"自营",entry:0,fee:0,supply:0,lift:1},
   {name:"连锁加盟",entry:36000,fee:.05,supply:.06,lift:1.18},
@@ -58,25 +86,43 @@ function exposure(site){
 }
 // Cache geographic candidates, never attach simulated events to historical tenants.
 const marketCache=new Map();
+const marketCells=new Map();
 function market(site){
   if(marketCache.has(site.id))return marketCache.get(site.id);
-  const near=typeof all==="undefined"?[]:all.filter(s=>s!==site).map(s=>({
-    id:s.id,d:Math.round(Math.hypot(s.p[0]-site.p[0],s.p[1]-site.p[1])),type:s.h[4]?.type
-  })).filter(r=>r.d>=30&&r.d<=500).sort((a,b)=>a.d-b.d);
+  const near=[];
+  if(typeof all!=="undefined"){
+    if(!marketCells.size)for(const s of all){
+      const k=Math.floor(s.p[0]/500)+":"+Math.floor(s.p[1]/500);
+      if(!marketCells.has(k))marketCells.set(k,[]);marketCells.get(k).push(s);
+    }
+    const a=Math.floor(site.p[0]/500),b=Math.floor(site.p[1]/500);
+    for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const s of marketCells.get((a+i)+":"+(b+j))||[]){
+      const d=Math.round(Math.hypot(s.p[0]-site.p[0],s.p[1]-site.p[1]));
+      if(s!==site&&d>=30&&d<=500)near.push({id:s.id,d,type:s.h[4]?.type});
+    }
+  }
+  near.sort((a,b)=>a.d-b.d||a.id-b.id);
   marketCache.set(site.id,near);return near;
 }
+// Categories a customer may choose instead. They divert less than a twin.
+const substitutes=[[1,3],[0,5],[7,6],[0,5],[8,9,6],[1,3],[4,2],[2,9],[4],[7,4],[],[1],[]];
 function rivalsAt(p,site,day){
+  if(p.lab?.noRivals)return [];
   const near=market(site);
   const direct=near.find(r=>r.type===p.k&&r.d<=250);
-  const others=near.filter(r=>r!==direct);
-  const slots=[[direct,0,"街坊老店",.92],[others[0],3+site.id%4,"折扣新店",.77],
-    [others.find(r=>r.d>=(others[0]?.d||0)+36),14+site.id%7,"连锁新店",.94]];
-  return slots.filter(([r,start])=>r&&start<=day).map(([r,start,name,price])=>{
-    const relative=p.price/(tradeTypes[p.k][3]*price);
-    const weight=(start===0?.19:.32)*Math.exp(-r.d/240)*Math.min(1.42,relative)*
+  const swaps=near.filter(r=>substitutes[p.k].includes(r.type)&&r.d<=250).slice(0,2);
+  const others=near.filter(r=>r!==direct&&!swaps.includes(r));
+  const slots=[[direct,0,"街坊老店",.92,.19],[others[0],3+site.id%4,"折扣新店",.77,.32,130+site.id%70],
+    [others.find(r=>r.d>=(others[0]?.d||0)+36),14+site.id%7,"连锁新店",.94,.32]];
+  const list=slots.filter(([r,start,,,,end])=>r&&start<=day&&!(end<=day)).map(([r,start,name,price,pull])=>{
+    const relative=p.price*(p.strategy===2?.9:1)/(tradeTypes[p.k][3]*price);
+    const weight=pull*Math.exp(-r.d/240)*Math.min(1.42,relative)*
       (start>0&&day-start<5?1.25:1)*(p.strategy===1?.7:1);
-    return {...r,name,start,price:Math.round(price*tradeTypes[p.k][3]),weight};
+    return {...r,name,start,direct:true,price:Math.round(price*tradeTypes[p.k][3]),weight};
   });
+  for(const r of swaps)list.push({...r,name:"替代 · "+tradeTypes[r.type][0],start:0,direct:false,
+    price:tradeTypes[r.type][3],weight:.075*Math.exp(-r.d/240)*(p.strategy===1?.7:1)});
+  return list;
 }
 function competition(n,near){
   const share=near.reduce((a,b)=>a*(1-b.weight),1);
@@ -105,59 +151,95 @@ const riskFamilies=[
 const shocks=riskFamilies.flatMap(([group,factor,fee,span,items],g)=>
  items.split("|").map((event,i)=>({group,event,factor:Math.max(0,factor-(i%4)*.055),
  charge:Math.round(fee*(.73+((i*3+g)%8)*.09)),duration:Math.max(1,span-i%2)})));
+// Events bound to an address. A replay at another address draws its own.
+const localGroups=new Set(["场地","客群","租约","整改","竞争"]);
+const applies=(p,x)=>(x.group!=="加盟"||p.deal>0)&&(x.group!=="餐饮"||p.k<10);
 function incident(p,day){
-  const list=shocks.filter(x=>(x.group!=="加盟"||p.deal>0)&&(x.group!=="餐饮"||p.k<10));
-  const period=9,block=Math.floor((day-5)/period);
-  const index=(Math.floor(rand(p.id+720)*list.length)+block*37)%list.length;
-  const delay=block===0?0:Math.floor(rand(p.id+block*713)*4);
-  return {...list[index],age:(day-5)%period-delay};
+  const seed=p.seed??p.id,period=9,block=Math.floor((day-5)/period),n=shocks.length;
+  // The draw always runs over the full table, so changing one decision
+  // does not reshuffle the shocks every other scenario would have met.
+  let i=(Math.floor(rand(seed+720)*n)+block*37)%n;
+  if(localGroups.has(shocks[i].group)&&seed!==p.id){
+    const own=shocks.map((x,j)=>j).filter(j=>localGroups.has(shocks[j].group));
+    i=own[Math.floor(rand(p.id*31+block*97)*own.length)];
+  }
+  while(!applies(p,shocks[i]))i=(i+41)%n;
+  const delay=block===0?0:Math.floor(rand(seed+block*713)*4);
+  return {...shocks[i],age:(day-5)%period-delay};
 }
+// Winter-peaking categories are positive. Year-round amplitude, assumed.
+const seasonSwing=[-.12,.02,.2,-.14,.06,.03,.04,-.08,-.06,.05,.05,0,0];
+function calendar(p,day){
+  const at=((p.startDay||0)+day-1)%yearLength,month=Math.floor(at/seasonLength);
+  return {month,season:["冬","冬","春","春","春","夏","夏","夏","秋","秋","秋","冬"][month],
+    holiday:month===1||month===6||month===7,weekend:(day-1)%7>=5,
+    warmth:-Math.cos(2*Math.PI*(at-15)/yearLength)};
+}
+// The only settlement routine. Live play, forecasts and replays all call it:
+// footfall → target crowd → effective need → rivals → conversion → orders
+// → revenue → gross margin → costs → cash.
 function settleDay(p,site){
   if(!p.running||p.cash<0||p.closed)return;
   const {fixed,capacity}=shopBudget(p,site.rent), d=contract(p);
   const [,,,ticket,,,,,baseline]=tradeTypes[p.k];
-  const day=++p.day, seed=(p.id+7)*10007+day*37;
-  const weekend=(day-1)%7>=5;
-  const peak=weekend?[.91,1.25,.72,.89,1.21,1.04,.79,1.27][site.r]:1;
-  const news=[];
-  let factor=1,loss=0;
-  if(day<=3){factor=1.38-day*.1;news.push("开业热度递减")}
-  if(p.deal===2&&day===2){loss+=18000;news.push("总部要求更换指定设备 −¥18,000")}
-  if(p.deal===2&&day<6)factor*=1.16;
+  const day=++p.day, seed=((p.seed??p.id)+7)*10007+day*37;
+  const {weekend,holiday,warmth}=calendar(p,day);
+  const news=[],strategy=p.strategy||0;
+  let flow=1,appeal=1,loss=0;
+  if(day<=3){appeal=1.38-day*.1;news.push("开业热度递减")}
+  if(p.deal===2&&day===2){
+    loss+=18000;news.push("总部要求更换指定设备 −¥18,000");
+    (p.events||=[]).push({day,group:"加盟",event:"总部要求更换指定设备",charge:18000,span:1});
+  }
+  if(p.deal===2&&day<6)appeal*=1.16;
   if(p.deal===2&&day===6)news.push("招商方停止引流，门店自行获客");
-  if(day>=5){
+  if(day>=5&&!p.lab?.noEvents){
     const {age,event,factor:mult,charge,duration,group}=incident(p,day);
-    const bill=age===0?charge:0;
+    // Daily upkeep softens failures the owner could have prevented.
+    const care=strategy===4&&["设备","整改","库存","管理"].includes(group)?.55:1;
+    const bill=age===0?Math.round(charge*care):0;
     if(age>=0&&age<duration){
-      factor*=mult;loss+=bill;
+      if(["场地","客群","天气"].includes(group))flow*=mult;else appeal*=mult;
+      loss+=bill;
+      if(age===0)(p.events||=[]).push({day,group,event,charge:bill,span:duration});
       news.push(group+" · "+event+(bill?" −¥"+fmt(bill):"")+(duration>1?" "+(age+1)+"/"+duration:""));
     }
   }
-  if(rand(seed)<.14){factor*=.76;news.push("阵雨")}
-  if(weekend)news.push(peak<1?"周末客流回落":"周末客流上升");
+  if(rand(seed)<.14){flow*=.76;news.push("阵雨")}
   const rivals=rivalsAt(p,site,day);
   for(const r of rivals)if(r.start===day)news.unshift(r.d+" 米外"+r.name+"开张");
-  const approach=p.strategy===2?.9:1;
-  const paid=Math.max(1,Math.round(p.price*approach));
-  const ratio=paid/ticket;
-  const potential=Math.round(baseline*exposure(site)*peak*factor*(.84+.32*rand(seed+1))*
-    Math.min(1.65,Math.exp(1.45*(1-ratio)))*d.lift*(1+p.regulars/100));
+  const paid=Math.max(1,Math.round(p.price*(strategy===2?.9:1)));
+  // Without the map (unit tests) fall back to the v0.6 address strength.
+  const place=typeof placeDemand==="function"?placeDemand(p,site,{weekend,holiday}):
+    {footfall:baseline*exposure(site)*40,target:baseline*exposure(site)*8,effective:baseline*exposure(site)*4,conversion:.25,sensitivity:1.45};
+  if(weekend)news.push("周末客流");
+  flow*=1+seasonSwing[p.k]*-warmth;
+  appeal*=Math.min(1.65,Math.exp(place.sensitivity*(1-paid/ticket)))*d.lift*(1+p.regulars/100)*
+    (1+Math.min(.08,day/1500))*(strategy===3?1.16:1)*(p.cash<5*fixed/26?.92:1);
+  const effective=place.effective*flow*(.84+.32*rand(seed+1)),conversion=place.conversion*appeal;
+  const potential=Math.round(effective*conversion);
   const {demand,share}=competition(potential,rivals);
   const served=Math.min(demand,capacity), revenue=served*paid;
   const overhead=Math.round(day*fixed/26)-Math.round((day-1)*fixed/26);
   const raw=served*p.materials,franchise=Math.round(revenue*d.fee+raw*d.supply);
-  const outreach=p.strategy===1?65:0;
-  const expense=overhead+loss+franchise+outreach;
+  const outreach=[0,65,0,180,45][strategy];
+  const interest=Math.round(p.topups*loanRate/26);
+  const expense=overhead+loss+franchise+outreach+interest;
   const net=revenue-raw-expense;
   p.regulars=Math.max(0,Math.min(15,p.regulars+(served<demand*.7?-2:served?1:0)));
   p.cash+=net;p.net+=net;p.orders+=served;
   const event=news.join(" · ")||"平日营业";
-  p.last={event,demand,served,revenue,expense,net,capacity,potential,overhead,loss,franchise,outreach,
-    diversion:Math.round(100*(1-share)),diverted:potential-demand,lostOrders:Math.min(potential,capacity)-served};
+  p.last={event,demand,served,revenue,expense,net,capacity,potential,overhead,loss,franchise,outreach,interest,
+    diversion:Math.round(100*(1-share)),diverted:potential-demand,lostOrders:Math.min(potential,capacity)-served,
+    chain:{footfall:Math.round(place.footfall*flow),target:Math.round(place.target*flow),effective:Math.round(effective),
+      contested:Math.round(effective*share),conversion}};
+  const b=p.book||={from:day-1,revenue:0,raw:0,overhead:0,loss:0,franchise:0,outreach:0,interest:0};
+  b.revenue+=revenue;b.raw+=raw;b.overhead+=overhead;b.loss+=loss;b.franchise+=franchise;b.outreach+=outreach;b.interest+=interest;
+  (p.log||=[]).push([day,net,p.cash,demand,served,capacity,potential,loss,revenue,p.last.diversion,rivals.length,p.crew,p.last.chain.footfall]);
   p.journal=[{day,event,net,diverted:potential-demand},...(p.journal||[])].slice(0,7);
   if(p.cash<0){
     p.running=false;
-    if(p.topups>=10000){p.closed=true;p.closeReason=event}
+    if(p.topups>=loanCap){p.closed=true;p.closeReason=event}
   }
 }
 const tradeKey="nanshan.virtual.shops.v1", businesses=new Map(), dayProgress=new Map();
@@ -179,6 +261,14 @@ function loadTrades(){
         ![p.last.served,p.last.demand,p.last.net,p.last.revenue,p.last.expense].every(Number.isSafeInteger)))continue;
       p.journal=Array.isArray(p.journal)?p.journal.filter(x=>x&&Number.isInteger(x.day)&&Number.isInteger(x.net)&&typeof x.event==="string").slice(0,7):[];
       if(!Array.isArray(p.past))p.past=[];
+      for(const key of ["log","events","decisions","said"])if(!Array.isArray(p[key]))p[key]=[];
+      p.log=p.log.filter(r=>Array.isArray(r)&&r.length>=11&&r.every(Number.isFinite));
+      p.events=p.events.filter(e=>e&&typeof e.event==="string"&&typeof e.group==="string"&&Number.isFinite(e.charge));
+      p.decisions=p.decisions.filter(d=>d&&Number.isInteger(d.day)&&typeof d.type==="string");
+      delete p.lab;p.policy=null;
+      if(![0,1,2,3,4].includes(p.strategy))p.strategy=0;
+      // Older saves have no opening snapshot. Their replay starts from today.
+      if(!p.origin||!Number.isInteger(p.origin.day))p.origin=originOf(p);
       if(p.closed)p.running=false;
       businesses.set(p.id,p);
     }
@@ -187,6 +277,7 @@ function loadTrades(){
 function scheduleTrades(){
   if(businessTimer!==null)clearInterval(businessTimer);
   businessTimer=null;
+  if(typeof forecast!=="undefined"&&forecast)return;
   if(document.hidden||![...businesses.values()].some(p=>p.running))return;
   let lastTime=performance.now();
   businessTimer=setInterval(()=>{
@@ -199,8 +290,8 @@ function scheduleTrades(){
       let elapsed=(dayProgress.get(p.id)||0)+dt*p.speed;
       if(elapsed>=6000){
         elapsed-=6000;
-        settleDay(p,byId(p.id));changed=true;
-        if(p===venture){updateTradeBar();updateTradePin();if(p.closed){paintYear=-1;draw()}else layout();tradePulse(p.last.net)}
+        settleDay(p,byId(p.id));changed=true;tradeQuip(p);
+        if(p===venture){updateTradeBar();updateTradePin();if(p.closed)closeUp();else layout();tradePulse(p.last.net)}
       }
       dayProgress.set(p.id,elapsed);
       if(p===venture)$("#dayFill").style.transform="scaleX("+elapsed/6000+")";

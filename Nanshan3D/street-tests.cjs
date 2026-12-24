@@ -59,7 +59,12 @@ assert.equal(renderedSite,focused);assert.ok(m.every(Number.isFinite));snap("sho
 assert.equal(colors.size,5);
 click("year:1");assert.ok($("#compare").innerHTML.includes("2026"));
 click("peek:2036");assert.ok(D.open);click("save");click("history:2");assert.equal(year,2);click("start");click("option:0:1");click("step:1");click("step:2");click("result");assert.ok(D.innerHTML.includes("47 杯"));click("game");click("trial:2");click("walk");
-click("next");assert.notEqual(focused,demo);click("prev");assert.equal(focused,demo);click("filters");click("cat:2");assert.ok(what(focused,year));click("stats");click("total");click("home");assert.equal(M.hidden,true);click("saved");click("savedshop:2036");click("walk");
+click("next");assert.notEqual(focused,demo);click("prev");assert.equal(focused,demo);click("filters");for(const list of [shopInks,lines,memories])assert.equal(list.length,kinds.length);
+for(let k=0;k<kinds.length;k++){
+ assert.ok(icons["c"+k]);click("filters");click("cat:"+k);assert.ok(what(focused,year));
+ assert.equal(tally(all,year)[k],stats(all,year)[0]);
+}
+click("stats");assert.ok(kinds.every(k=>D.innerHTML.includes(k)));click("total");click("home");assert.equal(M.hidden,true);click("saved");click("savedshop:2036");click("walk");
 for(const r of [7,4,3,6,5,1,0]){
  click("area:"+r);assert.equal(region,r);assert.ok(marks.has(focused));snap("area"+r)
 }

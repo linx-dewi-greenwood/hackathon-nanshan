@@ -185,6 +185,80 @@ function bake(tile) {
 }
 // The terrain is cached as 200 m tiles. Only a changed address
 // invalidates the cutaway. Year changes reuse all district geometry.
+// Scouting looks at the whole district at once. Buildings are lowered to thin
+// slabs, roads are widened and only recognised facilities keep some height.
+let flatPart=null, flatMesh=null;
+const flatView=()=>!!scouting?.flat;
+function bakeFlat(){
+  const raw=source,out=[],known=new Map(atlas().facilities.filter(f=>f.sure).map(f=>[f.p,f.kind]));
+  const tri=(x,y,h,u,v,g,b,c,d,k)=>out.push(x*2,y*2,h*2,u*2,v*2,g*2,b*2,c*2,d*2,(k>>16)|((k>>8&255)<<8),k&255);
+  for(let i=layers.Parks;i<layers["China Resources Tower"];i++){
+    const j=i*11,x=raw[j]/2,y=raw[j+1]/2,z=raw[j+2]/2,u=raw[j+3]/2,v=raw[j+4]/2,w=raw[j+5]/2,b=raw[j+6]/2,c=raw[j+7]/2,d=raw[j+8]/2;
+    if(i<layers.Streets){
+      const lake=i>=layers.Lakes;tri(x,y,.1,u,v,.1,b,c,.1,lake?0xa9ccc7:0xd3dcc0);
+    }else if(i<layers.Buildings){
+      const line=streetLinks.get(i);
+      if(!line)continue;
+      const [ax,ay,ex,ey,r]=line,dx=ex-ax,dy=ey-ay,L=Math.hypot(dx,dy);
+      if(L<1)continue;
+      const width=Math.min(26,4+r*.95),nx=-dy/L*width,ny=dx/L*width,main=r>13;
+      const h=main?.34:.26,k=main?0xfffdf6:0xf3efe4;
+      tri(ax+nx,ay+ny,h,ax-nx,ay-ny,h,ex-nx,ey-ny,h,k);tri(ax+nx,ay+ny,h,ex-nx,ey-ny,h,ex+nx,ey+ny,h,k);
+    }else{
+      const owner=groundOwners.get(i),kind=known.get(owner),site=tenants.has(owner);
+      const h=kind!=null?Math.max(9,topAt.get(owner)*1.2):site?3:1.6;
+      const rgb=kind!=null?zones[kind].color:null;
+      const tone=rgb?(((rgb[0]+510)/3|0)<<16)|(((rgb[1]+510)/3|0)<<8)|((rgb[2]+510)/3|0):site?0xfaf6ea:0xefece1;
+      if(z===w&&w===d){
+        tri(x,y,h,u,v,h,b,c,h,tone);
+        if(h>2)tri(x+h*.9,y+h*.5,.36,u+h*.9,v+h*.5,.36,b+h*.9,c+h*.5,.36,0xcfcbbb);
+      }else if(h>2&&z===w&&d-z>20){
+        const L=Math.hypot(u-x,v-y);
+        if(L<4)continue;
+        const k=tint(tone,.86-(v-y)/L*.05-(x-u)/L*.05);
+        tri(x,y,0,u,v,0,u,v,h,k);tri(x,y,0,u,v,h,x,y,h,k);
+      }
+    }
+  }
+  return new Float32Array(out);
+}
+function showFlat(){
+  if(!source)source=indexCity();
+  if(!flatPart)flatPart=bakeFlat();
+  if(m===flatPart)return;
+  m=flatPart;len=m.length;lastBounds=null;paintYear=-1;walkers.length=0;
+  if(!gl)return;
+  startRenderer();
+  if(!flatMesh)flatMesh=meshOf(m);
+  if(mesh&&mesh!==flatMesh){scene.remove(mesh);mesh.geometry.dispose()}
+  mesh=flatMesh;scene.add(mesh);
+}
+function startRenderer(){
+  if(renderer)return;
+  renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
+  renderer.setClearColor(0,0);
+  scene=new T.Scene();
+  cam=new T.OrthographicCamera(-1,1,1,-1,1,6000);
+  cam.up.set(0,0,1);
+  material=new T.ShaderMaterial({
+    vertexColors:true,side:T.DoubleSide,
+    vertexShader:"varying vec3 v;void main(){v=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:"varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}"
+  });
+}
+function meshOf(data){
+  const xyz=new Float32Array(data.length/11*9),colors=new Uint8Array(xyz.length);
+  for(let i=0,p=0;i<data.length;i+=11)for(let j=0;j<9;j++,p++){
+    xyz[p]=data[i+j]*0.5;colors[p]=j%3===0?data[i+9]&255:j%3===1?data[i+9]>>8:data[i+10];
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.BufferAttribute(xyz,3));
+  g.setAttribute("color",new T.BufferAttribute(colors,3,true));
+  const o=new T.Mesh(g,material);
+  // The flat district is larger than its bounding sphere check is worth.
+  o.frustumCulled=false;
+  return o;
+}
 let lastBounds, shopStart=0, shopGeometry, shopOffset=0, shopScale=1;
 function liftShop(scale){
   shopScale=scale;
@@ -204,6 +278,7 @@ function liftShop(scale){
   }
 }
 function prepareMesh(){
+  if(flatView())return showFlat();
   if(!source)source=indexCity();
   const moved=renderedSite!==focused;
   if(moved){currentStreet();renderedSite=focused}
@@ -227,32 +302,15 @@ function prepareMesh(){
   for(const part of parts){m.set(part,offset);offset+=part.length}
   m.set(shop,offset);
   if(!gl){if(opening)liftShop(shopScale);moveGuests(guestTime);return}
-  if(!renderer){
-    renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
-    renderer.setClearColor(0,0);
-    scene=new T.Scene();
-    cam=new T.OrthographicCamera(-1,1,1,-1,1,6000);
-    cam.up.set(0,0,1);
-    material=new T.ShaderMaterial({
-      vertexColors:true,side:T.DoubleSide,
-      vertexShader:"varying vec3 v;void main(){v=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader:"varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}"
-    });
-  }
-  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}
-  const xyz=new Float32Array(len/11*9),colors=new Uint8Array(xyz.length);
-  for(let i=0,p=0;i<len;i+=11)for(let j=0;j<9;j++,p++){
-    xyz[p]=m[i+j]*0.5;colors[p]=j%3===0?m[i+9]&255:j%3===1?m[i+9]>>8:m[i+10];
-  }
-  const g=new T.BufferGeometry();
-  g.setAttribute("position",new T.BufferAttribute(xyz,3));
-  g.setAttribute("color",new T.BufferAttribute(colors,3,true));
-  mesh=new T.Mesh(g,material);scene.add(mesh);
+  startRenderer();
+  if(mesh){scene.remove(mesh);if(mesh!==flatMesh)mesh.geometry.dispose()}
+  mesh=meshOf(m);scene.add(mesh);
   if(opening)liftShop(shopScale);
   moveGuests(guestTime);
 }
 
 const backend = gl ? "Three.js · WebGL 2" : "CPU · 软件光栅化";
+let scouting = null;
 const view = { x: 0, y: 0, a: 0.68, t: 0.6, z: 1 };
 let unit, base, W, H;
 let sx,
@@ -267,7 +325,7 @@ function prepare() {
   W = canvas.clientWidth;
   H = canvas.clientHeight;
   sx = W * (venture && H<=500 ? .296 : .5);
-  sy = venture ? tradeCenter() : H * .566;
+  sy = venture ? tradeCenter() : H * (scouting ? .566 + (scoutMiddle() - .566) * altitude() : .566);
   base = Math.max(W/1500, H/940, .63);
   unit = view.z * base;
   ca = Math.cos(view.a);

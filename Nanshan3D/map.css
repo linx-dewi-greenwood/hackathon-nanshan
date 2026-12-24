@@ -214,3 +214,36 @@ main:has(#time:not([hidden])) #story{bottom:243px}
  .entry{padding-bottom:60px}
  footer{display:none}
 }
+
+/* Twelve street categories: filter grid, yearly trend and ranking. */
+.pop .scope b{white-space:nowrap}
+.pop .scope .link{width:auto;margin-left:auto}
+.kindGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.kindGrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px 9px;min-width:0;
+ border:1px solid var(--edge);border-radius:13px;background:#fffdf7;line-height:1.3}
+.kindGrid button:first-child{grid-column:1/-1;flex-direction:row;justify-content:center;gap:9px}
+.kindGrid svg,.ranking svg{width:23px;height:23px;flex:none}
+.kindGrid small,.ranking small,.trend small{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.kindGrid button:hover,.ranking button:hover{background:#f2e9d8}
+.kindGrid .on,.ranking .on{background:#fbe9d8;color:#a3391f;border-color:var(--red)}
+.trend{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;text-align:center;margin:10px 0 18px}
+.trend b,.trend span,.trend small{display:block;line-height:1.4}
+.trend b{font-variant-numeric:tabular-nums}
+.trend i{display:block;margin:3px auto;width:62%;min-height:2px;border-radius:6px 6px 0 0;background:#bfcdbd}
+.trend .on i{background:var(--green)}
+.trend .on span{font-weight:800}
+.ranking{margin:6px 0 12px}
+.ranking button{display:grid;grid-template-columns:23px 4.6em 1fr 2.8em 6.8em;gap:9px;align-items:center;width:100%;
+ min-height:42px;padding:5px 6px;text-align:left;border-bottom:1px solid var(--edge);border-radius:7px}
+.ranking i{height:9px;border-radius:9px;background:#ebe6d8;overflow:hidden}
+.ranking u{display:block;height:100%;border-radius:9px;background:var(--green)}
+.ranking .on u{background:var(--red)}
+.ranking b,.ranking small{text-align:right;font-variant-numeric:tabular-nums}
+.photo.plain{display:grid;place-items:center;background:var(--tone);color:#fff3d2}
+.photo.plain svg{width:50%;height:50%}
+.grid.picks{grid-template-columns:repeat(3,1fr)}
+.grid.picks .photo{width:min(84px,20vw)}
+@media (max-width:480px){
+ .kindGrid{grid-template-columns:repeat(3,1fr)}
+ .ranking button{grid-template-columns:23px 4.4em 1fr 2.4em 6.6em;gap:6px;padding:5px 2px}
+}

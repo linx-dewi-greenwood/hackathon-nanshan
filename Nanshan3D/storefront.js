@@ -1,9 +1,10 @@
 // A miniature on the selected building's centroid. All dimensions here are
 // illustrative. Neither the footprint nor the sign is a surveyed frontage.
-const shopInks=[0xb4492c,0x20605b,0x9f3531,0xcc7441];
+const shopInks=[0xb4492c,0x20605b,0x9f3531,0xcc7441,0x8a5a2b,0xb98a3a,0x3f6b4f,0x5b3a33,0x5f8a45,0x7a4a5e,0xb85573,0x335984];
 const walkers=[];
+let shutter=1;                                    // 0 open, 1 fully down, own shops only.
 const shopStyle=s=>tradeFace(s)||s.h[year]||historyOf(s,year).at(-1);
-const shopInk=s=>tradeFace(s)?parseInt(inks[venture.color].slice(1),16):shopInks[shopStyle(s)?.type]??0xb04b30;
+const shopInk=s=>tradeFace(s)?tint(parseInt(inks[venture.color].slice(1),16),venture.closed?.62:1):shopInks[shopStyle(s)?.type]??0xb04b30;
 function miniature(s){
   walkers.length=0;
   const out=[], [X,Y]=s.p, own=tradeFace(s),open=own?!own.closed:!!s.h[year], ink=shopInk(s);
@@ -94,7 +95,8 @@ function miniature(s){
   box(-11.6,-6.65,2,11.6,9.15,2.95,wood);
   // Shop window and shutter. An empty plot retains the previous sign.
   box(-10,-6.89,2.1,10,-6.54,9,dark);
-  if(open){
+  const falling=own?.closed&&shutter<1;
+  if(open||falling){
     for(let i=0;i<5;i++){
       const x=-9.65+i*3.95;
       box(x,-7,2.8,x+3.55,-6.9,8.5,i===3?0x4e6250:0xfabb68);
@@ -105,8 +107,14 @@ function miniature(s){
     box(-10,-7.8,4.5,2,-7.14,4.85,wood);
     for(let i=0;i<6;i++)box(-9+i*1.7,-7.48,4.85,-8.35+i*1.7,-7.1,5.6,0xffefd0);
     box(2.7,-7.2,4.4,3.1,-7,5.7,0xf1c675);
+    if(falling){
+      const low=8.8-6.7*shutter;
+      box(-9.8,-8.02,low,9.8,-7.92,8.8,0x7d8177);
+      for(let z=low+.3;z<8.6;z+=.56)box(-9.7,-8.1,z,9.7,-8.02,z+.18,0x9c9c8d);
+    }
   }else{
     box(-9.65,-7,2.1,9.65,-6.9,8.8,0x7d8177);
+    if(own)box(-4.9,-7.42,2.3,4.9,-7.3,5.5,0xf3e6c4);
     for(let i=0;i<11;i++)box(-9.6,-7.12,2.5+i*.56,9.6,-7,2.68+i*.56,0x9c9c8d);
     box(-1,-7.25,2.4,1,-7.06,2.75,0x494b41);
     box(4,-7.25,4.45,7,-7.1,6.55,0xeed9ac);
@@ -240,14 +248,23 @@ function fascia(s){
   const [px,py]=project(x,y-7.56,11.65);
   const k=unit/12;
   pen.transform(ca*k,sa*st*k,0,ct*k,px,py);
-  pen.fillStyle="#fff3d2";pen.textAlign="center";pen.textBaseline="middle";
+  pen.fillStyle=venture?.closed?"#b7a483":"#fff3d2";pen.textAlign="center";pen.textBaseline="middle";
   pen.font='900 31px "Microsoft YaHei",sans-serif';
   pen.fillText(Array.from(tenant?.name||"待 租").join(" "),0,0,228);
   pen.restore();
+  if(venture?.closed&&shutter===1){
+    // A handwritten lease notice, only on a shop the player has closed.
+    const [u,v]=project(x,y-7.44,4);
+    pen.save();pen.transform(ca*k,sa*st*k,0,ct*k,u,v);
+    pen.textAlign="center";pen.textBaseline="middle";pen.fillStyle="#9f3322";
+    pen.font='900 21px "Microsoft YaHei",sans-serif';pen.fillText("旺铺转让",0,-4);
+    pen.font='600 10px "Microsoft YaHei",sans-serif';pen.fillStyle="#5b4636";pen.fillText("虚拟经营 · 空转免谈",0,13);
+    pen.restore();
+  }
   const [a,b]=project(x+13.95,y-6.62,10.46);
   pen.save();pen.transform(ca*k,sa*st*k,0,ct*k,a,b);
   pen.font='bold 23px "Microsoft YaHei",sans-serif';
   pen.textAlign="center";pen.textBaseline="middle";pen.fillStyle="#35291f";
-  pen.fillText(tradeFace(s)?tradeTypes[tenant.k][2]:s.h[year]?["茶","啡","锅","甜"][tenant.type]:"休",0,0);
+  pen.fillText(tradeFace(s)?venture.closed?"休":tradeTypes[tenant.k][2]:s.h[year]?signs[tenant.type]:"休",0,0);
   pen.restore();
 }

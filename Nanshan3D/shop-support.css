@@ -15,3 +15,27 @@
 .os .os-opts button,.os button.os-check{display:block;flex:1 0 auto;width:auto;padding:10px 9px;border:1px solid #d9d9cd;border-radius:11px;font:inherit;font-size:14px;background:#fffef9;color:#27483b;min-height:44px;margin:0}
 .os button.os-check{width:100%;text-align:left;margin:6px 0;white-space:normal}
 .os .os-opts button[aria-pressed=true],.os button.os-check[aria-pressed=true]{background:#285440;color:white;border-color:#285440}
+.os-entry button.os-start{display:block;width:100%;background:#2e5947;color:#fff;border:1px solid #2e5947;border-radius:13px;font:inherit;font-weight:700;padding:13px 8px;margin:8px 0;min-height:48px}
+.os-entry button.os-start:hover{background:#204434;color:white}
+.os-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.os-fields label{display:block;color:#43584c;font-size:13px}
+.os-fields input{display:block;width:100%;min-width:0;box-sizing:border-box;background:#fffef8;color:#213a30;border:1px solid #c9d4c9;border-radius:9px;font:inherit;font-size:16px;padding:10px;margin-top:4px}
+.os-fields input:focus{outline:2px solid #41634e}
+.os-answer{padding:14px;border-radius:12px;background:#e5eee5;font-size:14px}
+.os-answer strong{display:block;color:#21553f;font-size:21px;margin-bottom:4px}
+.os .os-design,.os .os-contact{padding:15px;border-radius:16px;margin:16px 0;border:1px solid #dfddd0;background:#fffdf6}
+.os .os-design h3{margin:4px 0}
+.os button.os-image{display:block;position:relative;margin:12px 0 0;padding:0;width:100%;border:0;border-radius:12px;overflow:hidden;cursor:zoom-in}
+.os .os-image img{display:block;width:100%;height:auto}
+.os .os-image span{position:absolute;right:8px;bottom:8px;background:#173c33de;color:white;padding:3px 8px;border-radius:7px;font-size:12px}
+.os .os-design .os-opts{margin:10px 0}
+.os .os-design .os-opts button{font-size:13px;padding:6px;min-height:36px}
+.os .os-contact{background:#eaf0e6}
+.os .os-contact b,.os .os-contact span{display:block;margin-top:6px}
+.os .os-contact p{font-weight:600;color:#21553f;user-select:text}
+.os .os-contact summary{cursor:pointer;margin-top:12px;color:#904126}
+dialog.os-lightbox[open]{position:fixed;inset:0;margin:auto;padding:12px;box-sizing:border-box;width:min(96vw,1090px);max-width:96vw;height:fit-content;max-height:94vh;border:0;border-radius:16px;background:#fcfaf1;overflow:auto}
+dialog.os-lightbox::backdrop{background:#13231ec9}
+dialog.os-lightbox div{overflow:auto}
+dialog.os-lightbox img{display:block;width:100%;min-width:740px;max-width:none}
+dialog.os-lightbox button{padding:9px;background:#285440;color:#fff;border:0;border-radius:9px;margin:0 0 8px}

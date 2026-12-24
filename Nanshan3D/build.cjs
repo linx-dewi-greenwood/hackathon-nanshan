@@ -10,7 +10,7 @@ const css = ":root{"+images.join("")+"}"+read("theme.css")+read("map.css")+read(
 const sites = JSON.parse(read("sites.json"));
 const landmarks = JSON.parse(read("osm_index.json")).map(row=>row[4]);
 if(sites.length!==landmarks.length) throw new Error("Site index mismatch");
-const js = [read("three-local.js"), read("engine.js"), read("storefront.js"), read("district.js"), read("main.js")].join("\n")
+const js = [read("three-local.js"), read("engine.js"), read("storefront.js"), read("district.js"), read("product-flow.js"), read("main.js")].join("\n")
   .replace("MODEL_BYTES",()=>data("model.bin"))
   .replace("LAYERS_DATA",()=>read("layers.json"))
   .replace("ROOFS",()=>JSON.stringify(sites))

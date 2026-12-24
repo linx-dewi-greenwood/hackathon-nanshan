@@ -890,7 +890,8 @@ ${bill("每月房租", store.rent) + bill("每月人工", wages[a]) + bill("水�
 <small>${fmt(month)} 元 ÷ 26 天 ÷ ${margin} 元，向上取整。未计老板工资、税费、平台费和收回开店投入。试算仅供演示。</small>
 ${notice("去现场验证", districts[store.r][6] + " 对照每天 " + threshold + " " + u + " 的目标想一想。")}
 ${mainbtn("start", "换个方案再算") + btn("walk", "回街区看看", "outline")}
-${cash >= 0 ? btn("game", "选玩 · 经营一个月 ›", "link") : ""}`,
+${cash >= 0 ? btn("game", "选玩 · 经营一个月 ›", "link") : ""}
+${btn("pfStart", "推演未来 12 个月", "outline")}`,
     "step:2",
   );
 }
@@ -925,6 +926,7 @@ document.addEventListener("click", (e) => {
   if (!b || (block && b.closest("#markers,#storeHit") && e.detail)) return;
   let [a, x, y] = b.dataset.a.split(":"),
     n = +x;
+  if (ProductFlow.handle(a, x ?? "")) return;
   switch (a) {
     case "day":
       D.close();

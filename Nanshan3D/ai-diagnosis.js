@@ -11,7 +11,7 @@ const aiDiagnosis=(()=>{
   const config={storageKey:aiDiagStoreKey,defaultModel:aiDiagDefaultModel,timeout:15000,
     read:()=>aiDiagReadConfig(),write:c=>aiDiagWriteConfig(c),clear:()=>aiDiagClearConfig()};
   const aiDiagMaxKey=300;
-  let aiDiagPending=0,aiDiagLastHtml="";
+  let aiDiagPending=0,aiDiagLastHtml="",aiDiagLastKey="";
 
   const aiDiagNum=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d};
   const aiDiagClip=(v,n=90)=>{const s=String(v==null?"":v);return s.length>n?s.slice(0,n)+"…":s};
@@ -309,8 +309,21 @@ const aiDiagnosis=(()=>{
       '<p class="muted ai-disclaimer">以上为（'+label+'）基于演示数据生成的建议，非真实选址或经营决策依据。</p></section>';
   }
   function aiDiagBox(){return aiDiagTry(()=>typeof $==="function"?$("#dialog .pop #aiVerdict"):null,null)}
-  function aiDiagWrite(html,remember){
-    if(remember)aiDiagLastHtml=html;
+  // A verdict belongs to one shop at one moment. Reopening the report for a
+  // different shop (or after the ledger moved on) must not replay stale text.
+  const aiDiagNumField=fn=>{const v=aiDiagTry(fn,null);return v==null?"-":String(aiDiagNum(v,0))};
+  const aiDiagFlag=fn=>String(!!aiDiagTry(fn,false));
+  function aiDiagIdentity(){
+    const p=aiDiagTry(()=>venture,null),site=aiDiagTry(()=>focused,null);
+    return [aiDiagNumField(()=>p?.id),aiDiagNumField(()=>p?.day),
+      aiDiagNumField(()=>aiDiagRows(p).length),aiDiagNumField(()=>site?.id),
+      aiDiagNumField(()=>p?.k),aiDiagNumField(()=>p?.budget),
+      aiDiagFlag(()=>p?.closed),
+      aiDiagFlag(()=>typeof forecast!=="undefined"&&!!forecast?.foreign)].join("|");
+  }
+  function aiDiagWrite(html,remember,key){
+    if(remember&&key&&key!==aiDiagIdentity())return false;
+    if(remember){aiDiagLastHtml=html;aiDiagLastKey=key||aiDiagIdentity()}
     const box=aiDiagBox();
     if(box){box.innerHTML=html;return true}
     if(!remember)aiDiagTry(()=>flash("复盘弹窗已关闭，请重新打开经营复盘。"),null);
@@ -321,9 +334,11 @@ const aiDiagnosis=(()=>{
   function entry(from){
     if(aiDiagTry(()=>typeof forecast!=="undefined"&&!!forecast?.foreign,false))
       return '<p class="muted ai-entry-note">换过运气的推演没有可对照的原始记录，回到正式经营复盘即可使用 AI 经营诊断。</p>';
+    const identity=aiDiagIdentity(),cached=aiDiagLastKey===identity&&aiDiagLastHtml?aiDiagLastHtml:"";
+    if(!cached){aiDiagLastHtml="";aiDiagLastKey=""}
     return '<div class="ai-entry">'+
       btn("ai:open:"+(from||"report"),ic("chart")+"让AI分析我的经营经历","primary")+
-      '<div id="aiVerdict" aria-live="polite">'+aiDiagLastHtml+"</div>"+
+      '<div id="aiVerdict" aria-live="polite">'+cached+"</div>"+
       btn("ai:config","接口设置","outline")+
       '<p class="muted ai-entry-note">未配置接口或断网时使用本地规则诊断</p></div>';
   }
@@ -373,30 +388,30 @@ const aiDiagnosis=(()=>{
       return aiDiagBack();
     }
     if(a!=="open"&&a!=="retry")return;
-    const token=++aiDiagPending;
+    const token=++aiDiagPending,key=aiDiagIdentity();
     const ctx=context();
     if(ctx.unavailable){aiDiagWrite(aiDiagNote(ctx.unavailable));return}
     // No observation is not a diagnosis: keep it offline and say so plainly.
     const traffic=ctx.simulatedTraffic||{};
     if(traffic.available===false||traffic.noObservation===true||aiDiagNum(traffic.days)<=0){
-      if(token===aiDiagPending)aiDiagWrite(render(localAnalysis(ctx),"本地规则"),true);
+      if(token===aiDiagPending)aiDiagWrite(render(localAnalysis(ctx),"本地规则"),true,key);
       return;
     }
     aiDiagWrite('<p class="muted">正在生成…</p>');
     const cfg=aiDiagReadConfig();
     if(!aiDiagComplete(cfg)){
-      if(token===aiDiagPending)aiDiagWrite(render(localAnalysis(ctx),"本地规则"),true);
+      if(token===aiDiagPending)aiDiagWrite(render(localAnalysis(ctx),"本地规则"),true,key);
       return;
     }
     try{
       const result=await call(cfg,ctx);
-      if(token===aiDiagPending)aiDiagWrite(render(result,"在线模型"),true);
+      if(token===aiDiagPending)aiDiagWrite(render(result,"在线模型"),true,key);
     }catch(err){
       const message=aiDiagClip(err?.message||"在线接口不可用",300);
       if(token===aiDiagPending){
         aiDiagTry(()=>flash(String(message)),null);
         aiDiagWrite(aiDiagNote(String(message)+" 以下为本机离线规则的诊断结果。")+render(localAnalysis(ctx),"本地规则")+
-          btn("ai:retry:"+(b||"report"),"重试在线诊断","outline"),true);
+          btn("ai:retry:"+(b||"report"),"重试在线诊断","outline"),true,key);
       }
     }
   }

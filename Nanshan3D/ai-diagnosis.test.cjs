@@ -298,6 +298,53 @@ async function main(){
   assert.ok(css.includes("#aiVerdict:empty{display:none}"));
   console.log("PASS day-0 no-observation, foreign entry, long key, cached verdict, CSS gates");
 
+  // 6c. cache identity: no cross-shop / stale-day replay, no stale in-flight write
+  api.clearConfig();
+  ctx.fetch=async()=>{throw new Error("unexpected fetch")};
+  await api.action("open","report");
+  assert.match(box.innerHTML,/需要接待 40 位顾客/);
+  const sameCtx=api.entry("report");
+  assert.match(sameCtx,/<div id="aiVerdict" aria-live="polite">[\s\S]*AI店铺经营顾问/,"同一上下文重开仍回填");
+  assert.match(sameCtx,/需要接待 40 位顾客/);
+  const other={...p,id:9001,cash:999999,day:100,crew:0},otherSite={...site,id:9001,rent:30000};
+  ctx.__p=other;ctx.__site=otherSite;vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
+  assert.notEqual(api.context().breakEven.target,40);
+  const switched=api.entry("report");
+  assert.ok(!switched.includes("AI店铺经营顾问"),"换店后不得回填旧结论");
+  assert.ok(!switched.includes("需要接待 40 位顾客")&&!switched.includes("128,600"));
+  assert.match(switched,/<div id="aiVerdict" aria-live="polite"><\/div>/);
+  ctx.__p=day0;ctx.__site=site;vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
+  await api.action("open","report");
+  assert.match(box.innerHTML,/尚无营业日结算记录/);
+  assert.match(api.entry("report"),/尚无营业日结算记录/);
+  const advanced={...day0,day:30,log:p.log.slice(0,26)};
+  ctx.__p=advanced;vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
+  assert.equal(api.context().simulatedTraffic.days,26);
+  const moved=api.entry("report");
+  assert.ok(!moved.includes("尚无营业日结算记录"),"时间推进后不得回填过期结论");
+  assert.ok(!moved.includes("AI店铺经营顾问"));
+  assert.match(moved,/<div id="aiVerdict" aria-live="polite"><\/div>/);
+  ctx.__p=p;ctx.__site=site;vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
+  api.writeConfig(cfg());
+  let release;
+  ctx.fetch=async()=>{await new Promise(r=>{release=r});
+    return {ok:true,status:200,json:async()=>({choices:[{message:{content:JSON.stringify(good)}}]})}};
+  box.innerHTML="";toasts.length=0;
+  const slowOpen=api.action("open","report");
+  for(let i=0;i<5&&!release;i++)await Promise.resolve();
+  assert.ok(release,"fetch 桩应已挂住请求");
+  ctx.__p={...p,day:p.day+1};vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
+  release();
+  await slowOpen;
+  assert.ok(!box.innerHTML.includes("AI店铺经营顾问"),"身份变化后不得写入在途旧结论");
+  assert.ok(!box.innerHTML.includes("以上为（在线模型）"));
+  assert.equal(toasts.join(""),"","不得出现误导性 flash");
+  const after=api.entry("report");
+  assert.ok(!after.includes("AI店铺经营顾问")&&!after.includes(good.headline),"缓存不得被在途旧结论污染");
+  api.clearConfig();
+  ctx.__p=p;vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
+  console.log("PASS cache identity: cross-shop, day advance, same-context refill, in-flight guard");
+
   // 7/8. mount points and built artifacts
   assert.ok(read("forecast.js").includes("aiDiagnosis.entry("));
   assert.ok(read("main.js").includes('case "ai"'));

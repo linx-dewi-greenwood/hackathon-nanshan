@@ -185,7 +185,24 @@ function bake(tile) {
 }
 // The terrain is cached as 200 m tiles. Only a changed address
 // invalidates the cutaway. Year changes reuse all district geometry.
-let lastBounds;
+let lastBounds, shopStart=0, shopGeometry, shopOffset=0, shopScale=1;
+function liftShop(scale){
+  shopScale=scale;
+  const pos=gl?mesh.geometry.getAttribute("position"):null;
+  for(let i=shopStart;i<shopGeometry.length;i+=11){
+    for(let j=2;j<9;j+=3){
+      const z=2.74+(shopGeometry[i+j]-2.74)*scale;
+      m[shopOffset+i+j]=z;
+      if(pos)pos.array[(shopOffset+i)/11*9+j]=z/2;
+    }
+  }
+  if(pos){
+    const first=(shopOffset+shopStart)/11*9;
+    pos.clearUpdateRanges();
+    pos.addUpdateRange(first,pos.array.length-first);
+    pos.needsUpdate=true;
+  }
+}
 function prepareMesh(){
   if(!source)source=indexCity();
   const moved=renderedSite!==focused;
@@ -203,12 +220,13 @@ function prepareMesh(){
     if(moved||!tile.part)tile.part=bake(tile);
     total+=tile.part.length;parts.push(tile.part);
   }
-  const shop=miniature(focused);
+  const shop=shopGeometry=miniature(focused);
+  shopOffset=total;
   len=total+shop.length;m=new Float32Array(len);
   let offset=0;
   for(const part of parts){m.set(part,offset);offset+=part.length}
   m.set(shop,offset);
-  if(!gl)return;
+  if(!gl){if(opening)liftShop(shopScale);moveGuests(guestTime);return}
   if(!renderer){
     renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
     renderer.setClearColor(0,0);
@@ -230,6 +248,8 @@ function prepareMesh(){
   g.setAttribute("position",new T.BufferAttribute(xyz,3));
   g.setAttribute("color",new T.BufferAttribute(colors,3,true));
   mesh=new T.Mesh(g,material);scene.add(mesh);
+  if(opening)liftShop(shopScale);
+  moveGuests(guestTime);
 }
 
 const backend = gl ? "Three.js · WebGL 2" : "CPU · 软件光栅化";
@@ -246,8 +266,8 @@ let sx,
 function prepare() {
   W = canvas.clientWidth;
   H = canvas.clientHeight;
-  sx = W * .5;
-  sy = H * .566;
+  sx = W * (venture && H<=500 ? .296 : .5);
+  sy = venture ? tradeCenter() : H * .566;
   base = Math.max(W/1500, H/940, .63);
   unit = view.z * base;
   ca = Math.cos(view.a);

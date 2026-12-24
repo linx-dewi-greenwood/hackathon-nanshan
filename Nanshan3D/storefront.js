@@ -1,10 +1,12 @@
 // A miniature on the selected building's centroid. All dimensions here are
 // illustrative. Neither the footprint nor the sign is a surveyed frontage.
 const shopInks=[0xb4492c,0x20605b,0x9f3531,0xcc7441];
-const shopStyle=s=>s.h[year]||historyOf(s,year).at(-1);
-const shopInk=s=>shopInks[shopStyle(s)?.type]??0xb04b30;
+const walkers=[];
+const shopStyle=s=>tradeFace(s)||s.h[year]||historyOf(s,year).at(-1);
+const shopInk=s=>tradeFace(s)?parseInt(inks[venture.color].slice(1),16):shopInks[shopStyle(s)?.type]??0xb04b30;
 function miniature(s){
-  const out=[], [X,Y]=s.p, open=!!s.h[year], ink=shopInk(s);
+  walkers.length=0;
+  const out=[], [X,Y]=s.p, own=tradeFace(s),open=own?!own.closed:!!s.h[year], ink=shopInk(s);
   const paper=0xffefd0, wood=0x69432e, dark=0x293b36;
   function face(a,b,c,k){
     out.push(2*(X+a[0]),2*(Y+a[1]),2*a[2],2*(X+b[0]),2*(Y+b[1]),2*b[2],
@@ -84,6 +86,8 @@ function miniature(s){
   for(let i=-15;i<19;i+=5)quad(...rect(i,-14.7,1.35,i+.07,12.7),0xc9bda6);
   for(let i=-11;i<13;i+=4)quad(...rect(-18.7,i,1.35,18.7,i+.07),0xc9bda6);
   quad(...rect(-11,-4,1.37,18,12),0xbfb39a);
+  // Keep paving and trees fixed as the shop rises from the foundation.
+  if(own)shopStart=out.length;
   box(-12,-8.4,1.37,12,9,1.76,0xb9a88c);
   box(-11.6,-7.9,1.76,11.6,9,2.04,0xe6cfae);
   box(-11.4,-6.5,2,11.4,9,13.2,0xffe3ae);
@@ -161,12 +165,76 @@ function miniature(s){
   box(7,-12,1.38,10.2,-11.35,5.5,wood,true);
   box(7.26,-12.08,1.82,9.94,-12,5.23,0x2a4638);
   for(const h of [2.52,3.14,4.26])box(7.7,-12.13,h,9.42,-12.09,h+.15,paper);
+  if(own&&!own.closed){
+    // Porch lamps and a crew wearing the shop colours.
+    for(const x of [-10,10]){
+      box(x-.08,-10.6,6.1,x+.08,-10.45,7.5,wood);
+      box(x-.56,-11.1,5.1,x+.56,-10.03,6.42,0xffb841);
+      box(x-.34,-10.92,4.88,x+.34,-10.22,5.13,ink);
+    }
+    for(let i=0;i<=own.crew;i++){
+      const x=[3.8,-4.2,6.4,-8][i],y=i===0?-9:-9.4;
+      for(const a of [-.4,.1])box(x+a,y,1.37,x+a+.3,y+.43,2.4,dark);
+      box(x-.62,y-.1,2.22,x+.62,y+.58,3.6,paper,true);
+      box(x-.44,y-.14,2.25,x+.44,y,3.4,ink);
+      box(x-.48,y-.18,3.61,x+.48,y+.69,4.61,0xe9ae79);
+      box(x-.55,y-.36,4.4,x+.55,y+.77,4.95,ink);
+    }
+    if(!preview)for(const [i,coat] of [0xe8a842,0x487d8c,0xb75339,0x657842].entries()){
+      const start=out.length;
+      box(-.85,-.35,.01,.94,.65,.03,0xb5ae9a);
+      box(-.4,-.19,0,-.08,.23,1.21,dark);
+      box(.08,-.19,0,.4,.23,1.21,dark);
+      box(-.61,-.34,1.09,.61,.34,2.43,coat);
+      box(-.44,-.36,2.44,.44,.45,3.36,0xe0ab77);
+      box(-.49,-.42,3.17,.49,.52,3.59,i%2?wood:dark);
+      box(.48,-.41,.79,.98,.18,1.57,paper);
+      walkers.push({start,end:out.length});
+    }
+  }
   return new Float32Array(out);
+}
+// Only update the small moving part of the vertex buffer. The software
+// renderer uses the same path at a lower cadence without rebuilding tiles.
+function moveGuests(time){
+  if(!walkers.length)return;
+  const pos=gl?mesh.geometry.getAttribute("position"):null;
+  const busy=venture.last?.demand??tradeTypes[venture.k][8];
+  const count=Math.min(4,Math.ceil(busy/24));
+  walkers.forEach(({start,end},i)=>{
+    const phase=(time/16500+i*.263)%1;
+    const u=phase<.45?phase/.45:phase>.55?(1-phase)/.45:1;
+    const turn=Math.min(1,u*1.6);
+    const x=(phase<.5?-1:1)*(26*(1-turn)+1.4*Math.min(1,Math.abs(phase-.5)*20));
+    const y=-24+11*Math.max(0,(u-.625)/.375);
+    const z=y<-15?.39:1.38;
+    const stride=u===1?0:Math.sin(phase*44*Math.PI);
+    const fade=Math.min(1,phase*30,(1-phase)*30);
+    for(let n=start;n<end;n+=11){
+      const part=Math.floor((n-start)/110);
+      const step=part===1?stride:part===2?-stride:0;
+      for(let j=0;j<9;j+=3){
+        const k=shopOffset+n+j;
+        m[k]=shopGeometry[n+j]+2*x+(turn<1?.45*step:0);
+        m[k+1]=shopGeometry[n+j+1]+2*y+(turn===1?.45*step:0);
+        m[k+2]=shopGeometry[n+j+2]*fade+2*z+(part>2?.19*Math.abs(stride):0);
+        if(i>=count){m[k]=m[k+1]=m[k+2]=0}
+        if(pos){
+          const v=(shopOffset+n)/11*9+j;
+          for(let c=0;c<3;c++)pos.array[v+c]=m[k+c]/2;
+        }
+      }
+    }
+  });
+  if(pos){
+    const first=(shopOffset+(opening?shopStart:walkers[0].start))/11*9;
+    pos.clearUpdateRanges();pos.addUpdateRange(first,pos.array.length-first);pos.needsUpdate=true;
+  }
 }
 // Draw the lettering in the projected plane of the 3D fascia. The reverse
 // face is never labelled. The name above the roof stays legible at all scales.
 function fascia(s){
-  if(Math.cos(view.a)<.32||Math.cos(view.t)<.28||unit<2.7)return;
+  if(Math.cos(view.a)<.32||Math.cos(view.t)<.28||unit<2.7||opening)return;
   const [x,y]=s.p, tenant=shopStyle(s);
   pen.save();
   const [px,py]=project(x,y-7.56,11.65);
@@ -174,12 +242,12 @@ function fascia(s){
   pen.transform(ca*k,sa*st*k,0,ct*k,px,py);
   pen.fillStyle="#fff3d2";pen.textAlign="center";pen.textBaseline="middle";
   pen.font='900 31px "Microsoft YaHei",sans-serif';
-  pen.fillText((tenant?.name||"待 租").split("").join(" "),0,0,228);
+  pen.fillText(Array.from(tenant?.name||"待 租").join(" "),0,0,228);
   pen.restore();
   const [a,b]=project(x+13.95,y-6.62,10.46);
   pen.save();pen.transform(ca*k,sa*st*k,0,ct*k,a,b);
   pen.font='bold 23px "Microsoft YaHei",sans-serif';
   pen.textAlign="center";pen.textBaseline="middle";pen.fillStyle="#35291f";
-  pen.fillText(s.h[year]?["茶","啡","锅","甜"][tenant.type]:"休",0,0);
+  pen.fillText(tradeFace(s)?tradeTypes[tenant.k][2]:s.h[year]?["茶","啡","锅","甜"][tenant.type]:"休",0,0);
   pen.restore();
 }

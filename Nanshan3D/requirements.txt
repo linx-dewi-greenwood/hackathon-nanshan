@@ -1,0 +1,6 @@
+numpy==2.3.5
+osmium==4.4.0
+shapely==2.2.0
+scipy==1.17.0
+requests==2.34.2
+Pillow==13.0.0

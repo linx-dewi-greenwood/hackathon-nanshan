@@ -1,0 +1,75 @@
+/* Only the street uses this palette. The illustrated address finder stays unchanged. */
+#map{background:#ebe9de}
+#map:before{background:radial-gradient(ellipse 52% 66% at 50% 53%,transparent 29%,#fffdf633 69%,#f8f7ee88 100%);pointer-events:none}
+#map.night{background:#334442}
+#map.night:before{background:radial-gradient(ellipse at center,transparent 24%,#12212990)}
+#map.night #city{filter:brightness(.65) grayscale(.2) saturate(.86)}
+#map.night #fx{filter:drop-shadow(0 0 3px #ffdf9380)}
+#map #fx,#pointer{pointer-events:none}
+#map #markers{z-index:2}
+#map #storeHit{position:absolute;z-index:2;transform:translate(-50%,-50%);border-radius:18%;touch-action:none}
+#storeHit:focus-visible{outline:2px dashed #191d19;outline-offset:5px}
+#pointer{position:absolute;z-index:2;transform:translate(-50%,-100%);width:32px}
+#pointer svg{width:100%;height:100%;fill:#161915;stroke:#fffef6;stroke-width:2.7;stroke-linejoin:round;filter:drop-shadow(0 2px 2px #181b173b);animation:pointToShop 2s ease-in-out infinite}
+@keyframes pointToShop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+#markers .marker,#markers .marker.focus{background:#171b18;color:#fffef7;border-radius:16px;border:2px solid #fffdf4;box-shadow:0 7px 15px #24281f22,0 2px 3px #161a1426;min-height:0;min-width:0;gap:12px;padding:8px 17px 8px 9px;font-size:17px;font-weight:650;line-height:1.22;letter-spacing:.025em;cursor:pointer}
+#markers .marker i,#markers .marker.focus i{display:grid;place-items:center;background:#fffef9;color:#181e19;border:0;width:36px;height:36px;border-radius:10px}
+#markers .marker i svg,#markers .marker.focus i svg{height:23px;width:23px;stroke-width:2}
+#markers .marker.focus small{color:#e3e5dd;font-size:11px;letter-spacing:.045em;margin-top:4px}
+#markers .marker:not(.focus){background:#fffef8;border-radius:50% 50% 50% 10%;transform:translate(-50%,-50%) rotate(-45deg);width:38px;height:38px;border:1.7px solid #242a23;box-shadow:0 1px 0 2px #fffdf6;padding:0}
+#markers .marker:not(.focus) i{width:100%;height:100%;border-radius:50%;transform:rotate(45deg);background:none}
+#markers .marker:not(.focus) i svg{width:21px;height:21px}
+#markers .marker:not(.focus)>span{display:none;transform:rotate(45deg);position:absolute;left:34px;bottom:18px;transform-origin:left bottom;text-align:left;color:#171c19;padding:8px 11px;font-size:13px;background:#fffef6;border-radius:10px;box-shadow:var(--shadow)}
+#markers .marker:not(.focus)>span small{display:block;font-size:11px}
+#markers .marker.old:not(.focus){border-style:dashed}
+#markers .marker:not(.focus):is(:hover,:focus-visible)>span{display:block}
+#markers .marker:not(.focus):is(:hover,:focus-visible){z-index:5}
+#markers .marker.focus:hover{background:#2b342e}
+#markers .poi{max-width:154px;min-height:0;height:27px;font-weight:550;background:#fffef3c9;box-shadow:0 2px 5px #18231910;border-radius:7px;gap:5px;padding:4px 8px;color:#44574b;font-size:12px;border:1px solid #40503822}
+#markers .poi span{overflow:hidden;text-overflow:ellipsis}
+#markers .poi svg{width:16px;height:16px}
+#markers .poi:hover{background:#fffef8;color:#1d221e}
+#markers .poi:after{content:"";position:absolute;left:50%;bottom:-7px;width:5px;height:5px;border-radius:50%;background:currentColor}
+#map #controls [data-a=fit]{display:flex;width:44px;height:56px;flex-direction:column;font-size:11px;gap:3px;color:#fffef8;background:#253c32;border:0}
+#controls [data-a=fit]:hover{filter:brightness(1.25)}
+#map #controls button{border-radius:14px}
+.localIntro{font-size:14px;color:var(--sub)}
+.localTabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.localTabs button{display:flex;flex:1;flex-direction:column;gap:5px;font-size:12px;padding:10px 7px;background:#f1efe6;border-radius:11px}
+.localTabs .on{background:#202721;color:white}
+.localTabs button:hover{box-shadow:0 0 0 1px #48594966}
+.contextRow{white-space:normal;font-size:14px}
+.contextRow>small{white-space:nowrap}
+.contextRow>span{overflow-wrap:anywhere}
+.contextRow>span small{font-size:12px;margin-top:3px}
+#panel .picked:hover{color:white;background:var(--ink)}
+@media(max-width:760px){
+ #markers .marker.focus{padding:6px 12px 6px 7px;font-size:15px;gap:8px}
+ #markers .marker.focus i{width:32px;height:32px}
+ #markers .marker.focus small{margin-top:3px;font-size:10px}
+ #markers .marker:not(.focus){height:33px;width:33px}
+ #markers .poi{max-width:95px;font-size:11px}
+ #pointer{width:28px}
+ #panel{gap:5px}
+ #panel button{padding:0 9px}
+ #map #skip{top:105px;right:12px}
+ #map #controls [data-a=fit]{width:37px; height:48px;gap:1px}
+ #map #controls [data-a=fit] svg{width:17px}
+ .localTabs button{font-size:11px;padding:8px 4px}
+}
+@media(max-height:500px){
+ #map #controls{top:auto;bottom:8px}
+ #map #controls [data-a=fit]{height:36px}
+ #map #controls [data-a=fit] span{display:none}
+}
+@media(prefers-reduced-motion:reduce){#pointer svg{animation:none}}
+
+
+#nearbyCue{position:absolute;bottom:55px;left:24px;z-index:3;display:grid;justify-items:start;gap:5px}
+#nearbyCue button{border-radius:8px;padding:5px 9px;background:#fffdf4df;color:#3b4d45;font-size:12px;font-weight:550;box-shadow:0 1px 3px #16271b0c}
+#nearbyCue svg{width:16px;height:16px}
+#nearbyCue span{max-width:min(156px,18vw);text-overflow:ellipsis;overflow:hidden}
+#nearbyCue small{font-size:11px;font-variant-numeric:tabular-nums}
+#nearbyCue button:hover{background:white}
+@media(max-width:930px){#nearbyCue{bottom:105px;left:12px}}
+@media(max-width:760px){#nearbyCue span{max-width:156px}}

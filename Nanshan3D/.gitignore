@@ -1,0 +1,8 @@
+node_modules/
+*.blend1
+*.blend
+*.glb
+*.pbf
+raw
+ponds
+__pycache__/

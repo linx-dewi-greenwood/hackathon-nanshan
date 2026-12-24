@@ -191,7 +191,7 @@ function showReport(){
     (moves.length?'<h3>关键决策</h3><ol class="replayList">'+moves.map(d=>"<li><small>第 "+d.day+" 天"+(d.by==="auto"?" · 自动":"")+"</small>"+safe(decisionText(d))+"</li>").join("")+"</ol>":"")+
     "</details>"+
     '<nav class="reviewLinks">'+(foreign?"":tradeButton("whatif","如果当初…","link"))+shopSupport.entry("report")+"</nav>"+
-    '<p class="reviewFoot">全部为虚拟经营数据</p></div>');
+    '<p class="reviewFoot">全部为虚拟经营数据'+(p.running&&!forecast?"，查看期间营业暂停":"")+'</p></div>');
 }
 function showWhatIf(){
   const p=venture;

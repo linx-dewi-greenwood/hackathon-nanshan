@@ -115,6 +115,16 @@ async function main(){
   assert.match(shifted.evidence,/存在约 50% 的客流缺口/);
   assert.match(shifted.evidence,/常态客流只有 30 人/);
   assert.equal(api.localAnalysis({}).options.length,3);
+  // The daily flow and the break-even line are different measures and must not contradict each other.
+  const say=(avgNet,served,net,more={})=>api.localAnalysis({...c,breakEven:{...c.breakEven,target:40},simulatedTraffic:{...c.simulatedTraffic,avgNet,served},
+    finalBalance:{...c.finalBalance,net,closed:false},tradingDays:{...c.tradingDays,day:60},...more});
+  const mixed=say(-300,44,-5000);
+  assert.match(mixed.headline,/客流过了保本线仍在亏钱，近 26 天平均每天净流出 ¥300/);
+  assert.match(mixed.evidence,/比保本线高约 10%。这条线不含突发事件/);
+  assert.match(say(-300,30,-5000).headline,/净流出 ¥300/);assert.ok(!say(-300,30,-5000).headline.includes("过了保本线"));
+  assert.match(say(200,44,-5000).headline,/净流入 ¥200，还没补回之前的累计亏损/);
+  assert.ok(!say(200,44,5000).headline.includes("客流缺口"));
+  assert.match(say(-300,44,-5000,{tradingDays:{...c.tradingDays,day:400},finalBalance:{...c.finalBalance,closed:true,cash:-10}}).headline,/第 400 天停止营业/);
   console.log("PASS offline rules: 4 keys, 3 options, gap from context");
 
   // 3. escaping

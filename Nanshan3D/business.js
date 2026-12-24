@@ -308,6 +308,8 @@ function loadTrades(){
     }
   }catch{}
 }
+// The review quotes one moment, so the shop under review waits until it closes.
+const reviewing=p=>p===venture&&D.open&&!!D.querySelector(".review,.ifCard,.ai-config,.os");
 function scheduleTrades(){
   if(businessTimer!==null)clearInterval(businessTimer);
   businessTimer=null;
@@ -320,7 +322,7 @@ function scheduleTrades(){
     if(document.hidden)return;
     let changed=false;
     for(const p of businesses.values()){
-      if(!p.running)continue;
+      if(!p.running||reviewing(p))continue;
       let elapsed=(dayProgress.get(p.id)||0)+dt*p.speed;
       if(elapsed>=6000){
         elapsed-=6000;

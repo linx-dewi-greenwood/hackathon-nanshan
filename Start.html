@@ -6169,6 +6169,8 @@ function loadTrades(){
     }
   }catch{}
 }
+// The review quotes one moment, so the shop under review waits until it closes.
+const reviewing=p=>p===venture&&D.open&&!!D.querySelector(".review,.ifCard,.ai-config,.os");
 function scheduleTrades(){
   if(businessTimer!==null)clearInterval(businessTimer);
   businessTimer=null;
@@ -6181,7 +6183,7 @@ function scheduleTrades(){
     if(document.hidden)return;
     let changed=false;
     for(const p of businesses.values()){
-      if(!p.running)continue;
+      if(!p.running||reviewing(p))continue;
       let elapsed=(dayProgress.get(p.id)||0)+dt*p.speed;
       if(elapsed>=6000){
         elapsed-=6000;
@@ -8197,7 +8199,7 @@ const aiDiagnosis=(()=>{
       capacity:money(budget.capacity),seasonLength:season,
       formula:"target = ceil(fixed / seasonLength / unitMargin(p))",
       coverage:estimate?money(estimate.coverage):null,
-      note:"不使用旧版试算 calc().threshold；unitMargin 含加盟抽成与采购溢价，fixed 含 p.crew 人工。"
+      note:"不使用旧版试算 calc().threshold；unitMargin 含加盟抽成与采购溢价，fixed 含 p.crew 人工。target 不含突发事件、推广维护、打折和利息；每日实际盈亏以 simulatedTraffic.avgNet 为准，两者不一致时须说明口径。"
     };
     const tradingDays={
       available:true,day:aiDiagNum(p.day),opened:aiDiagClip(p.opened,40),
@@ -8258,18 +8260,23 @@ const aiDiagnosis=(()=>{
     const gap=target>0?Math.round((target-served)/target*100):0;
     const day=aiDiagNum(days.day),year=aiDiagNum(days.yearLength,312);
     const cash=aiDiagNum(bal.cash),net=aiDiagNum(bal.net);
+    // Two different measures. The daily flow is what the ledger recorded, with
+    // incidents and promotion. The break-even line only covers fixed costs.
+    const avg=Math.round(aiDiagNum(tr.avgNet)),span="近 "+aiDiagNum(tr.days,aiDiagNum(tr.totalDays))+" 天平均每天",
+      yen=n=>"¥"+Math.abs(Math.round(n)).toLocaleString("zh-CN");
+    const alive=day>=year&&year>0?"你的店撑过了第一年":"你的店还在营业";
     let headline;
     if(noObservation)headline="尚无营业日结算记录，先经营几天再看诊断。";
-    else if(day>=year&&year>0&&(cash<0||net<0))headline="你的店撑过了第一年，但仍在持续消耗现金。";
-    else if(day>=year&&year>0)headline="你的店撑过了第一年，账面暂时转正，固定支出仍需盯住。";
-    else if(bal.closed)headline="你的店在第 "+day+" 天停止营业，现金已经撑不住了。";
-    else if(net<0||aiDiagNum(tr.avgNet)<0)headline="你的店还在营业，但每天都在净流出，现金被持续消耗。";
-    else headline="你的店还在营业，暂时守住了现金流，客流缺口仍是关键变量。";
-    const gapText=gap>0?"，存在约 "+gap+"% 的客流缺口":gap<0?"，已高出盈亏平衡约 "+(-gap)+"%":"，刚好达到盈亏平衡";
+    else if(bal.closed)headline="你的店在第 "+day+" 天停止营业"+(cash<0?"，现金已经撑不住了。":"。");
+    else if(avg<0)headline=alive+"，但"+(gap<=0?"客流过了保本线仍在亏钱，":"")+span+"净流出 "+yen(avg)+"，持续消耗现金。";
+    else if(net<0)headline=alive+"，"+span+"净流入 "+yen(avg)+"，还没补回之前的累计亏损。";
+    else headline=alive+"，"+span+"净流入 "+yen(avg)+(gap>0?"，客流缺口仍是关键变量。":"，固定支出仍需盯住。");
+    const gapText=gap>0?"，存在约 "+gap+"% 的客流缺口":gap<0?"，比保本线高约 "+(-gap)+"%":"，刚好达到保本线";
     const evidence=noObservation?
       "尚无营业日结算记录，客流与盈亏平衡差距暂不计算；上下文里的 0 值只表示无观测，不是实测客流。"+
       "先经营几天，让结算链产生模拟客流后再看诊断，当前只展示开业投入与固定支出等计划口径。":
-      "目前每天需要接待 "+target+" 位顾客才能达到盈亏平衡，"+(gap>0?"而常态客流只有 ":"常态客流有 ")+served+" 人"+gapText+"。"+
+      "只算房租、人工和杂费，每天需要接待 "+target+" 位顾客才能保本，"+(gap>0?"而常态客流只有 ":"常态客流有 ")+served+" 人"+gapText+"。"+
+      (avg<0&&gap<=0?"这条线不含突发事件、推广和打折的花费，算上这些才是实际的每日净流出。":"")+
       "近 "+aiDiagNum(tr.days,aiDiagNum(tr.totalDays))+" 个营业日的客流为模拟结算结果；"+
       "当前现金 ¥"+Math.round(cash).toLocaleString("zh-CN")+"，累计经营净额 ¥"+Math.round(net).toLocaleString("zh-CN")+
       "，每月固定支出 ¥"+Math.round(aiDiagNum(be.fixed,aiDiagNum(cost.fixed))).toLocaleString("zh-CN")+"。";
@@ -8848,7 +8855,7 @@ function showReport(){
     (moves.length?'<h3>关键决策</h3><ol class="replayList">'+moves.map(d=>"<li><small>第 "+d.day+" 天"+(d.by==="auto"?" · 自动":"")+"</small>"+safe(decisionText(d))+"</li>").join("")+"</ol>":"")+
     "</details>"+
     '<nav class="reviewLinks">'+(foreign?"":tradeButton("whatif","如果当初…","link"))+shopSupport.entry("report")+"</nav>"+
-    '<p class="reviewFoot">全部为虚拟经营数据</p></div>');
+    '<p class="reviewFoot">全部为虚拟经营数据'+(p.running&&!forecast?"，查看期间营业暂停":"")+'</p></div>');
 }
 function showWhatIf(){
   const p=venture;

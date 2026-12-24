@@ -77,9 +77,16 @@ function currentStreet(){
     if(Math.hypot((a+c)/2-e,(b+d)/2-f)<138+L/2)highlighted.add(line);
   }
 }
+// What is left of a building after the cutaway around the shop and kiosks.
+function builtHeight(owner){
+  if(owner===focused.p)return 0;
+  const [fx,fy]=focused.p,[l,t,r,bot]=footprints.get(owner);
+  const gap=Math.hypot(Math.max(0,l-fx,fx-r),Math.max(0,t-fy,fy-bot));
+  return gap<24?0:roomFor(owner,Math.min(topAt.get(owner),Math.max(.2,(gap-24)*.74)));
+}
 function bake(tile) {
   const raw=source, out=[];
-  const [fx,fy]=focused.p;
+  const [fx,fy]=focused.p,heights=new Map();
   function tri(a,b,c,col){
     out.push(a[0]*2,a[1]*2,a[2]*2,b[0]*2,b[1]*2,b[2]*2,c[0]*2,c[1]*2,c[2]*2,
       (col>>16)|((col>>8&255)<<8),col&255);
@@ -134,19 +141,17 @@ function bake(tile) {
         const r=3.1+Math.sin(x+p)*0.9;
         for(const sign of [-1,1]){
           const q=at(p,sign*(width+2.5),0);
-          if(Math.sin(q[0]+q[1])>-.55 && Math.hypot(q[0]-fx,q[1]-fy)>32)tree(q[0],q[1],r);
+          if(Math.sin(q[0]+q[1])>-.55 && Math.hypot(q[0]-fx,q[1]-fy)>32 && standList.every(o=>Math.hypot(q[0]-o.at[0],q[1]-o.at[1])>13))tree(q[0],q[1],r);
         }
       }
     } else if(i<layers["China Resources Tower"]){
       if(rgb===0xb6baa9)continue;
       const owner=groundOwners.get(i);
-      if(owner===focused.p)continue;
-      const dist=Math.hypot(owner[0]-fx,owner[1]-fy);
+      if(!heights.has(owner))heights.set(owner,builtHeight(owner));
       // Cut down adjacent buildings that would intersect the miniature.
-      const [l,t,r,bot]=footprints.get(owner);
-      const gap=Math.hypot(Math.max(0,l-fx,fx-r),Math.max(0,t-fy,fy-bot));
-      if(gap<24)continue;
-      const h=Math.min(topAt.get(owner),Math.max(.2,(gap-24)*.74));
+      const h=heights.get(owner);
+      if(!h)continue;
+      const dist=Math.hypot(owner[0]-fx,owner[1]-fy);
       const close=dist<95;
       if(z===w && w===d){
 
@@ -226,6 +231,7 @@ function showFlat(){
   if(!source)source=indexCity();
   if(!flatPart)flatPart=bakeFlat();
   if(m===flatPart)return;
+  showExtras(false);
   m=flatPart;len=m.length;lastBounds=null;paintYear=-1;walkers.length=0;
   if(!gl)return;
   startRenderer();
@@ -282,8 +288,9 @@ function prepareMesh(){
   if(!source)source=indexCity();
   const moved=renderedSite!==focused;
   if(moved){currentStreet();renderedSite=focused}
+  const rearranged=updateStands();
   const r=Math.min(1360,Math.hypot(W,H/Math.sin(view.t))/unit/2+80);
-  if(!moved && paintYear===year && lastBounds && Math.hypot(view.x-lastBounds.x,view.y-lastBounds.y)+r<lastBounds.r)return;
+  if(!moved && !rearranged && paintYear===year && lastBounds && Math.hypot(view.x-lastBounds.x,view.y-lastBounds.y)+r<lastBounds.r)return;
   lastBounds={x:view.x,y:view.y,r:r+84};
   const parts=[];paintYear=year;
   let total=0;
@@ -301,8 +308,10 @@ function prepareMesh(){
   let offset=0;
   for(const part of parts){m.set(part,offset);offset+=part.length}
   m.set(shop,offset);
-  if(!gl){if(opening)liftShop(shopScale);moveGuests(guestTime);return}
-  startRenderer();
+  if(!gl){refreshStands();if(opening)liftShop(shopScale);moveGuests(guestTime);return}
+  startRenderer();showExtras(true);
+  for(const o of standList)if(o.part&&!o.mesh)buildStand(o);
+  refreshStands();
   if(mesh){scene.remove(mesh);if(mesh!==flatMesh)mesh.geometry.dispose()}
   mesh=meshOf(m);scene.add(mesh);
   if(opening)liftShop(shopScale);
@@ -382,8 +391,10 @@ function redraw(update, fast = false) {
         yy = -xx * st,
         yz = -f * ct,
         zx = sa * ct,
-        zy = -ca * ct;
-      for (let i = 0; i < len; i += 11) {
+        zy = -ca * ct,
+        main = m,
+        mainLen = len;
+      for (const [m, len] of [[main, mainLen], ...extraParts().map((part) => [part, part.length])]) for (let i = 0; i < len; i += 11) {
         let a = m[i],
           b = m[i + 1],
           c = m[i + 2],

@@ -80,5 +80,5 @@ console.log("UI state, search, navigation, year, save and simulation passed");
 }
 try{new Function("assert","click","snap",app.slice(0,app.lastIndexOf('})();'))+"("+tests.toString()+")()})();")(assert,click,snap)}
 catch(e){console.error(e.stack.slice(0,750));process.exitCode=1}
-
-
+// The live street keeps a clock running, which would hold the process open.
+process.exit(process.exitCode||0);

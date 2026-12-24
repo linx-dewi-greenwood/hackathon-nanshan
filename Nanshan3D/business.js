@@ -48,10 +48,10 @@ function startTrading(p,site,now=new Date()){
     opened:p.opened??now.toISOString().slice(0,10),
     startDay:p.startDay??Math.floor((now.getMonth()+(now.getDate()-1)/31)*seasonLength),
     capital:{equipment,deposit:2*site.rent,entry:contract(p).entry},
-    log:[],events:[],decisions:[],said:[]};
+    log:[],events:[],decisions:[],said:[],street:[],rulesFrom:p.rulesFrom??0};
 }
 // What a replay needs: the opening state without its later history.
-const originOf=p=>copy({...p,log:[],events:[],decisions:[],said:[],journal:[],past:[],origin:undefined});
+const originOf=p=>copy({...p,log:[],events:[],decisions:[],said:[],street:[],journal:[],past:[],origin:undefined});
 // Every choice goes through here, by hand or by an automatic policy.
 function decide(p,type,value,by="me"){
   if(p.closed)return false;
@@ -106,23 +106,46 @@ function market(site){
 }
 // Categories a customer may choose instead. They divert less than a twin.
 const substitutes=[[1,3],[0,5],[7,6],[0,5],[8,9,6],[1,3],[4,2],[2,9],[4],[7,4],[],[1],[]];
-function rivalsAt(p,site,day){
-  if(p.lab?.noRivals)return [];
+function rivalSlots(p,site){
   const near=market(site);
   const direct=near.find(r=>r.type===p.k&&r.d<=250);
   const swaps=near.filter(r=>substitutes[p.k].includes(r.type)&&r.d<=250).slice(0,2);
   const others=near.filter(r=>r!==direct&&!swaps.includes(r));
-  const slots=[[direct,0,"街坊老店",.92,.19],[others[0],3+site.id%4,"折扣新店",.77,.32,130+site.id%70],
-    [others.find(r=>r.d>=(others[0]?.d||0)+36),14+site.id%7,"连锁新店",.94,.32]];
-  const list=slots.filter(([r,start,,,,end])=>r&&start<=day&&!(end<=day)).map(([r,start,name,price,pull])=>{
+  return {swaps,slots:[[direct,0,"街坊老店",.92,.19],[others[0],3+site.id%4,"折扣新店",.77,.32,130+site.id%70],
+    [others.find(r=>r.d>=(others[0]?.d||0)+36),14+site.id%7,"连锁新店",.94,.32]]};
+}
+// Direct rivals run a five-day sale from time to time. The dates follow from
+// the address alone, so a forecast, a replay and live play see the same ones.
+// Shops from older saves keep the rules they were opened under until today.
+const saleDays=5, saleCut=[.9,.82,.85];
+function saleAt(p,r,start,day){
+  if(!(day>p.rulesFrom))return false;
+  const at=day-start-7-r.id%6;
+  return at>=0&&at%(23+r.id%9)<saleDays;
+}
+function rivalsAt(p,site,day){
+  if(p.lab?.noRivals)return [];
+  const {swaps,slots}=rivalSlots(p,site);
+  const list=slots.filter(([r,start,,,,end])=>r&&start<=day&&!(end<=day)).map(([r,start,name,usual,pull])=>{
+    const promo=saleAt(p,r,start,day),price=promo?usual*saleCut[["街坊老店","折扣新店","连锁新店"].indexOf(name)]:usual;
     const relative=p.price*(p.strategy===2?.9:1)/(tradeTypes[p.k][3]*price);
     const weight=pull*Math.exp(-r.d/240)*Math.min(1.42,relative)*
-      (start>0&&day-start<5?1.25:1)*(p.strategy===1?.7:1);
-    return {...r,name,start,direct:true,price:Math.round(price*tradeTypes[p.k][3]),weight};
+      (start>0&&day-start<5?1.25:1)*(promo?1.12:1)*(p.strategy===1?.7:1);
+    return {...r,name,start,direct:true,promo,price:Math.round(price*tradeTypes[p.k][3]),weight};
   });
   for(const r of swaps)list.push({...r,name:"替代 · "+tradeTypes[r.type][0],start:0,direct:false,
     price:tradeTypes[r.type][3],weight:.075*Math.exp(-r.d/240)*(p.strategy===1?.7:1)});
   return list;
+}
+// What changed between two consecutive days, for direct rivals only.
+function streetChanges(was,now){
+  const out=[],find=(list,r)=>list.find(x=>x.direct&&x.id===r.id),row=(kind,r)=>out.push({kind,rival:r.id,name:r.name,d:r.d,price:r.price});
+  for(const r of now)if(r.direct){
+    const old=find(was,r);
+    if(!old)row("open",r);else if(r.promo&&!old.promo)row("promo",r);else if(!r.promo&&old.promo)row("promoEnd",r);
+  }
+  for(const r of was)if(r.direct&&!find(now,r))row("close",r);
+  return out;
 }
 function competition(n,near){
   const share=near.reduce((a,b)=>a*(1-b.weight),1);
@@ -208,6 +231,15 @@ function settleDay(p,site){
   if(rand(seed)<.14){flow*=.76;news.push("阵雨")}
   const rivals=rivalsAt(p,site,day);
   for(const r of rivals)if(r.start===day)news.unshift(r.d+" 米外"+r.name+"开张");
+  // Changes on the street are part of the ledger, with their effect on demand.
+  const was=rivalsAt(p,site,day-1),split=list=>Math.round(100*(1-competition(1,list).share));
+  for(const c of streetChanges(was,rivals)){
+    if(c.kind==="promo")news.push(c.d+" 米外"+c.name+"降到 ¥"+c.price);
+    // Today's street, with only this rival as it was yesterday.
+    const past=was.filter(r=>r.id===c.rival),rest=rivals.filter(r=>r.id!==c.rival);
+    (p.street||=[]).push({day,...c,before:split([...rest,...past]),after:split(rivals)});
+    if(p.street.length>120)p.street.shift();
+  }
   const paid=Math.max(1,Math.round(p.price*(strategy===2?.9:1)));
   // Without the map (unit tests) fall back to the v0.6 address strength.
   const place=typeof placeDemand==="function"?placeDemand(p,site,{weekend,holiday}):
@@ -261,10 +293,12 @@ function loadTrades(){
         ![p.last.served,p.last.demand,p.last.net,p.last.revenue,p.last.expense].every(Number.isSafeInteger)))continue;
       p.journal=Array.isArray(p.journal)?p.journal.filter(x=>x&&Number.isInteger(x.day)&&Number.isInteger(x.net)&&typeof x.event==="string").slice(0,7):[];
       if(!Array.isArray(p.past))p.past=[];
-      for(const key of ["log","events","decisions","said"])if(!Array.isArray(p[key]))p[key]=[];
+      for(const key of ["log","events","decisions","said","street"])if(!Array.isArray(p[key]))p[key]=[];
       p.log=p.log.filter(r=>Array.isArray(r)&&r.length>=11&&r.every(Number.isFinite));
       p.events=p.events.filter(e=>e&&typeof e.event==="string"&&typeof e.group==="string"&&Number.isFinite(e.charge));
       p.decisions=p.decisions.filter(d=>d&&Number.isInteger(d.day)&&typeof d.type==="string");
+      p.street=p.street.filter(e=>e&&["open","promo","promoEnd","close"].includes(e.kind)&&typeof e.name==="string"&&[e.day,e.rival,e.d,e.price,e.before,e.after].every(Number.isFinite)).slice(-120);
+      if(!Number.isInteger(p.rulesFrom)){p.rulesFrom=p.day;if(p.origin)p.origin.rulesFrom=p.day}
       delete p.lab;p.policy=null;
       if(![0,1,2,3,4].includes(p.strategy))p.strategy=0;
       // Older saves have no opening snapshot. Their replay starts from today.
@@ -290,7 +324,7 @@ function scheduleTrades(){
       let elapsed=(dayProgress.get(p.id)||0)+dt*p.speed;
       if(elapsed>=6000){
         elapsed-=6000;
-        settleDay(p,byId(p.id));changed=true;tradeQuip(p);
+        settleDay(p,byId(p.id));changed=true;tradeQuip(p);publishDay(p);
         if(p===venture){updateTradeBar();updateTradePin();if(p.closed)closeUp();else layout();tradePulse(p.last.net)}
       }
       dayProgress.set(p.id,elapsed);

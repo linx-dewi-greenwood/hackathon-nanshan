@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="从一个地址出发，走进深圳南山的街巷，看看五年间这里换过哪些招牌。"><title>逝者如食 · 南山街巷 · 立体小店</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="从一个地址出发，走进深圳南山的街巷，看看五年间这里换过哪些招牌。"><title>关了吗 · 南山街巷 · 立体小店</title>
 <style>THESTYLE</style></head>
 <body class="atHome">
 <header>
-<button class="brand" data-a="home" title="返回找店页"><svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="13" fill="#ac452a"/><path stroke="#fff8df" stroke-width="2.6" stroke-linecap="round" d="M9 24h30M10 25q4 12 14 12t14-12M18 39h12M12 19l25-9M13 21l26-6M19 8q-4 2-2 5M26 6q-4 2-2 5"/></svg>逝者如食</button>
+<button class="brand" data-a="home" title="返回找店页"><svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="13" fill="#ac452a"/><path stroke="#fff8df" stroke-width="2.6" stroke-linecap="round" d="M9 24h30M10 25q4 12 14 12t14-12M18 39h12M12 19l25-9M13 21l26-6M19 8q-4 2-2 5M26 6q-4 2-2 5"/></svg>关了吗</button>
 <button class="place" data-a="loc"></button>
 <div class="actions"><button data-a="shops" id="myShops" hidden></button><button data-a="saved" id="saved"></button><button data-a="help" id="help" aria-label="使用帮助"></button></div>
 <nav id="shopList" aria-label="我的小店" hidden></nav>
@@ -21,7 +21,7 @@
 <button id="resume" hidden data-a="resume">返回街区</button>
 </section>
 <main id="map" hidden>
-<canvas id="city" aria-label="南山微缩街区"></canvas><div id="filmSky" hidden></div><canvas id="fx"></canvas><div id="markers"></div><button id="storeHit" data-a="current" aria-label="打开这家店的故事" hidden></button><div id="pointer" hidden aria-hidden="true"><svg viewBox="0 0 36 42"><path d="M12 3h12v16h9L18 38 3 19h9z"/></svg></div>
+<canvas id="city" aria-label="南山微缩街区"></canvas><div id="filmSky" hidden></div><div id="danmaku" aria-hidden="true"></div><canvas id="fx"></canvas><div id="markers"></div><button id="storeHit" data-a="current" aria-label="打开这家店的故事" hidden></button><div id="pointer" hidden aria-hidden="true"><svg viewBox="0 0 36 42"><path d="M12 3h12v16h9L18 38 3 19h9z"/></svg></div>
 <div id="orient"><button data-a="north" title="朝北" aria-label="地图朝北"><div id="needle"><b>N</b><svg viewBox="0 0 40 50"><path d="M20 2L32 30L20 24L8 30Z" fill="#b9462a"/><path d="M20 48L8 30L20 25L32 30Z" fill="#757e73"/></svg></div></button></div>
 <div id="nearbyCue" hidden></div><div id="barScale"></div>
 <aside id="story" class="paper" hidden></aside>
@@ -40,6 +40,7 @@
   <div id="scoutBar"></div>
 </section>
 <div id="time" class="paper" hidden></div>
+<section id="chat" hidden></section>
 <div class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · 店铺模拟</div>
 </main>
 <dialog id="dialog"></dialog><div role="status" id="toast"></div>

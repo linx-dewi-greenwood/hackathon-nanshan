@@ -8,6 +8,7 @@ const shopInk=s=>tradeFace(s)?tint(parseInt(inks[venture.color].slice(1),16),ven
 function miniature(s){
   walkers.length=0;
   const out=[], [X,Y]=s.p, own=tradeFace(s),open=own?!own.closed:!!s.h[year], ink=shopInk(s);
+  const low=own&&strapped(own);                  // Lamps go off one by one before the money does.
   const paper=0xffefd0, wood=0x69432e, dark=0x293b36;
   function face(a,b,c,k){
     out.push(2*(X+a[0]),2*(Y+a[1]),2*a[2],2*(X+b[0]),2*(Y+b[1]),2*b[2],
@@ -99,8 +100,8 @@ function miniature(s){
   if(open||falling){
     for(let i=0;i<5;i++){
       const x=-9.65+i*3.95;
-      box(x,-7,2.8,x+3.55,-6.9,8.5,i===3?0x4e6250:0xfabb68);
-      box(x,-7.08,7,x+3.55,-7,8.5,0xffdc88);
+      box(x,-7,2.8,x+3.55,-6.9,8.5,i===3?0x4e6250:low?0x9c7a50:0xfabb68);
+      box(x,-7.08,7,x+3.55,-7,8.5,low?(i===1?0xd9b36f:0x8a7a5c):0xffdc88);
       box(x,-7.17,6.9,x+3.55,-7,7.17,wood);
     }
     box(-9.8,-7.6,2.1,1.9,-7.08,4.5,0xb37042);
@@ -205,10 +206,12 @@ function miniature(s){
 // Only update the small moving part of the vertex buffer. The software
 // renderer uses the same path at a lower cadence without rebuilding tiles.
 function moveGuests(time){
+  if(crowdMesh)crowdMesh.visible=!filming()&&!flatView();
   if(!walkers.length)return;
   const pos=gl?mesh.geometry.getAttribute("position"):null;
-  const busy=venture.last?.demand??tradeTypes[venture.k][8];
-  const count=Math.min(4,Math.ceil(busy/24));
+  const busy=venture?.last?.demand??tradeTypes[venture?.k??1][8];
+  // The street crowd includes the shop's guests, so the porch loop rests.
+  const count=crowdOn()?0:Math.min(4,Math.ceil(busy/24));
   walkers.forEach(({start,end},i)=>{
     const phase=(time/16500+i*.263)%1;
     const u=phase<.45?phase/.45:phase>.55?(1-phase)/.45:1;
@@ -248,7 +251,7 @@ function fascia(s){
   const [px,py]=project(x,y-7.56,11.65);
   const k=unit/12;
   pen.transform(ca*k,sa*st*k,0,ct*k,px,py);
-  pen.fillStyle=venture?.closed?"#b7a483":"#fff3d2";pen.textAlign="center";pen.textBaseline="middle";
+  pen.fillStyle=venture?.closed||strapped(venture)?"#b7a483":"#fff3d2";pen.textAlign="center";pen.textBaseline="middle";
   pen.font='900 31px "Microsoft YaHei",sans-serif';
   pen.fillText(Array.from(tenant?.name||"待 租").join(" "),0,0,228);
   pen.restore();

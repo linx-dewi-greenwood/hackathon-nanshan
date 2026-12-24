@@ -4,21 +4,6 @@ const yuan=n=>(n<0?"−":"")+"¥"+fmt(Math.abs(n));
 const signed=n=>(n<0?"−":"+")+"¥"+fmt(Math.abs(n));
 const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 let guestTime=3200,guestFrame=0;
-function watchGuests(){
-  cancelAnimationFrame(guestFrame);
-  if(!venture?.running||preview||document.hidden||reducedMotion())return;
-  let prev=performance.now();
-  function next(time){
-    if(!venture?.running||document.hidden||preview)return;
-    guestFrame=requestAnimationFrame(next);
-    if(time-prev<(gl?50:140)||frame||opening||M.hidden)return;
-    guestTime+=Math.min(200,time-prev);prev=time;
-    moveGuests(guestTime);
-    if(gl)renderer.render(scene,cam);
-    else redraw(()=>{});
-  }
-  guestFrame=requestAnimationFrame(next);
-}
 function updateShopLink(){
   const el=$("#myShops");
   el.hidden=!businesses.size;
@@ -40,7 +25,7 @@ function leaveTrade(){
   if(forecast){forecast.token.cancelled=true;forecast=null;filmOff()}
   shutter=1;
   cancelAnimationFrame(opening);opening=0;shopScale=1;
-  cancelAnimationFrame(guestFrame);
+  cancelAnimationFrame(guestFrame);guestFrame=0;
   rivalFocus=null;$("#rivalLayer")?.remove();venture=null;preview=false;staffMenu=false;
   $("#trade").hidden=true;
   $("#tradePin").replaceChildren();
@@ -69,7 +54,7 @@ function beginTrade(site,plan,retry=false){
   if(preview)renderPlanner();
   else renderLedger();
   updateTradePin();prepare();Object.assign(view,tradeCamera());
-  paintYear=-1;renderMap();draw();scheduleTrades();watchGuests();
+  paintYear=-1;renderMap();draw();scheduleTrades();
 }
 function tradeBounds(){
   const wide=H<=500;
@@ -239,7 +224,7 @@ function tradeAction(action,index){
       p.color=+index;updateEstimate();updateTradePin();paintYear=-1;draw();
     }
     if(action!=="open"||planIssue(p,focused.rent))return;
-    venture=startTrading(p,focused);
+    venture=startTrading(p,focused);takeAddress(p.id);
     const former=businesses.get(p.id);
     if(former?.closed)venture.past=[{name:former.name,day:former.day,net:former.net},...(former.past||[])].slice(0,12);
     venture.origin=originOf(venture);
@@ -250,7 +235,8 @@ function tradeAction(action,index){
     renderLedger();updateTradePin();
     header();panel();saveTrades();
     prepare();Object.assign(view,tradeCamera());paintYear=-1;
-    animateOpening();scheduleTrades();watchGuests();return;
+    animateOpening();scheduleTrades();
+    publish({kind:"opened",scope:"mine",site:venture.id,mine:venture.name,day:0,k:venture.k});return;
   }
   switch(action){
     case "detail":{
@@ -261,7 +247,8 @@ function tradeAction(action,index){
     }
     case "retire":
       if(!confirm("结束这家店的经营？门店会落闸并保留账本，之后可以在原址重开。"))return;
-      decide(p,"retire","主动止损");tradeQuip(p);staffMenu=false;closeUp();break;
+      decide(p,"retire","主动止损");tradeQuip(p);staffMenu=false;closeUp();
+      publish({kind:"closed",scope:"mine",site:p.id,mine:p.name,day:p.day,days:p.day,reason:"主动止损"});break;
     case "toggle":if(p.cash>=0)p.running=!p.running;break;
     case "crew":staffMenu=!staffMenu;break;
     case "hire":case "release":{
@@ -270,7 +257,7 @@ function tradeAction(action,index){
       decide(p,"crew",count);staffMenu=false;paintYear=-1;
       break;
     }
-    case "fund":if(decide(p,"fund",loanCap)&&p.closed)closeUp();break;
+    case "fund":if(decide(p,"fund",loanCap)&&p.closed){closeUp();publish({kind:"closed",scope:"mine",site:p.id,mine:p.name,day:p.day,days:p.day,reason:p.closeReason})}break;
     case "speed":p.speed=p.speed===1?3:1;break;
     default:return;
   }
@@ -279,14 +266,15 @@ function tradeAction(action,index){
     prepare();Object.assign(view,tradeCamera());
   }
   if(action==="hire"||action==="release")tradePulse("上限 "+shopBudget(p,focused.rent).capacity+" 单/天");
-  draw();saveTrades();scheduleTrades();watchGuests();
+  draw();saveTrades();scheduleTrades();
 }
-function tradePulse(value){
+function tradePulse(value,lower=false){
   if(reducedMotion())return;
   const el=document.createElement("strong");
   el.className="tradePulse";
   el.textContent=typeof value==="string"?value:signed(value);
   if(value<0)el.classList.add("debit");
+  if(lower)el.classList.add("lower");
   $("#tradePin").append(el);setTimeout(()=>el.remove(),1750);
 }
 function celebrate(){
@@ -356,28 +344,32 @@ function rivalPins(boxes){
   if(!layer)return;
   // Substitutes stay in the ledger on phones, where labels would hide the shop.
   const p=venture, list=rivalsAt(p,focused,p.day||0).filter(r=>r.direct||!tiny());
-  const key=list.map(r=>r.id+":"+r.weight).join("|");
+  const key=list.map(r=>r.id+":"+r.weight+(r.promo||"")).join("|");
   if(layer.dataset.key!==key){
     layer.dataset.key=key;
-    layer.innerHTML=list.map(r=>tradeButton("rival:"+r.id,ic("shop")+"<span>"+r.name+
-      "<small>"+r.d+" m · 分流 "+Math.round(r.weight*100)+"%</small></span>","rival",'type="button"')).join("");
+    layer.innerHTML=list.map(r=>tradeButton("rival:"+r.id,ic("shop")+"<span>"+(r.direct?safe(brandOf(p,r)):r.name)+
+      "<small>"+(r.promo?"促销 ¥"+r.price+" · ":r.direct?r.name+" ":"")+r.d+" m · 分流 "+Math.round(r.weight*100)+"%</small></span>","rival"+(r.promo?" sale":""),'type="button"')).join("");
   }
   const bottom=$("#tradeBar").getBoundingClientRect().top;
   const edge=H<=500?W*.55:W;
   const slots=[];
   list.forEach((r,i)=>{
     const s=byId(r.id),el=layer.children[i];
-    const [x,y]=project(s.p[0],s.p[1],topAt.get(s.p)||6);
+    const [x,y]=project(...spotOf(s,topAt.get(s.p)||6));
     const w=el.offsetWidth/2+5,h=el.offsetHeight/2+4;
     let left=Math.max(w,Math.min(edge-w-42,x)),top;
     const lo=H<=500?100:132,hi=(H<=500?H:bottom)-h-6;
-    for(const a of [left,w+4,edge-w-50]){
+    // Prefer spots clear of the shop front, then any free spot.
+    for(const taken of [[...boxes,...slots,...(heroBox?[heroBox]:[])],[...boxes,...slots]]){
+     for(const a of [left,w+4,edge-w-50]){
       for(let j=0;j<16;j++){
         const b=Math.min(hi,Math.max(lo+h,y-h))+(j%2?-1:1)*Math.ceil(j/2)*h*2;
-        if(b<lo||b>hi||[...boxes,...slots].some(([l,t,u,v])=>a+w>l&&a-w<u&&b+h>t&&b-h<v))continue;
+        if(b<lo||b>hi||taken.some(([l,t,u,v])=>a+w>l&&a-w<u&&b+h>t&&b-h<v))continue;
         left=a;top=b;break;
       }
       if(top!=null)break;
+     }
+     if(top!=null)break;
     }
     el.hidden=false;
     el.style.visibility=top==null?"hidden":"visible";
@@ -402,7 +394,7 @@ function inspectRival(id){
   rivalFocus=r.id;
   const z=Math.min(tradeCamera().z,Math.max(.85,Math.min(W*.62,H*.55)/(r.d*base)));
   animate({x:(s.p[0]+focused.p[0])/2,y:(s.p[1]+focused.p[1])/2,z,a:Math.atan2(s.p[1]-focused.p[1],s.p[0]-focused.p[0]),t:.8});
-  flash(r.name+(r.direct?" · 模拟客单 ¥":" · 顾客可能改去这里 · 模拟客单 ¥")+r.price+" · "+r.d+" 米 · 再点回店");
+  flash((r.direct?"「"+brandOf(venture,r)+"」"+r.name:r.name)+(r.direct?" · 模拟客单 ¥":" · 顾客可能改去这里 · 模拟客单 ¥")+r.price+" · "+r.d+" 米 · 再点回店");
 }
 function marketNote(p){
   const d=contract(p),count=rivalsAt(p,focused,0).length;

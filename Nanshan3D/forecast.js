@@ -17,7 +17,7 @@ function forecastAction(action,x){
     staffMenu=false;rivalFocus=null;
     forecast={p:venture,policy:lastPolicy,seed:venture.seed??venture.id,phase:"setup",token:{}};
     // The live clock is parked for as long as a forecast is on screen.
-    scheduleTrades();cancelAnimationFrame(guestFrame);
+    scheduleTrades();
     return showForecast();
   }
   if(action==="back"){leaveForecast();return returnToStreet()}
@@ -34,7 +34,7 @@ function leaveForecast(){
   const f=forecast;if(!f)return;
   f.token.cancelled=true;forecast=null;filmOff();shutter=1;
   venture=f.p;
-  settleView(renderLedger);scheduleTrades();watchGuests();
+  settleView(renderLedger);scheduleTrades();
 }
 function settleView(fill){
   fill();updateTradePin();prepare();Object.assign(view,tradeCamera());paintYear=-1;draw();
@@ -129,7 +129,8 @@ function adoptForecast(){
   undoOf(id);undos.delete(id);undos.set(id,copy(f.p));writeUndos();
   businesses.set(id,f.run);dayProgress.delete(id);
   forecast=null;filmOff();venture=f.run;
-  saveTrades();header();settleView(renderLedger);scheduleTrades();watchGuests();
+  saveTrades();header();settleView(renderLedger);scheduleTrades();
+  publishDigest(venture,f.p.day);
   flash("已采用推演结果，账本里可以恢复到推演前");
 }
 function undoForecast(){
@@ -137,7 +138,7 @@ function undoForecast(){
   if(!p||!confirm("恢复到第 "+p.day+" 天？推演以及之后的经营都会撤销。"))return;
   undos.delete(p.id);writeUndos();
   businesses.set(p.id,p);dayProgress.delete(p.id);venture=p;D.close();shutter=1;
-  saveTrades();header();settleView(renderLedger);scheduleTrades();watchGuests();
+  saveTrades();header();settleView(renderLedger);scheduleTrades();
 }
 // The shutter drops in a few steps. Only the small shop part changes.
 function closeUp(){
@@ -184,9 +185,11 @@ function showReport(){
     "<h3>"+(p.closed?"最大经营失误":"目前最值得改的一步")+"</h3><p>"+(foreign?"换过运气的推演没有可对照的原始记录。":worst&&worst.profit>1500?"「"+worst.label+"」。同一份运气下重算，到第 "+worst.day+" 天会多出 ¥"+fmt(worst.profit)+"。"+worst.why+"。":
       "逐项改动后重算，没有哪一步能明显改善结果。"+(p.closed?"这次主要输给了环境。":"目前的打法站得住。"))+"</p>"+
     (press.length?'<p class="muted">单独拿掉一项外部压力重算：'+press.map(x=>"没有"+x.name+"时"+(x.gain>=0?"多出":"少了")+" ¥"+fmt(Math.abs(x.gain))).join("；")+"。各项互相影响，不能相加。</p>":"")+
-    "<h3>主要竞争对手</h3>"+(rivals.length?rivals.map(r=>row(r.name+" · "+r.d+" 米","<b>分流约 "+Math.round(100*r.weight)+"%</b>","bill")).join(""):"<p>附近没有竞品。</p>")+
+    "<h3>主要竞争对手</h3>"+(rivals.length?rivals.map(r=>row((r.direct?"「"+safe(brandOf(p,r))+"」":"")+r.name+" · "+r.d+" 米","<b>分流约 "+Math.round(100*r.weight)+"%</b>","bill")).join(""):"<p>附近没有竞品。</p>")+
+    (foreign?"":streetRecord(p))+
     "<h3>关键决策回放</h3>"+(moves.length?'<ol class="replayList">'+moves.map(d=>"<li><small>第 "+d.day+" 天"+(d.by==="auto"?" · 自动":"")+"</small>"+safe(decisionText(d))+"</li>").join("")+"</ol>":"<p>开业后没有调整过任何东西。</p>")+
     (p.events.length?"<h3>花钱最多的事件</h3>"+[...p.events].sort((a,b)=>b.charge-a.charge).slice(0,4).map(e=>row("第 "+e.day+" 天 · "+safe(e.event),"<b>¥"+fmt(e.charge)+"</b>","bill")).join(""):"")+
+    shopSupport.entry("report")+
     (foreign?"":tradeButton("whatif","如果当初我没有这么干呢？","primary"))+
     '<p class="muted">全部为虚拟经营数据。押金按未满一年扣一个月、设备按 25% 折价估算。</p>');
 }
@@ -199,6 +202,7 @@ function showWhatIf(){
     "<small>"+safe(c.note)+'</small><div class="pickStats"><div><small>寿命</small><b class="'+(p.closed?tone(c.days-p.day):c.alive?"":"loss")+'">'+(p.closed?(c.alive?"三年仍开着":c.days+" 天（"+sign(c.days-p.day)+"）"):c.alive?"同样在营业":"第 "+c.days+" 天关门")+
     '</b></div><div><small>现金变化</small><b class="'+tone(c.cash)+'">'+sign(c.cash,"¥")+'</b></div><div><small>盈亏变化</small><b class="'+tone(c.profit)+'">'+sign(c.profit,"¥")+'</b></div><div><small>最大风险</small><b>'+(c.risk===mine?"仍是"+mine:mine+" → "+c.risk)+"</b></div></div><p>"+c.why+
     (c.day!==p.day?"（金额比到第 "+c.day+" 天）":"")+"。</p>")+"</section>").join("")+
+    shopSupport.entry("whatif")+
     (p.origin?.day?'<p class="muted">这家店开在旧版本，没有开业快照，只能从第 '+p.origin.day+" 天开始重算，因此不能更换品类、售价和地址。</p>":""));
 }
 function reviewAction(action){

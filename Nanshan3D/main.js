@@ -487,7 +487,7 @@ function statistics(whole=false){
 }
 function mapTools(){
   modal("地图工具",btn("day",night?"回到白天":"切换夜景","item")+btn("angle","切换俯视 / 斜视","item")+
-    btn("left","向左旋转","item")+btn("right","向右旋转","item")+btn("loc","换一个地址","item"));
+    btn("left","向左旋转","item")+btn("right","向右旋转","item")+btn("loc","换一个地址","item")+btn("chat:settings","群聊、弹幕与动态效果","item"));
 }
 function distance(s,x=view.x,y=view.y){return Math.hypot(s.p[0]-x,s.p[1]-y)}
 function constrain(){
@@ -557,11 +557,12 @@ function layout(){
     hit.dataset.a=venture?"fit":"current";
   }
   const noCover=[hx-hw-7,hy-hh-4,hx+hw+7,hy+hh+6];
-  for(const id of ["header","#nearbyCue","#panel","#orient","#time","#dock","#controls","#story","#skip"]){
-    const el=$(id);if(el.hidden)continue;
+  for(const id of ["header","#nearbyCue","#panel","#orient","#time","#dock","#controls","#story","#skip","#chatPill","#chatWin"]){
+    const el=$(id);if(el.hidden||chatRoot.hidden&&id.startsWith("#chat"))continue;
     const r=el.getBoundingClientRect();
     boxes.push([r.left-5,r.top-M.offsetTop-5,r.right+5,r.bottom-M.offsetTop+5]);
   }
+  heroBox=inFrame?noCover:null;
   if(venture){positionTrade(px,py,boxes);rivalPins(boxes)}
   const nearest=venture?[]:all.filter(s=>distance(s)<Math.min(240,W/unit*.53) && (cat<0||what(s,year)))
     .sort((a,b)=>distance(a)-distance(b));
@@ -574,12 +575,12 @@ function layout(){
     if(!anchor && view.z<2.5)break;
     if(anchor && cat>=0&&!what(s,year) && $("#time").hidden)continue;
     const pinHeight=Math.min(topAt.get(s.p)??heightOf(s.p[2]),H*.24/unit);
-    const [x,y]=anchor?[px,Math.max(45,py)]:project(s.p[0],s.p[1],pinHeight);
+    const [x,y]=anchor?[px,Math.max(45,py)]:project(...spotOf(s,pinHeight));
     if(x<10||x>W-10||y<4||y>H-8)continue;
     if(!anchor && (distance(s)>Math.min(215,view.z*50)||distance(s,...focused.p)<28))continue;
-    const current=s.h[year], former=historyOf(s,year).at(-1);
-    const text=current?.name||(former?"原 "+former.name:"空铺");
-    const title=addr(s)+" · "+when()+" · "+text+(current?"":" · 空置");
+    const live=liveShop(s),current=live?live.open?live:null:s.h[year], former=live||historyOf(s,year).at(-1);
+    const text=current?.name||(former?.name?"原 "+former.name:"空铺");
+    const title=addr(s)+" · "+when()+" · "+text+(live?" · "+live.word:current?"":" · 空置");
     let el=marks.get(s);
     if(!el){
       el=document.createElement("button");el.dataset.a="peek:"+s.id;
@@ -589,9 +590,9 @@ function layout(){
     if(el.dataset.key!==key){
       el.dataset.key=key;el.title=title;el.setAttribute("aria-label",title);
       el.className="marker"+(current?"":" old")+(anchor?" focus":"");
-      const type=shopStyle(s)?.type;
+      const type=live?live.type:shopStyle(s)?.type;
       const badge=ic(type==null?"shop":"c"+type);
-      const state=current?(current===s.h[year-1]?"在营":"新开"):"空置";
+      const state=live?live.word:current?(current===s.h[year-1]?"在营":"新开"):"空置";
       el.innerHTML="<i>"+badge+"</i><span>"+text+"<small>"+(type==null?"":kinds[type]+" · ")+state+(anchor?" · 看故事":"")+"</small></span>";
     }
     const u=el.offsetWidth/2+5,v=el.offsetHeight/2+5;
@@ -619,6 +620,7 @@ function layout(){
     }
   }
   if(inFrame)boxes.push(noCover);
+  standSigns(boxes);maskDanmaku();
   placeShopLinks(boxes,noCover);
   placeContext(boxes);
   for(const [s,el] of marks)if(!keep.has(s)){el.remove();marks.delete(s)}
@@ -673,7 +675,7 @@ let touches=new Map(),grab,previousPinch;
 M.oncontextmenu=e=>e.preventDefault();
 M.onpointerdown = (e) => {
   block = false;
-  if (e.target.closest("#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue,#trade,#scout")) return;
+  if (e.target.closest("#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue,#trade,#scout,#chat")) return;
   touches.set(e.pointerId, [e.clientX, e.clientY]);
   grab = [e.clientX, e.clientY];
   previousPinch = null;
@@ -722,7 +724,7 @@ M.onpointerup = M.onpointercancel = (e) => {
 M.addEventListener(
   "wheel",
   (e) => {
-    if (e.target.closest("#time,#panel,#story,#trade,#scout")) return;
+    if (e.target.closest("#time,#panel,#story,#trade,#scout,#chat")) return;
     e.preventDefault();
     scale(view.z * Math.exp(-Math.sign(e.deltaY) * 0.15), e.clientX, e.clientY - M.offsetTop);
   },
@@ -896,6 +898,7 @@ ${row("<b>五年里，开过 " + hs.length + " 家店</b>", "<small>点年份换
 <div class="tabs">${years.map((j) => btn("history:" + j, Y(j) + "<small>" + (s.h[j]?.name || "空铺") + "</small>", j === idx ? "on" : "")).join("")}</div>
 ${o ? row("同年片区内其他" + shopKind(o.type), "<b>" + same + " 家</b>", "bill") : ""}
 ${row("月租假设", "<b>" + fmt(s.rent) + " 元</b>", "bill")}
+${idx === 4 ? liveNote(s) : ""}
 ${notice(risk[5], risk[6])}
 ${mainbtn("tradeArchive", businesses.has(s.id)?"回到我的小店":"在地图上开店")}
 ${btn("start", "先算算开店成本", "outline")}
@@ -1009,6 +1012,7 @@ function help(){
  "<h3>在这里开店</h3><p>到喜欢的铺位点「在此开店」，选品类、换招牌，写下店名。落成后自动营业，店顶能招工、暂停或继续。每 6 秒模拟一天，页面隐藏时停表。点「我的店」随时回访，模拟经营不会改写五年档案。</p>"+
  "<h3>沿街走走，选个好位置</h3><p>点「沿街走走」，镜头升到街区上空。选品类、资金和风险偏好，看三个性格不同的候选铺位，也可以点任何一间铺比较。右上角切换十二个情报图层。选好后「在这里开店」，镜头会落回店前。</p>"+
  "<h3>一键推演</h3><p>开业后点「推演」，选经营策略和天数，几秒内看完未来。推演用的是同一套逐日结算，结果先放在一边，点「采用」才写入存档，之后还能恢复到推演前。</p>"+
+ "<h3>南山创业互助群</h3><p>右下角的群和飘过的弹幕都是本机模拟的频道，没有真人在线，你说的话也不会离开这台设备。附近的店会自己开张、降价、排队、关门、转让。竞品的动静和经营账本来自同一份结算，街坊店的变化不影响你的账。点昵称看角色经历，点齿轮调弹幕密度、清静模式和动态效果。</p>"+
  "<h3>找一家店</h3><p>输入片区、模拟铺号、楼名或历年店名。试试「科技园 037」。按回车进入首条结果，留空则从 037 号铺出发。</p>"+
  "<h3>沿街逛逛</h3><p>点招牌读故事，点右箭头去附近一间铺。左键拖动平移，右键拖动旋转和俯仰，滚轮或双指缩放。点「复位」回到选中店铺的默认视角。黑色箭头指向当前小店，黑白图标代表品类。点「周边」查看学校、居住、商业和交通线索。</p>"+
  "<h3>在原址换年份</h3><p>点底部年份，拖动或播放时间轴。选择两个年份对照招牌，点开档案可以收藏铺位、试算开店或模拟一个月。</p>"+
@@ -1035,9 +1039,11 @@ document.addEventListener("click", (e) => {
     case "trade":beginTrade(focused);break;
     case "tradeArchive":beginTrade(store);break;
     case "tradePlan":beginTrade(store,form);break;
+    case "support":shopSupport.action(x,y);break;
     case "business":tradeAction(x,y);break;
     case "scout":scoutAction(x,y);break;
     case "memo":memoAction(x,y);break;
+    case "chat":chatAction(x,y);break;
     case "day":
       D.close();
       toggleNight();
@@ -1167,6 +1173,5 @@ loadTrades();
 loadMemorials();
 scheduleTrades();
 document.addEventListener("visibilitychange",scheduleTrades);
-document.addEventListener("visibilitychange",watchGuests);
 header();
 

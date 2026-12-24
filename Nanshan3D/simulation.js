@@ -84,7 +84,7 @@ function replay(p,change={},until=p.day,keepExit=false){
     if(issue)return {issue};
     run=startTrading(plan,site);
   }else if(change.site||change.plan)return {issue:"这家店开在旧版存档，缺少开业快照"};
-  for(const k of ["log","events","decisions"])run[k]=[];
+  for(const k of ["log","events","decisions","street"])run[k]=[];
   run.lab=change.lab;run.policy=null;
   if(change.strategy!=null)run.strategy=change.strategy;
   const script=(p.decisions||[]).filter(d=>d.by!=="auto");

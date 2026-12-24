@@ -1,0 +1,75 @@
+/* Live street: danmaku, the simulated group chat, sale tags. */
+#danmaku{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;contain:strict}
+.dm{position:absolute;left:0;display:flex;align-items:center;gap:7px;height:30px;padding:0 13px 0 5px;border-radius:16px;white-space:nowrap;font-size:14px;font-weight:560;line-height:30px;will-change:transform;box-shadow:0 2px 9px #2d311f1c;pointer-events:none}
+.dm[hidden]{display:none}
+.dm>span:first-child{padding-left:8px}
+.dm i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 12px/1 system-ui;color:#fffaf0;background:#ffffff2e;flex:none}
+.dm i svg{width:14px;height:14px}
+.dm.cream{background:#fffaefd9;color:#3a4039}
+.dm.green{background:#2b5648d6;color:#f7f3e2}
+.dm.brick{background:#ab452de0;color:#fff6e6}
+.dm.gold{background:#d8a24ee0;color:#3d2a12}
+.dm.old{background:#f3ead2c7;color:#6b5136;font-family:var(--serif);letter-spacing:.04em}
+#chat{position:absolute;inset:0;pointer-events:none;z-index:4;cursor:default}
+#chat[hidden],#chatWin[hidden]{display:none}
+#chatPill{position:absolute;right:24px;bottom:44px;pointer-events:auto;display:flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 12px;border-radius:22px;background:#2a5045ed;color:#fdf7e6;box-shadow:var(--shadow);font-size:14px;font-weight:600}
+#chatPill:hover{background:#1f4338}
+#chatPill svg{width:20px;height:20px}
+#chatPill em{min-width:20px;height:20px;padding:0 6px;border-radius:11px;background:var(--red);font:700 12px/20px system-ui;text-align:center}
+#chat.open #chatPill{display:none}
+#chatWin{position:absolute;right:84px;bottom:44px;width:336px;height:270px;pointer-events:auto;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#fffaf0cf;-webkit-backdrop-filter:blur(13px) saturate(1.15);backdrop-filter:blur(13px) saturate(1.15);border:1px solid #fffdf5b8;box-shadow:0 8px 28px #2d311f26;color:var(--ink);touch-action:none}
+#chatGrip{position:absolute;left:0;top:0;width:18px;height:18px;cursor:nwse-resize;z-index:2}
+#chatGrip:after{content:"";position:absolute;left:6px;top:6px;width:7px;height:7px;border-left:2px solid #fff9;border-top:2px solid #fff9;border-radius:3px 0 0}
+#chatHead{display:flex;align-items:center;gap:2px;padding:7px 7px 7px 18px;background:#2a5045e6;color:#fdf7e6;cursor:move;flex:none}
+#chatHead>div{flex:1;min-width:0}
+#chatHead b{display:block;font-size:15px;line-height:1.25}
+#chatHead small{display:block;font-size:12px;color:#d9e4d5;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatHead button{width:34px;height:34px;padding:0;border-radius:10px;color:inherit;background:none;display:grid;place-items:center}
+#chatHead button:hover{background:#ffffff24}
+#chatHead svg{width:18px;height:18px}
+#chatTabs{display:flex;flex:none;gap:2px;padding:5px 7px 3px}
+#chatTabs button{flex:1;height:28px;padding:0 2px;border-radius:9px;font-size:13px;color:#565e52;background:none;white-space:nowrap}
+#chatTabs .on{background:#e6e0cd;color:#214439;font-weight:700}
+#chatLines{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:5px 11px 8px;scrollbar-width:thin;touch-action:pan-y;user-select:text}
+.line{display:flex;gap:8px;margin-top:7px;align-items:flex-start}
+.line .face{width:28px;height:28px;padding:0;flex:none;border-radius:50%;display:grid;place-items:center;font:700 13px/1 system-ui;color:#fffaf0}
+.line>div{min-width:0;max-width:calc(100% - 40px)}
+.line small{display:block;font-size:12px;line-height:1.35;color:#676b5e}
+.line p{margin:2px 0 0;padding:5px 10px;border-radius:4px 12px 12px;background:#fffef9e0;font-size:14px;line-height:1.5;overflow-wrap:anywhere;width:fit-content;max-width:100%}
+.line.mine{flex-direction:row-reverse}
+.line.mine small{text-align:right}
+.line.mine p{margin-left:auto;border-radius:12px 4px 12px 12px;background:#cfe0cf}
+.line.note{display:block;text-align:center;font-size:12px;line-height:1.55;color:#5f6255;padding:0 6px}
+#chatMore{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);height:28px;padding:0 13px;border-radius:15px;background:#2a5045;color:#fff8e6;font-size:12px;box-shadow:var(--shadow)}
+#chatForm{display:flex;gap:6px;padding:6px 8px 8px;flex:none}
+#chatInput{flex:1;min-width:0;height:34px;border:1px solid #d5d1bf;border-radius:11px;background:#fffefae6;padding:0 11px;font:15px system-ui;color:var(--ink)}
+#chatForm button{height:34px;padding:0 13px;border-radius:11px;background:#a9492f;color:#fff7e8;font-size:14px;font-weight:600}
+#chatSet{position:absolute;inset:50px 0 0;z-index:3;background:#fffaf0f7;padding:11px 16px;overflow:auto;touch-action:pan-y}
+#chatSet>b{font-size:14px}
+#chatSet .switch{display:flex;width:100%;justify-content:space-between;align-items:center;height:35px;padding:0;font-size:14px;background:none;border-radius:0}
+#chatSet .switch i{width:36px;height:20px;border-radius:11px;background:#c9c6b8;position:relative}
+#chatSet .switch i:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s}
+#chatSet .switch.on i{background:#2f6a59}
+#chatSet .switch.on i:after{left:18px}
+.density{display:flex;align-items:center;gap:5px;font-size:14px;height:36px}
+.density span{flex:1}
+.density button{height:28px;padding:0 13px;border-radius:9px;background:#ece7d8;font-size:13px}
+.density .on{background:#2f6a59;color:#fff9ea}
+#chatSet small{display:block;font-size:12px;color:#676b5e;line-height:1.5}
+.agentHead{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.agentHead i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 23px/1 system-ui;color:#fffaf0;flex:none}
+.agentHead h2{margin:0}
+#rivalLayer .sale{border-color:#d08b2e;background:#fff1d3}
+@media(max-width:759px),(max-height:500px){
+ #chatPill{height:38px;padding:0 11px;gap:5px}
+ #chatPill span{display:none}
+ .dm{font-size:13px;height:27px;line-height:27px}
+ .dm i{width:20px;height:20px}
+ #chatInput{font-size:16px}
+ #chatHead{cursor:default}
+ #chatGrip{display:none}
+}
+@media(max-height:500px){#chatHead small{display:none}#chatTabs{padding-top:3px}}
+@media(prefers-reduced-motion:reduce){#danmaku{display:none}#chatSet .switch i:after{transition:none}}
+@media(prefers-reduced-transparency:reduce){#chatWin{background:#fffaf0;backdrop-filter:none;-webkit-backdrop-filter:none}}
+#tradePin .tradePulse.lower{margin-bottom:38px}

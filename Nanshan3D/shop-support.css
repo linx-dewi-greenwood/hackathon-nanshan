@@ -1,6 +1,5 @@
 
-.os-entry{text-align:center;margin:14px 0}
-.os-entry small,.os small{display:block;color:#62685f;font-size:13px;line-height:1.65}
+.os small{display:block;color:#62685f;font-size:13px;line-height:1.65}
 .os{color:#263e35;line-height:1.65;overflow-wrap:anywhere}
 .os .os-hero,.os .os-case,.os .os-box{padding:18px;border-radius:16px;margin:14px 0}
 .os .os-hero{background:linear-gradient(120deg,#183d33,#35604c);color:#fff9eb}
@@ -15,8 +14,6 @@
 .os .os-opts button,.os button.os-check{display:block;flex:1 0 auto;width:auto;padding:10px 9px;border:1px solid #d9d9cd;border-radius:11px;font:inherit;font-size:14px;background:#fffef9;color:#27483b;min-height:44px;margin:0}
 .os button.os-check{width:100%;text-align:left;margin:6px 0;white-space:normal}
 .os .os-opts button[aria-pressed=true],.os button.os-check[aria-pressed=true]{background:#285440;color:white;border-color:#285440}
-.os-entry button.os-start{display:block;width:100%;background:#2e5947;color:#fff;border:1px solid #2e5947;border-radius:13px;font:inherit;font-weight:700;padding:13px 8px;margin:8px 0;min-height:48px}
-.os-entry button.os-start:hover{background:#204434;color:white}
 .os-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 .os-fields label{display:block;color:#43584c;font-size:13px}
 .os-fields input{display:block;width:100%;min-width:0;box-sizing:border-box;background:#fffef8;color:#213a30;border:1px solid #c9d4c9;border-radius:9px;font:inherit;font-size:16px;padding:10px;margin-top:4px}

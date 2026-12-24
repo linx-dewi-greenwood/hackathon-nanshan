@@ -130,7 +130,7 @@ async function tests(){
   click("business:forecast");assert.ok(forecast);assert.equal(businessTimer,null);
   click("business:policy:1");await startForecast(90);assert.equal(forecast.phase,"result");assert.equal(businessTimer,null);
   assert.equal(JSON.stringify(strip(businesses.get(target.id))),before);
-  click("business:report");assert.ok(D.innerHTML.includes("三个不同的数"));click("business:whatif");click("close");
+  click("business:report");for(const part of ["经营利润","剩余现金","退出总盈亏","完整账目与记录"])assert.ok(D.innerHTML.includes(part));assert.equal((D.innerHTML.match(/class="primary/g)||[]).length,1,"复盘页只有一个主按钮");click("business:whatif");click("close");
   click("business:dismiss");assert.equal(forecast,null);assert.equal(JSON.stringify(strip(venture)),before);assert.notEqual(businessTimer,null);
   click("business:forecast");click("business:luck");await startForecast(30);assert.ok(forecast.foreign);click("business:adopt");assert.ok(forecast);click("business:dismiss");
   click("business:forecast");await startForecast(90);const day=forecast.run.day;click("business:adopt");

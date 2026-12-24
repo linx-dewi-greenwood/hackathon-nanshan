@@ -15,7 +15,7 @@ p.net=1000;act('open','report');assert.match(html,/<h2>材料与供应商/);
 p.capital.equipment=60000;act('open','report');assert.match(html,/70%/);
 delete p.capital;ctx.tradeTypes=[[0,0,0,0,0,12000]];ctx.contract=()=>({entry:0});p.k=0;ctx.focused.rent=2000;
 act('open','report');assert.match(html,/<h2>材料与供应商/);
-for(const key of ['report','whatif'])assert(read('forecast.js').includes('shopSupport.entry("'+key+'")'));
+assert.equal(read('forecast.js').split('shopSupport.entry(').length,2);// one entry, on the review page
 assert(read('main.js').includes('shopSupport.action(x,y)'));
 for(const ext of ['js','css'])assert(read('build.cjs').includes('shop-support.'+ext));
 console.log('PASS V7 support: entry, return, routing, checklists, budget, legacy save, read-only');

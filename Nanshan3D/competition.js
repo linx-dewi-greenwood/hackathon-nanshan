@@ -118,10 +118,3 @@ function stepHeat(dt,now=performance.now()){
   if(level!==heat.level){heat.level=level;heat.since=now}
   return level;
 }
-// The review lists what rivals did, and what it did to the player's share.
-const streetWord={open:"开张",promo:"降到",promoEnd:"恢复原价",close:"关门"};
-function streetRecord(p){
-  const rows=(p.street||[]).slice(-12).reverse();
-  return "<h3>街区竞争记录</h3>"+(rows.length?rows.map(e=>row("第 "+e.day+" 天 · "+e.d+" 米「"+safe(brandOf(p,{id:e.rival,name:e.name}))+"」"+streetWord[e.kind]+(e.kind==="promo"?" ¥"+fmt(e.price):""),
-    "<b>分流 "+e.before+"% → "+e.after+"%</b>","bill")).join(""):"<p>还没有竞品开张、降价或关门。</p>");
-}

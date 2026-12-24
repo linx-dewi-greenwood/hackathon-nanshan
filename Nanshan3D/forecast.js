@@ -173,25 +173,25 @@ function showReport(){
   const press=foreign?[]:pressures(p,site);
   const moves=(p.decisions||[]).slice(-14);
   const n=Math.max(1,Math.ceil(log.length/160));
-  modal((p.closed?"商业尸检":"经营复盘")+(forecast?" · 推演":""),'<div class="verdict '+(p.closed?"down":"")+'"><span class="stampMark">'+end.key+"</span><div><b>"+safe(p.name)+"</b><small>"+safe(p.kind)+" · "+addr(site)+" · "+end.why+"</small></div></div>"+
-    '<p class="quip">'+safe(p.closed?makeCard(p).quip:p.quip||"")+"</p>"+
-    "<h3>现金余额</h3>"+curve(log.filter((_,i)=>i%n===0||i===log.length-1).map(r=>r[2]))+'<p class="muted">第 '+(log[0]?.[0]||0)+" 天到第 "+p.day+" 天，每日收市后的可用现金。虚线为 0。</p>"+
-    "<h3>三个不同的数</h3>"+money("经营利润",signed(p.net),p.net<0?"loss":"")+money("剩余现金",yuan(p.cash),p.cash<0?"loss":"")+money("现在退出的总盈亏",signed(f.final),f.final<0?"loss":"")+
-    '<p class="muted">经营利润只看开业后的收支。总盈亏 = 剩余现金 + 可收回押金和设备 − 初始预算 − 借款。'+(p.closed?"":"还没回本不等于倒闭，这家店仍在营业。")+"</p>"+
-    "<h3>账目</h3>"+money("实际经营天数",p.day+" 个营业日")+money("初始预算",p.budget)+money("开业投入",f.invested)+money("　设备 / 押金 / 加盟首付",fmt(f.equipment)+" / "+fmt(f.deposit)+" / "+fmt(f.entry))+
-    money("累计营业额",f.revenue)+money("累计毛利",f.gross)+money("固定成本（房租、人工、杂费）",f.overhead)+money("风险事件损失",f.loss)+money("加盟抽成与采购溢价",f.franchise)+money("推广、维护与检修",f.outreach)+money("现金补充（借款）",p.topups)+money("借款利息",f.interest)+
-    money("可收回押金 / 设备残值",fmt(f.depositBack)+" / "+fmt(f.resale))+
-    (f.partial?'<p class="muted">这家店开在旧版本，累计营业额等分项从第 '+(f.from+1)+" 天开始记录。</p>":"")+
-    "<h3>"+(p.closed?"最大经营失误":"目前最值得改的一步")+"</h3><p>"+(foreign?"换过运气的推演没有可对照的原始记录。":worst&&worst.profit>1500?"「"+worst.label+"」。同一份运气下重算，到第 "+worst.day+" 天会多出 ¥"+fmt(worst.profit)+"。"+worst.why+"。":
-      "逐项改动后重算，没有哪一步能明显改善结果。"+(p.closed?"这次主要输给了环境。":"目前的打法站得住。"))+"</p>"+
-    (press.length?'<p class="muted">单独拿掉一项外部压力重算：'+press.map(x=>"没有"+x.name+"时"+(x.gain>=0?"多出":"少了")+" ¥"+fmt(Math.abs(x.gain))).join("；")+"。各项互相影响，不能相加。</p>":"")+
-    "<h3>主要竞争对手</h3>"+(rivals.length?rivals.map(r=>row((r.direct?"「"+safe(brandOf(p,r))+"」":"")+r.name+" · "+r.d+" 米","<b>分流约 "+Math.round(100*r.weight)+"%</b>","bill")).join(""):"<p>附近没有竞品。</p>")+
-    (foreign?"":streetRecord(p))+
-    "<h3>关键决策回放</h3>"+(moves.length?'<ol class="replayList">'+moves.map(d=>"<li><small>第 "+d.day+" 天"+(d.by==="auto"?" · 自动":"")+"</small>"+safe(decisionText(d))+"</li>").join("")+"</ol>":"<p>开业后没有调整过任何东西。</p>")+
-    (p.events.length?"<h3>花钱最多的事件</h3>"+[...p.events].sort((a,b)=>b.charge-a.charge).slice(0,4).map(e=>row("第 "+e.day+" 天 · "+safe(e.event),"<b>¥"+fmt(e.charge)+"</b>","bill")).join(""):"")+
-    shopSupport.entry("report")+
-    (foreign?"":tradeButton("whatif","如果当初我没有这么干呢？","primary"))+
-    '<p class="muted">全部为虚拟经营数据。押金按未满一年扣一个月、设备按 25% 折价估算。</p>');
+  const spent=(a,v)=>v?money(a,v):"";
+  const cell=(a,v,c)=>"<div><small>"+a+'</small><b class="'+c+'">'+v+"</b></div>";
+  modal((p.closed?"商业尸检":"经营复盘")+(forecast?" · 推演":""),'<div class="review"><div class="verdict '+(p.closed?"down":"")+'"><span class="stampMark">'+end.key+"</span><div><b>"+safe(p.name)+"</b><small>"+safe(p.kind)+" · "+addr(site)+"<br>"+end.why+"</small></div></div>"+
+    '<div class="reviewStats">'+cell("经营利润",signed(p.net),p.net<0?"loss":"gain")+cell("剩余现金",yuan(p.cash),p.cash<0?"loss":"")+cell("退出总盈亏",signed(f.final),f.final<0?"loss":"gain")+"</div>"+
+    curve(log.filter((_,i)=>i%n===0||i===log.length-1).map(r=>r[2]))+'<p class="reviewAxis"><span>第 '+(log[0]?.[0]||0)+" 天</span><span>每日现金余额</span><span>第 "+p.day+" 天</span></p>"+
+    '<section class="reviewTip"><h3>'+(p.closed?"最大经营失误":"目前最值得改的一步")+"</h3>"+(foreign?"<p>换过运气的推演没有可对照的原始记录。</p>":worst&&worst.profit>1500?"<b>"+worst.label+"</b><p>同一份运气下重算，到第 "+worst.day+" 天会多出 ¥"+fmt(worst.profit)+"。</p>":
+      "<p>逐项改动后重算，没有哪一步能明显改善结果。"+(p.closed?"这次主要输给了环境。":"目前的打法站得住。")+"</p>")+"</section>"+
+    (foreign?"":aiDiagnosis.entry("report"))+
+    '<details class="reviewMore"><summary>完整账目与记录</summary>'+
+    "<h3>账目</h3>"+money("初始预算",p.budget)+money("开业投入",f.invested)+money("累计营业额",f.revenue)+money("累计毛利",f.gross)+money("固定成本（房租、人工、杂费）",f.overhead)+
+    spent("风险事件损失",f.loss)+spent("加盟抽成与采购溢价",f.franchise)+spent("推广、维护与检修",f.outreach)+spent("现金补充（借款）",p.topups)+spent("借款利息",f.interest)+money("可收回押金和设备",f.depositBack+f.resale)+
+    '<p class="muted">退出总盈亏 = 剩余现金 + 可收回押金和设备 − 初始预算 − 借款。押金按未满一年扣一个月、设备按 25% 折价估算。'+(f.partial?"这家店开在旧版本，营业额等分项从第 "+(f.from+1)+" 天开始记录。":"")+"</p>"+
+    "<h3>竞争与环境</h3>"+(rivals.length?rivals.map(r=>row((r.direct?"「"+safe(brandOf(p,r))+"」":"")+r.name+" · "+r.d+" 米","<b>分流约 "+Math.round(100*r.weight)+"%</b>","bill")).join(""):"<p>附近没有竞品。</p>")+
+    (press.length?'<p class="muted">单独拿掉一项重算：'+press.map(x=>"没有"+x.name+"时"+(x.gain>=0?"多出":"少了")+" ¥"+fmt(Math.abs(x.gain))).join("；")+"。两项互相影响，不能相加。</p>":"")+
+    (p.events.length?"<h3>花钱最多的事件</h3>"+[...p.events].sort((a,b)=>b.charge-a.charge).slice(0,3).map(e=>row("第 "+e.day+" 天 · "+safe(e.event),"<b>¥"+fmt(e.charge)+"</b>","bill")).join(""):"")+
+    (moves.length?'<h3>关键决策</h3><ol class="replayList">'+moves.map(d=>"<li><small>第 "+d.day+" 天"+(d.by==="auto"?" · 自动":"")+"</small>"+safe(decisionText(d))+"</li>").join("")+"</ol>":"")+
+    "</details>"+
+    '<nav class="reviewLinks">'+(foreign?"":tradeButton("whatif","如果当初…","link"))+shopSupport.entry("report")+"</nav>"+
+    '<p class="reviewFoot">全部为虚拟经营数据</p></div>');
 }
 function showWhatIf(){
   const p=venture;
@@ -202,7 +202,6 @@ function showWhatIf(){
     "<small>"+safe(c.note)+'</small><div class="pickStats"><div><small>寿命</small><b class="'+(p.closed?tone(c.days-p.day):c.alive?"":"loss")+'">'+(p.closed?(c.alive?"三年仍开着":c.days+" 天（"+sign(c.days-p.day)+"）"):c.alive?"同样在营业":"第 "+c.days+" 天关门")+
     '</b></div><div><small>现金变化</small><b class="'+tone(c.cash)+'">'+sign(c.cash,"¥")+'</b></div><div><small>盈亏变化</small><b class="'+tone(c.profit)+'">'+sign(c.profit,"¥")+'</b></div><div><small>最大风险</small><b>'+(c.risk===mine?"仍是"+mine:mine+" → "+c.risk)+"</b></div></div><p>"+c.why+
     (c.day!==p.day?"（金额比到第 "+c.day+" 天）":"")+"。</p>")+"</section>").join("")+
-    shopSupport.entry("whatif")+
     (p.origin?.day?'<p class="muted">这家店开在旧版本，没有开业快照，只能从第 '+p.origin.day+" 天开始重算，因此不能更换品类、售价和地址。</p>":""));
 }
 function reviewAction(action){

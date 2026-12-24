@@ -178,3 +178,27 @@
  .ifCard .pickStats>div:last-child{grid-column:1/-1}
 }
 @media(max-width:760px){#markers .marker:not(.focus) i{display:grid;margin:auto}}
+/* Review page: one conclusion, one action, everything else folded. */
+.review{display:flex;flex-direction:column;gap:18px}
+.review>*{margin:0!important}
+.reviewStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--edge);padding:14px 0}
+.reviewStats div+div{border-left:1px solid var(--edge);padding-left:14px}
+.reviewStats small{display:block;color:var(--sub);font-size:12px}
+.reviewStats b{display:block;font:750 19px/1.5 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+.review .reviewAxis{display:flex;justify-content:space-between;color:var(--sub);font-size:12px;margin-top:-12px!important}
+.reviewTip h3{font:600 13px/1.5 system-ui;color:var(--sub);margin:0}
+.reviewTip b{display:block;font:900 23px/1.45 var(--serif)}
+.pop .reviewTip p{margin:2px 0 0;font-size:14px}
+.reviewMore{border-block:1px solid var(--edge)}
+.reviewMore summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:14px;font-weight:600;list-style:none}
+.reviewMore summary::-webkit-details-marker{display:none}
+.reviewMore summary::after{content:"";width:7px;height:7px;margin-right:5px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.reviewMore[open] summary::after{transform:rotate(225deg)}
+.reviewMore h3{font-size:16px;margin:16px 0 4px}
+.reviewMore h3:first-of-type{margin-top:4px}
+.reviewMore .muted{font-size:12px}
+.reviewLinks{display:flex;justify-content:center;gap:28px}
+.pop .reviewLinks .link{width:auto;margin:0;min-height:44px;font-size:14px}
+.pop .reviewFoot{text-align:center;color:var(--sub);font-size:12px;margin-top:-14px!important}
+@media(max-width:759px){.reviewStats div+div{padding-left:10px}.reviewStats b{font-size:17px}}
+.review:has(.ai-verdict) .reviewTip{display:none}

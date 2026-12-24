@@ -43,4 +43,6 @@ const html = fs.readFileSync("dist/index.html", "utf8");
 assert(!/MODEL_BYTES|ROOFS|THEJS|THESTYLE/.test(html));
 assert(html.includes("OpenStreetMap"));
 assert(!html.includes("<script src"));
+// street-tests.cjs ends the process, so the asynchronous AI checks run first in their own.
+require("node:child_process").execFileSync(process.execPath,["ai-diagnosis.test.cjs"],{stdio:"inherit"});
 require("./street-tests.cjs");

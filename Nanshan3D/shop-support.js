@@ -28,7 +28,7 @@ const shopSupport=(()=>{
     return [2,'本局剩余现金 '+money(p.cash)+'。下一次采购前，可以先统一报价口径。'];
   }
   let origin,rec,selected,done,price;
-  const entry=from=>'<div class="os-entry">'+btn('support:open:'+from,'我真的想开店　→','os-start')+'<small>核对预算、动线和材料，带走一份准备清单</small></div>';
+  const entry=from=>btn('support:open:'+from,'我真的想开店','link');
   let inputs;
   const labels=[
     ['启动资金（元）','已列开业投入（元）','另计施工等（元）','预留周转金（元）'],

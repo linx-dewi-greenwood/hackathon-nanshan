@@ -4,7 +4,7 @@
 
 ## v0.8 · 会自己动的街区、弹幕和创业互助群
 
-三分钟路线：进入华侨城 098 号铺，看街上的人和附近小店 → 在此开店 → 咖啡，挂牌开业 → 三倍速，约第 4 天对街新店开张，第 8 天老店促销，同时看地图标签、弹幕、群消息和账本里的分流 → 在群里说一句话 → 推演 365 天并采用 → 经营复盘里的「街区竞争记录」 → 回街区，切到 2024 年，商业弹幕停下。
+三分钟路线：进入华侨城 098 号铺，看街上的人和附近小店 → 在此开店 → 咖啡，挂牌开业 → 三倍速，约第 4 天对街新店开张，第 8 天老店促销，同时看地图标签、弹幕、群消息和账本里的分流 → 在群里说一句话 → 推演 365 天并采用 → 经营复盘，点「让AI分析我的经营经历」 → 回街区，切到 2024 年，商业弹幕停下。
 
 **群成员、消息、邻店和竞争情报全部由本机脚本生成，没有真人在线，不对应任何真实商户。界面上固定写着「本地模拟频道 · 没有真人在线」，请保留。** 玩家输入只在本机处理，不上传。运行时不联网，不使用任何密钥。
 
@@ -46,7 +46,7 @@ talks 在 dialogue.js，每组写明话题、频道和多轮台词，角色在 a
 
 ## 开店支持中心（合并自 feat/business-service）
 
-经营复盘和「如果当初」页底部的「我真的想开店」打开 shop-support.js 里的三个工具：装修预算核对、空间布局初评、材料询价对比。它只读取当前店铺的账本来决定先推荐哪一项，不改经营数据。清单和咨询需求单只能下载成文本文件，没有开通预约、收费或转介。顾问姓名和邮箱是虚构的。单独测试用 node shop-support.test.cjs。
+经营复盘页底部的「我真的想开店」打开 shop-support.js 里的三个工具：装修预算核对、空间布局初评、材料询价对比。它只读取当前店铺的账本来决定先推荐哪一项，不改经营数据。清单和咨询需求单只能下载成文本文件，没有开通预约、收费或转介。顾问姓名和邮箱是虚构的。单独测试用 node shop-support.test.cjs。
 
 ## v0.7 · 俯瞰选址、一键推演、黑色幽默复盘
 
@@ -80,6 +80,8 @@ talks 在 dialogue.js，每组写明话题、频道和多轮台词，角色在 a
 - 时间流逝动画 3 至 6 秒，读取的是推演已经写下的流水。画面里的昼夜起伏是示意，没有逐日对应。启用减少动态效果时直接显示结果。
 
 ### 复盘、反事实、锐评和纪念卡
+
+复盘页只留一条主线：结局、三个数、现金曲线、最值得改的一步、AI 分析。账目、竞争、事件和决策收在「完整账目与记录」里，默认折叠。「如果当初」和「我真的想开店」是页底的文字链接。往这一页加内容时先放进折叠区，主按钮只能有一个。
 
 - 十种结局加「还在营业」，规则在 attribution.js 的 ending。只有扣除竞品影响后本来能保本的店，才会判为被竞品挤出市场。
 - 经营利润、剩余现金和退出总盈亏分开显示。总盈亏等于剩余现金加可收回押金和设备，减初始预算和借款。假设未满一年退租扣一个月押金，设备按 25% 折价。
@@ -227,4 +229,27 @@ npm test
 
 - 地理数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，经 [Geofabrik](https://download.geofabrik.de/) 提取。随包的 OSM 衍生数据库按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，保留数据来源与许可链接。
 - [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 于 2026-12-24 访问，Mapzen / Tilezen，AWS Open Data。高程来源及许可见 [Terrain Tiles attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)。图幅为 Terrarium z12，x 3343–3345、y 1783–1785。
-- Three.js 许可见 THREE-LICENSE.txt。门店插图及纪念章沿用本作品上一版团队原型。未接入在线 AI、商家查询或付费地图接口。收入假设不包含税费、老板工资、折旧、平台费等，不可用作签约依据。
+- Three.js 许可见 THREE-LICENSE.txt。门店插图及纪念章沿用本作品上一版团队原型。在线 AI 为可选接入（默认完全离线），未接入商家查询或付费地图接口。收入假设不包含税费、老板工资、折旧、平台费等，不可用作签约依据。
+
+## AI 经营诊断（可选在线接入）
+
+在「商业尸检 / 经营复盘」弹窗里有一个「让AI分析我的经营经历」按钮，下方小字里有「接口设置」。**可选接入在线 AI，默认仍可完全离线演示**：不填接口地址或密钥、断网、超时、401/403/429、跨域失败时，自动改用本机离线规则诊断，并在结果里标明来源。
+
+按钮把存档整理成 10 项 JSON 上下文发给模型：① 商铺位置及业态（addr/area/租金/品类/价格/siteProfile 分区）② 创业资金（budget、shopBudget().initial、借款）③ 装修及设备投入（equipment、押金、加盟首付、残值、杂费）④ 租金与人工成本（rent、utilities、crew×pay、fixed、累计 overhead、利息）⑤ 实际模拟客流（log 近 26 日 footfall/demand/served/potential/capacity/diversion，**模拟结算值，非实测客流**）⑥ 盈亏平衡点（shopBudget().target = ceil(fixed/26/unitMargin)，含加盟抽成与人工，不用旧版试算 calc().threshold）⑦ 经营天数（day、opened、312 日模拟年、calendar）⑧ 经营事件（花费最高的事件、决策回放、journal）⑨ 最终资金余额（cash、net、final、roi）⑩ 已有算法归因（ending、biggestRisk、pressures、comparisons、rivalsAt、recent）。另附 `simulationNotice`：「全部为演示/模拟数据，非真实经营记录」。模块只读 venture/focused，不结算、不决策、不写存档。
+
+- 配置键：`nanshan.ai.diagnosis.v1`（浏览器 localStorage），字段 `{baseUrl,model,key}`。baseUrl 默认留空，model 默认 `deepseek-chat` 仅作占位提示，不代表已配置服务。**密钥只存本机浏览器，绝不写入源码、README、日志、提示、HTML 或构建产物**；配置面板不回显密钥，留空表示不修改。
+- 接口：任意 OpenAI 兼容的 `/chat/completions`，POST `Content-Type: application/json` + `Authorization: Bearer`，body 为 `{model,messages,temperature:0.4,max_tokens:600}`，约 15 秒超时。system prompt 要求只依据给定 JSON、不得虚构数值或声称联网、输出严格 JSON `{headline,evidence,options[3],priority}`；模型返回非 JSON 时会尝试宽松文本解析，仍失败则降级本地规则。所有模型文本和用户输入经 safe() 转义。
+- **CORS 限制**：浏览器直连要求端点允许跨域；以 `file://` 打开（双击 Start.html）时 origin 为 null，某些端点会拒绝请求。这属于端点策略，不是本项目缺陷。路演推荐不配置接口，直接用离线规则。
+- 离线本地规则由 target 与常态客流算出客流缺口，复刻「每天需要接待 N 位顾客才能盈亏平衡，而常态客流只有 M 人，存在约 K% 客流缺口」的量化结论，再按最大风险、外部压力、人员与租金条件生成三条方案和优先模拟建议。所有数字只来自上下文。
+- 刚开业（day=0 或 log 为空）时上下文明确标记「无观测」，不计算客流缺口、不调用在线模型，只给出「先经营几天再看诊断」的本地提示；响应体读取阶段同样受超时保护，超时秒数随配置显示。
+- 诊断结论带上店铺与营业日身份，只在上下文未变时于重开复盘时回填；换店、经营天数推进或推演切换后不会残留旧结论，在途响应也不会写进新弹窗。
+
+新增文件：ai-diagnosis.js、ai-diagnosis.css、ai-diagnosis.test.cjs。验收命令：
+
+```sh
+node build.cjs
+node ai-diagnosis.test.cjs
+node v7-tests.cjs
+```
+
+ai-diagnosis.test.cjs 用 node:vm 覆盖 10 项上下文数值、旧存档缺 log[11]/[12]、离线规则缺口计算、XSS 转义、URL/headers/body 与各错误分支、只读存档、挂载点和两份 HTML 不含密钥。tests.cjs 末尾也会调用它。

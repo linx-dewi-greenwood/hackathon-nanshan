@@ -1036,6 +1036,7 @@ document.addEventListener("click", (e) => {
     case "tradeArchive":beginTrade(store);break;
     case "tradePlan":beginTrade(store,form);break;
     case "business":tradeAction(x,y);break;
+    case "ai":aiDiagnosis.action(x,y);break;
     case "scout":scoutAction(x,y);break;
     case "memo":memoAction(x,y);break;
     case "day":

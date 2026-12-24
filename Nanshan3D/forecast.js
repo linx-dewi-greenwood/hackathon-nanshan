@@ -187,6 +187,7 @@ function showReport(){
     "<h3>主要竞争对手</h3>"+(rivals.length?rivals.map(r=>row(r.name+" · "+r.d+" 米","<b>分流约 "+Math.round(100*r.weight)+"%</b>","bill")).join(""):"<p>附近没有竞品。</p>")+
     "<h3>关键决策回放</h3>"+(moves.length?'<ol class="replayList">'+moves.map(d=>"<li><small>第 "+d.day+" 天"+(d.by==="auto"?" · 自动":"")+"</small>"+safe(decisionText(d))+"</li>").join("")+"</ol>":"<p>开业后没有调整过任何东西。</p>")+
     (p.events.length?"<h3>花钱最多的事件</h3>"+[...p.events].sort((a,b)=>b.charge-a.charge).slice(0,4).map(e=>row("第 "+e.day+" 天 · "+safe(e.event),"<b>¥"+fmt(e.charge)+"</b>","bill")).join(""):"")+
+    aiDiagnosis.entry("report")+
     (foreign?"":tradeButton("whatif","如果当初我没有这么干呢？","primary"))+
     '<p class="muted">全部为虚拟经营数据。押金按未满一年扣一个月、设备按 25% 折价估算。</p>');
 }

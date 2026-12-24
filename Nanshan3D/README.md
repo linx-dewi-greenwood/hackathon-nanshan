@@ -181,4 +181,25 @@ npm test
 
 - 地理数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，经 [Geofabrik](https://download.geofabrik.de/) 提取。随包的 OSM 衍生数据库按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，保留数据来源与许可链接。
 - [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 于 2026-12-24 访问，Mapzen / Tilezen，AWS Open Data。高程来源及许可见 [Terrain Tiles attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)。图幅为 Terrarium z12，x 3343–3345、y 1783–1785。
-- Three.js 许可见 THREE-LICENSE.txt。门店插图及纪念章沿用《逝者如食》上一版团队原型。未接入在线 AI、商家查询或付费地图接口。收入假设不包含税费、老板工资、折旧、平台费等，不可用作签约依据。
+- Three.js 许可见 THREE-LICENSE.txt。门店插图及纪念章沿用《逝者如食》上一版团队原型。在线 AI 为可选接入（默认完全离线），未接入商家查询或付费地图接口。收入假设不包含税费、老板工资、折旧、平台费等，不可用作签约依据。
+
+## AI 经营诊断（可选在线接入）
+
+在「商业尸检 / 经营复盘」弹窗里有一个「让AI分析我的经营经历」按钮，旁边是「接口设置」。**可选接入在线 AI，默认仍可完全离线演示**：不填接口地址或密钥、断网、超时、401/403/429、跨域失败时，自动改用本机离线规则诊断，并在结果里标明来源。
+
+按钮把存档整理成 10 项 JSON 上下文发给模型：① 商铺位置及业态（addr/area/租金/品类/价格/siteProfile 分区）② 创业资金（budget、shopBudget().initial、借款）③ 装修及设备投入（equipment、押金、加盟首付、残值、杂费）④ 租金与人工成本（rent、utilities、crew×pay、fixed、累计 overhead、利息）⑤ 实际模拟客流（log 近 26 日 footfall/demand/served/potential/capacity/diversion，**模拟结算值，非实测客流**）⑥ 盈亏平衡点（shopBudget().target = ceil(fixed/26/unitMargin)，含加盟抽成与人工，不用旧版试算 calc().threshold）⑦ 经营天数（day、opened、312 日模拟年、calendar）⑧ 经营事件（花费最高的事件、决策回放、journal）⑨ 最终资金余额（cash、net、final、roi）⑩ 已有算法归因（ending、biggestRisk、pressures、comparisons、rivalsAt、recent）。另附 `simulationNotice`：「全部为演示/模拟数据，非真实经营记录」。模块只读 venture/focused，不结算、不决策、不写存档。
+
+- 配置键：`nanshan.ai.diagnosis.v1`（浏览器 localStorage），字段 `{baseUrl,model,key}`。baseUrl 默认留空，model 默认 `deepseek-chat` 仅作占位提示，不代表已配置服务。**密钥只存本机浏览器，绝不写入源码、README、日志、提示、HTML 或构建产物**；配置面板不回显密钥，留空表示不修改。
+- 接口：任意 OpenAI 兼容的 `/chat/completions`，POST `Content-Type: application/json` + `Authorization: Bearer`，body 为 `{model,messages,temperature:0.4,max_tokens:600}`，约 15 秒超时。system prompt 要求只依据给定 JSON、不得虚构数值或声称联网、输出严格 JSON `{headline,evidence,options[3],priority}`；模型返回非 JSON 时会尝试宽松文本解析，仍失败则降级本地规则。所有模型文本和用户输入经 safe() 转义。
+- **CORS 限制**：浏览器直连要求端点允许跨域；以 `file://` 打开（双击 Start.html）时 origin 为 null，某些端点会拒绝请求。这属于端点策略，不是本项目缺陷。路演推荐不配置接口，直接用离线规则。
+- 离线本地规则由 target 与常态客流算出客流缺口，复刻「每天需要接待 N 位顾客才能盈亏平衡，而常态客流只有 M 人，存在约 K% 客流缺口」的量化结论，再按最大风险、外部压力、人员与租金条件生成三条方案和优先模拟建议。所有数字只来自上下文。
+
+新增文件：ai-diagnosis.js、ai-diagnosis.css、ai-diagnosis.test.cjs。验收命令：
+
+```sh
+node build.cjs
+node ai-diagnosis.test.cjs
+node v7-tests.cjs
+```
+
+ai-diagnosis.test.cjs 用 node:vm 覆盖 10 项上下文数值、旧存档缺 log[11]/[12]、离线规则缺口计算、XSS 转义、URL/headers/body 与各错误分支、只读存档、挂载点和两份 HTML 不含密钥。tests.cjs 末尾也会调用它。

@@ -44,3 +44,4 @@ assert(!/MODEL_BYTES|ROOFS|THEJS|THESTYLE/.test(html));
 assert(html.includes("OpenStreetMap"));
 assert(!html.includes("<script src"));
 require("./street-tests.cjs");
+require("./ai-diagnosis.test.cjs");

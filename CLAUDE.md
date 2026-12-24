@@ -48,7 +48,9 @@
 | 街区品类扩展（v0.6 之后） | 街区历史、筛选、统计和试算共用经营模式的 12 个预设品类。筛选显示各品类家数，统计新增五年走势与品类排行。品类比例为模拟设定，见 README |
 | v0.7 选址与推演 | 沿街走走升级为俯瞰选址，含功能分区、12 个情报图层、三种候选和铺位对比。经营需求改由周边设施推断。一键推演、四种自动策略、时间流逝动画、十种结局、商业尸检、反事实重算、225 条锐评、纪念卡 |
 
-**仍待验证或开发**：已有收藏、随机旧店、旧招牌记录和虚拟小店纪念册。尚无抽卡与重复抽取规则。尚未接入真实商户经营数据、在线 AI 服务或多人云端同步。黑客松使用 AI 辅助开发与产品内置 AI 能力应分别说明。
+**仍待验证或开发**：已有收藏、随机旧店、旧招牌记录和虚拟小店纪念册。尚无抽卡与重复抽取规则。尚未接入真实商户经营数据或多人云端同步；**在线 AI 现为可选接入**，默认使用离线本地规则，配置与断网后仍可完整演示。黑客松使用 AI 辅助开发与产品内置 AI 能力应分别说明。
+
+**AI 经营诊断（可选在线接入）**：经营复盘 / 商业尸检弹窗新增「让AI分析我的经营经历」与「接口设置」。上下文含商铺位置及业态、创业资金、装修及设备投入、租金与人工成本、实际模拟客流（标注模拟）、盈亏平衡点（shopBudget().target，不用 calc().threshold）、经营天数、经营事件、最终资金余额、已有算法归因共 10 项。可选 OpenAI 兼容 `/chat/completions`，配置只存 localStorage 键 `nanshan.ai.diagnosis.v1`；浏览器直连受 CORS 限制，file:// 的 origin 为 null。无密钥、断网、超时或接口报错时降级本地规则并标明来源。密钥不进仓库、日志、提示或构建产物。全部数字为演示模拟数据，非真实选址或经营决策依据。
 
 ## 用两分钟熟悉原型
 
@@ -76,6 +78,7 @@
 | storefront.js、district.js | 门面建模与招牌投影、顾客和店员、周边地标归类 |
 | business.js | 经营状态与规则。tradeTypes、deals、rivalsAt、competition、riskFamilies、incident、settleDay、scheduleTrades |
 | trade.js | 地图开店与账本。beginTrade、tradeAction、rivalPins、inspectRival、riskSummary |
+| ai-diagnosis.js、ai-diagnosis.css、ai-diagnosis.test.cjs | 可选在线 AI 经营诊断、离线本地规则兜底、样式与 node:vm 测试；只读适配器，不写存档 |
 | build.cjs、three-local.js | 按固定顺序拼接脚本，嵌入 Three.js、样式、图片、数据与许可，生成两个离线入口 |
 | model.bin、layers.json、sites.json、osm_index.json | 运行时网格、图层和位置索引。模型与索引顺序必须对应，谨慎替换 |
 | Nanshan.blend、Nanshan.glb、Python 脚本 | 三维模型和地理数据生产工具。普通交互迭代不需要重建底图 |
@@ -103,6 +106,7 @@ node build.cjs
 node tests.cjs
 node business-tests.cjs
 node v7-tests.cjs
+node ai-diagnosis.test.cjs
 ```
 
 build.cjs 会覆盖本目录的 dist/index.html 和上一级 Start.html。不要只改生成的 HTML。tests.cjs 包含 street-tests.cjs，经营测试需另跑。package.json 的 1.0.0 是包元数据，演示版本以说明和实际功能为准。
@@ -116,7 +120,7 @@ build.cjs 会覆盖本目录的 dist/index.html 和上一级 Start.html。不要
 
 1. **优先验证经营因果**。同一铺位固定预算和人手，分别比较自营、两种加盟与无竞品情景。拆出客流、毛利、固定成本和一次性损失对现金的影响。避免把随机扣款当作全部经营难度。
 2. **把闭店接回记忆主线**。用关门时的旧招牌、营业天数和一段店主留言形成可收藏纪念卡。v0.7 已有纪念卡和返回原址，抽取与重复卡规则待定。保持经营动作在地图上完成。
-3. **明确 AI 在演示中的作用**。若团队决定接入 AI，可先试做基于账本事实的闭店复盘。金额和因果计算由规则引擎给出，生成文本标为模拟，保留断网可用的模板。
+3. **继续核对 AI 建议的口径**。可选在线诊断已接入，金额和因果计算仍由规则引擎与账本给出，生成文本标为模拟，断网时保留离线模板。后续可抽样核对更多存档下 target 与常态客流的缺口表述。
 4. **协调版本**。确认队友当前使用的目录和分支，确认源码基线，再安排分工。不要用旧版本覆盖当前 v0.7。
 
 接手后先阅读本文与 Nanshan3D/README.md，再按团队最新需求选择任务。以上建议不代表五人已经达成分工或排期。

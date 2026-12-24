@@ -408,7 +408,7 @@ const aiDiagnosis=(()=>{
       if(token===aiDiagPending)aiDiagWrite(render(result,"在线模型"),true,key);
     }catch(err){
       const message=aiDiagClip(err?.message||"在线接口不可用",300);
-      if(token===aiDiagPending){
+      if(token===aiDiagPending&&key===aiDiagIdentity()){
         aiDiagTry(()=>flash(String(message)),null);
         aiDiagWrite(aiDiagNote(String(message)+" 以下为本机离线规则的诊断结果。")+render(localAnalysis(ctx),"本地规则")+
           btn("ai:retry:"+(b||"report"),"重试在线诊断","outline"),true,key);

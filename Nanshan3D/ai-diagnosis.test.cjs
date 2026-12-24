@@ -341,6 +341,19 @@ async function main(){
   assert.equal(toasts.join(""),"","不得出现误导性 flash");
   const after=api.entry("report");
   assert.ok(!after.includes("AI店铺经营顾问")&&!after.includes(good.headline),"缓存不得被在途旧结论污染");
+  // in-flight ONLINE ERROR + identity change must not flash the old shop's error
+  let rejectRelease;
+  ctx.fetch=async()=>{await new Promise(r=>{rejectRelease=r});return {ok:false,status:401,json:async()=>({})}};
+  box.innerHTML="";toasts.length=0;
+  const errOpen=api.action("open","report");
+  for(let i=0;i<5&&!rejectRelease;i++)await Promise.resolve();
+  assert.ok(rejectRelease,"错误桩应已挂住请求");
+  ctx.__p={...p,day:p.day+2};vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
+  rejectRelease();
+  await errOpen;
+  assert.equal(toasts.join(""),"","身份变化后不得弹出上一家店的失败提示");
+  assert.ok(!box.innerHTML.includes("AI店铺经营顾问"),"错误降级也不得写入过期结论");
+  assert.ok(!api.entry("report").includes("AI店铺经营顾问"),"错误降级不得污染缓存");
   api.clearConfig();
   ctx.__p=p;vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
   console.log("PASS cache identity: cross-shop, day advance, same-context refill, in-flight guard");

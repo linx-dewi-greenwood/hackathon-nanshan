@@ -187,6 +187,7 @@ function showReport(){
     "<h3>主要竞争对手</h3>"+(rivals.length?rivals.map(r=>row(r.name+" · "+r.d+" 米","<b>分流约 "+Math.round(100*r.weight)+"%</b>","bill")).join(""):"<p>附近没有竞品。</p>")+
     "<h3>关键决策回放</h3>"+(moves.length?'<ol class="replayList">'+moves.map(d=>"<li><small>第 "+d.day+" 天"+(d.by==="auto"?" · 自动":"")+"</small>"+safe(decisionText(d))+"</li>").join("")+"</ol>":"<p>开业后没有调整过任何东西。</p>")+
     (p.events.length?"<h3>花钱最多的事件</h3>"+[...p.events].sort((a,b)=>b.charge-a.charge).slice(0,4).map(e=>row("第 "+e.day+" 天 · "+safe(e.event),"<b>¥"+fmt(e.charge)+"</b>","bill")).join(""):"")+
+    shopSupport.entry("report")+
     (foreign?"":tradeButton("whatif","如果当初我没有这么干呢？","primary"))+
     '<p class="muted">全部为虚拟经营数据。押金按未满一年扣一个月、设备按 25% 折价估算。</p>');
 }
@@ -199,6 +200,7 @@ function showWhatIf(){
     "<small>"+safe(c.note)+'</small><div class="pickStats"><div><small>寿命</small><b class="'+(p.closed?tone(c.days-p.day):c.alive?"":"loss")+'">'+(p.closed?(c.alive?"三年仍开着":c.days+" 天（"+sign(c.days-p.day)+"）"):c.alive?"同样在营业":"第 "+c.days+" 天关门")+
     '</b></div><div><small>现金变化</small><b class="'+tone(c.cash)+'">'+sign(c.cash,"¥")+'</b></div><div><small>盈亏变化</small><b class="'+tone(c.profit)+'">'+sign(c.profit,"¥")+'</b></div><div><small>最大风险</small><b>'+(c.risk===mine?"仍是"+mine:mine+" → "+c.risk)+"</b></div></div><p>"+c.why+
     (c.day!==p.day?"（金额比到第 "+c.day+" 天）":"")+"。</p>")+"</section>").join("")+
+    shopSupport.entry("whatif")+
     (p.origin?.day?'<p class="muted">这家店开在旧版本，没有开业快照，只能从第 '+p.origin.day+" 天开始重算，因此不能更换品类、售价和地址。</p>":""));
 }
 function reviewAction(action){

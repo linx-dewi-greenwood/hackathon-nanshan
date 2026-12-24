@@ -1,0 +1,17 @@
+
+.os-entry{text-align:center;margin:14px 0}
+.os-entry small,.os small{display:block;color:#62685f;font-size:13px;line-height:1.65}
+.os{color:#263e35;line-height:1.65;overflow-wrap:anywhere}
+.os .os-hero,.os .os-case,.os .os-box{padding:18px;border-radius:16px;margin:14px 0}
+.os .os-hero{background:linear-gradient(120deg,#183d33,#35604c);color:#fff9eb}
+.os .os-hero h2{font-size:23px;color:inherit;margin:6px 0 10px}
+.os .os-hero small{color:#ecce9b}
+.os h3{font-size:17px;margin:18px 0 6px}
+.os p{margin:6px 0 12px}
+.os .os-case{background:#f5ebd9;color:#72452d}
+.os .os-box{background:#e8eee3}
+.os .os-box h3{margin-top:4px}
+.os .os-opts{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.os .os-opts button,.os button.os-check{display:block;flex:1 0 auto;width:auto;padding:10px 9px;border:1px solid #d9d9cd;border-radius:11px;font:inherit;font-size:14px;background:#fffef9;color:#27483b;min-height:44px;margin:0}
+.os button.os-check{width:100%;text-align:left;margin:6px 0;white-space:normal}
+.os .os-opts button[aria-pressed=true],.os button.os-check[aria-pressed=true]{background:#285440;color:white;border-color:#285440}

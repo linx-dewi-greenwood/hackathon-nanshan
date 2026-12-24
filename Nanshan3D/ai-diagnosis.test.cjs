@@ -212,6 +212,92 @@ async function main(){
   assert.equal(JSON.stringify(site),beforeSite);
   console.log("PASS actions, config panel, key secrecy and read-only venture/focused");
 
+  // 6b. regressions: stalled body timeout, no-observation day 0, foreign entry,
+  //     long key, cached verdict, CSS touch targets and long-text wrapping
+  api.config.timeout=1200;
+  ctx.fetch=async(u,o)=>({ok:true,status:200,json:()=>new Promise((_,rej)=>
+    o.signal.addEventListener("abort",()=>rej(Object.assign(new Error("aborted"),{name:"AbortError"}))))});
+  const raced=await Promise.race([
+    api.call(cfg(),c).then(()=>"resolved",e=>"rejected:"+e.message),
+    new Promise(r=>{const t=setTimeout(()=>r("HANG"),3000);t.unref?.()})
+  ]);
+  assert.notEqual(raced,"HANG","响应体挂住时必须在超时内结束，不能停在「正在生成…」");
+  assert.match(raced,/^rejected:.*超时/);
+  assert.ok(raced.includes("约 1 秒"),"超时秒数须由 config.timeout 生成");
+  assert.ok(!raced.includes(KEY));
+  api.config.timeout=15000;
+  console.log("PASS stalled response body is aborted by the configured timeout");
+
+  const day0={...p,day:0,log:[],cash:214600,net:0,orders:0,regulars:0,
+    closed:false,last:null,events:[],decisions:[],journal:[]};
+  ctx.__p=day0;vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
+  const c0=api.context();
+  assert.equal(c0.simulatedTraffic.available,false);
+  assert.equal(c0.simulatedTraffic.noObservation,true);
+  assert.equal(c0.simulatedTraffic.days,0);
+  assert.equal(c0.simulatedTraffic.served,0);
+  assert.equal(c0.simulatedTraffic.footfall,0);
+  assert.match(c0.simulatedTraffic.kind,/尚无营业日结算记录/);
+  assert.match(c0.simulatedTraffic.note,/无观测/);
+  assert.equal(c0.tradingDays.calendar,null);
+  const a0=api.localAnalysis(c0);
+  assert.match(a0.headline,/尚无营业日结算记录/);
+  assert.ok(!a0.headline.includes("持续消耗现金"));
+  assert.match(a0.evidence,/尚无营业日结算记录/);
+  assert.ok(!a0.evidence.includes("客流缺口")&&!a0.evidence.includes("100%")&&!a0.evidence.includes("需要接待"));
+  assert.equal(a0.options.length,3);
+  assert.match(a0.priority,/先经营几天/);
+  const h0=api.render(a0,"本地规则");
+  assert.ok(!/undefined|NaN|Infinity/.test(h0));
+  assert.ok(!/undefined|NaN|Infinity/.test(api.render({headline:undefined,evidence:NaN,
+    options:[Infinity,undefined,null],priority:""},"本地规则")));
+  assert.ok(api.writeConfig(cfg()),"online config complete, so action must still stay offline");
+  let fetchHit=0;ctx.fetch=async()=>{fetchHit++;throw new Error("unexpected fetch")};
+  await api.action("open","report");
+  assert.equal(fetchHit,0,"无观测时不得把空上下文发给在线模型");
+  assert.match(box.innerHTML,/尚无营业日结算记录/);
+  assert.ok(!box.innerHTML.includes("客流缺口")&&!box.innerHTML.includes("100%"));
+  api.clearConfig();
+  ctx.forecast={foreign:true};
+  const foreignEntry=api.entry("report");
+  assert.ok(!foreignEntry.includes("ai:open:report")&&!foreignEntry.includes("aiVerdict"));
+  assert.match(foreignEntry,/<p class="muted/);
+  ctx.forecast=null;
+  $("#aiBase").value="";$("#aiModel").value="";$("#aiKey").value="x".repeat(320);
+  await api.action("save");
+  assert.match(toasts.at(-1),/超过 300/);
+  assert.equal(saves["nanshan.ai.diagnosis.v1"],undefined,"超长密钥不得截断保存");
+  $("#aiKey").value="";
+  const reopened=api.entry("report");
+  assert.match(reopened,/<div id="aiVerdict" aria-live="polite">[\s\S]*AI店铺经营顾问/,"重开复盘应回填最近一次结论");
+  ctx.__p=p;vm.runInContext("venture=this.__p;focused=this.__site;",sandbox);
+  const normal=api.context(),an=api.localAnalysis(normal);
+  assert.equal(normal.simulatedTraffic.available,true);
+  assert.equal(normal.breakEven.target,40);
+  assert.match(an.evidence,/需要接待 40 位顾客/);
+  assert.match(an.evidence,/存在约 10% 的客流缺口/);
+  assert.equal(an.options.length,3);
+  api.writeConfig(cfg());
+  ctx.fetch=async()=>{await new Promise(r=>setTimeout(r,25));
+    return {ok:true,status:200,json:async()=>({choices:[{message:{content:JSON.stringify(good)}}]})}};
+  const inFlight=api.action("open","report");
+  await api.action("config");
+  await inFlight;
+  assert.ok(!box.innerHTML.includes("以上为（在线模型）"),"过期响应不得写入");
+  assert.ok(!toasts.at(-1).includes("复盘弹窗已关闭"),"不得出现误导性提示");
+  api.clearConfig();
+  const css=read("ai-diagnosis.css");
+  assert.ok(css.includes(".ai-config .link{min-height:44px}"));
+  assert.match(css,/\.ai-config \.link\{[^}]*min-height:44px\}/);
+  assert.ok((css.match(/overflow-wrap:anywhere/g)||[]).length>=5);
+  const inputRule=(css.match(/\.ai-config input\{[^}]*\}/)||[""])[0];
+  assert.match(inputRule,/min-height:44px/);assert.match(inputRule,/font-size:16px/);
+  const narrow=css.slice(css.indexOf("@media(max-width:759px)"));
+  assert.match(narrow,/min-height:44px/);
+  assert.match(narrow,/\.ai-config \.link\{min-height:44px\}/);
+  assert.ok(css.includes("#aiVerdict:empty{display:none}"));
+  console.log("PASS day-0 no-observation, foreign entry, long key, cached verdict, CSS gates");
+
   // 7/8. mount points and built artifacts
   assert.ok(read("forecast.js").includes("aiDiagnosis.entry("));
   assert.ok(read("main.js").includes('case "ai"'));

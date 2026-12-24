@@ -193,6 +193,7 @@ npm test
 - 接口：任意 OpenAI 兼容的 `/chat/completions`，POST `Content-Type: application/json` + `Authorization: Bearer`，body 为 `{model,messages,temperature:0.4,max_tokens:600}`，约 15 秒超时。system prompt 要求只依据给定 JSON、不得虚构数值或声称联网、输出严格 JSON `{headline,evidence,options[3],priority}`；模型返回非 JSON 时会尝试宽松文本解析，仍失败则降级本地规则。所有模型文本和用户输入经 safe() 转义。
 - **CORS 限制**：浏览器直连要求端点允许跨域；以 `file://` 打开（双击 Start.html）时 origin 为 null，某些端点会拒绝请求。这属于端点策略，不是本项目缺陷。路演推荐不配置接口，直接用离线规则。
 - 离线本地规则由 target 与常态客流算出客流缺口，复刻「每天需要接待 N 位顾客才能盈亏平衡，而常态客流只有 M 人，存在约 K% 客流缺口」的量化结论，再按最大风险、外部压力、人员与租金条件生成三条方案和优先模拟建议。所有数字只来自上下文。
+- 刚开业（day=0 或 log 为空）时上下文明确标记「无观测」，不计算客流缺口、不调用在线模型，只给出「先经营几天再看诊断」的本地提示；响应体读取阶段同样受超时保护，超时秒数随配置显示。
 
 新增文件：ai-diagnosis.js、ai-diagnosis.css、ai-diagnosis.test.cjs。验收命令：
 

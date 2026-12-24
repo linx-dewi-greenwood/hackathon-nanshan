@@ -1,27 +1,30 @@
 /* AI shop review. Uses the existing theme tokens only; no extra animation. */
 .ai-entry{margin:14px 0 4px;display:flex;flex-direction:column;gap:8px}
+#aiVerdict:empty{display:none}
 .ai-entry .primary{margin:0}
 .ai-entry .outline{width:auto;align-self:flex-start;min-height:44px;padding:6px 14px;font-size:13px;font-weight:600}
 .ai-entry-note{font-size:12px;margin:0}
 .ai-verdict{border-top:1px dashed var(--edge);margin-top:14px;padding-top:12px}
 .ai-verdict h2{font:600 20px/1.4 var(--serif);margin:0 0 8px;color:var(--green)}
-.ai-headline{margin:0 0 6px;font-size:15px;line-height:1.65}
-.ai-evidence{margin:0 0 8px;font-size:14px;line-height:1.7;color:var(--sub)}
+.ai-headline{margin:0 0 6px;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.ai-evidence{margin:0 0 8px;font-size:14px;line-height:1.7;color:var(--sub);overflow-wrap:anywhere}
 .ai-lead{margin:8px 0 4px;font-size:14px;font-weight:600}
-.ai-options{margin:4px 0 10px;padding-left:22px;font-size:14px;line-height:1.7}
+.ai-options{margin:4px 0 10px;padding-left:22px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 .ai-options li{margin:3px 0}
-.ai-priority{margin:8px 0 4px;padding:9px 12px;background:var(--cream);border:1px solid var(--edge);border-radius:12px;font-size:14px;line-height:1.65}
+.ai-priority{margin:8px 0 4px;padding:9px 12px;background:var(--cream);border:1px solid var(--edge);border-radius:12px;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
 .ai-disclaimer{font-size:12px;margin:10px 0 0}
-.ai-note{font-size:13px;line-height:1.6;color:var(--red);margin:8px 0}
+.ai-note{font-size:13px;line-height:1.6;color:var(--red);margin:8px 0;overflow-wrap:anywhere}
 .ai-verdict .outline{width:auto;min-height:44px;padding:6px 14px;font-size:13px}
 .ai-config p{font-size:13px;line-height:1.6;margin:8px 0}
 .ai-config label{display:block;font-size:13px;margin:10px 0 0;color:var(--sub)}
-.ai-config input{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--edge);border-radius:8px;background:var(--cream);color:var(--ink);font-size:14px}
+.ai-config input{width:100%;margin-top:4px;padding:9px 10px;min-height:44px;border:1px solid var(--edge);border-radius:8px;background:var(--cream);color:var(--ink);font-size:16px}
 .ai-config input:focus-visible{outline:2px solid var(--green);outline-offset:1px}
 .ai-config .outline,.ai-config .link{margin-top:9px}
+.ai-config .link{display:flex;align-items:center;min-height:44px}
 @media(max-width:759px){
  .ai-verdict h2{font-size:18px}
  .ai-options{font-size:13px;padding-left:19px}
  .ai-entry .outline,.ai-verdict .outline{min-height:44px}
- .ai-config input{padding:10px}
+ .ai-config input{padding:10px;min-height:44px}
+ .ai-config .link{min-height:44px}
 }

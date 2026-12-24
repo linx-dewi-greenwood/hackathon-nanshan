@@ -5,7 +5,8 @@
 <header>
 <button class="brand" data-a="home" title="返回找店页"><svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="13" fill="#ac452a"/><path stroke="#fff8df" stroke-width="2.6" stroke-linecap="round" d="M9 24h30M10 25q4 12 14 12t14-12M18 39h12M12 19l25-9M13 21l26-6M19 8q-4 2-2 5M26 6q-4 2-2 5"/></svg>逝者如食</button>
 <button class="place" data-a="loc"></button>
-<div class="actions"><button data-a="saved" id="saved"></button><button data-a="help" id="help" aria-label="使用帮助"></button></div>
+<div class="actions"><button data-a="shops" id="myShops" hidden></button><button data-a="saved" id="saved"></button><button data-a="help" id="help" aria-label="使用帮助"></button></div>
+<nav id="shopList" aria-label="我的小店" hidden></nav>
 </header>
 <section id="landing" aria-label="选择探索起点">
 <div class="entry">
@@ -28,6 +29,11 @@
 <div id="controls"></div>
 <button id="skip" data-a="skip" hidden>跳过镜头　⏭</button>
 <div id="dock"></div>
+<section id="trade" aria-label="地图模拟经营" hidden>
+  <div id="tradeNav"></div>
+  <div id="tradePin"></div>
+  <div id="tradeBar"></div>
+</section>
 <div id="time" class="paper" hidden></div>
 <div class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · 店铺模拟</div>
 </main>

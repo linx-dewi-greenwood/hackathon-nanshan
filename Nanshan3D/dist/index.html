@@ -1415,12 +1415,396 @@ main:has(#time:not([hidden])) #story{bottom:243px}
 #nearbyCue button:hover{background:white}
 @media(max-width:930px){#nearbyCue{bottom:105px;left:12px}}
 @media(max-width:760px){#nearbyCue span{max-width:156px}}
+/* A floating fascia over the model, with the workbench at the edge of the map. */
+#dock .startTrade,#launchShop{background:var(--red);color:#fff9eb}
+#dock .startTrade:hover,#launchShop:hover{background:#953920}
+#myShops{color:#fdf6de;background:#284f43;gap:6px;margin-right:6px;font-size:14px}
+#myShops:hover{background:#193c32}
+#shopList{position:absolute;display:block;margin:0;right:25px;top:74px;width:min(320px,95vw);max-height:55vh;overflow:auto;background:var(--cream);pointer-events:auto;border-radius:16px;box-shadow:var(--shadow);padding:6px}
+.atHome #shopList{top:92%;right:5vw}
+#shopList button{white-space:normal;text-align:left;gap:12px;padding:12px}
+#shopList span{min-width:0;overflow-wrap:anywhere}
+#shopList i{padding:9px;border-radius:12px;color:#fff}
+#trade{position:absolute;inset:0;pointer-events:none;z-index:3;cursor:default;font-variant-numeric:tabular-nums}
+#tradeNav,#tradePin,#tradeBar{position:absolute;pointer-events:auto}
+#tradeNav{top:80px;left:24px;display:flex;gap:8px}
+#tradeNav button,#tradeNav span,#tradePin button{display:flex;align-items:center;gap:6px;font-size:14px;border-radius:24px;background:var(--cream);box-shadow:var(--shadow);padding:0 16px;height:40px}
+#tradeNav span{background:#263b33ed;color:#fff8e7;font-size:13px}
+#tradeNav span i{width:7px;height:7px;border-radius:50%;background:#ffcb77}
+#tradeNav svg,#tradePin svg,.ledgerActions svg{width:17px;height:17px}
+#map.trading :is(#dock,#panel,#nearbyCue,#barScale,#controls [data-a=random]){display:none!important}
+#tradePin{transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:96vw;padding-bottom:12px}
+.signboard{background:#182b24;color:#fff9e8;font-size:17px;border:2px solid #fff8e4;box-shadow:0 5px 13px #27251b36;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 7px;border-radius:14px;max-width:100%}
+.signboard:after{content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);border:9px solid transparent;border-bottom:0;border-top-color:#182b24}
+.signboard i{font:900 19px var(--serif);background:var(--paint);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
+.signboard b,.signboard span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.signboard b{font:900 21px var(--serif);max-width:15em;letter-spacing:.04em}
+.signboard span{font-size:12px;color:#f2d6a1;max-width:16em;flex-shrink:0}
+.tradeActions{display:flex;gap:7px}
+#tradePin button{border:1.5px solid #fff9ec;box-shadow:0 3px 9px #1a342536;height:38px;transition:filter .16s}
+#tradePin button:hover{filter:brightness(.93)}
+#tradePin .accent{background:#ad4227;color:white}
+.crewLine{font-size:13px;padding:4px 12px;background:#fff9e9;border-radius:16px;box-shadow:var(--shadow)}
+#tradeBar{bottom:30px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 135px));border-radius:21px;box-shadow:0 8px 30px #25392d24,0 2px 4px #18352312;background:#fffcf4;overflow:hidden;touch-action:pan-y}
+.planning #tradeBar{width:min(850px,calc(100% - 135px))}
+#planner{padding:15px 19px}
+.tradeFields,.tradeCosts,.ledger,.ledgerActions,#tradeStats,.paints,.tradeNews{display:flex;gap:12px;align-items:center}
+.tradeFields>label:has(#tradeName),#estimate,#tradeStats{flex:1;min-width:0}
+.tradeFields>label:has(#customKind){max-width:125px}
+.tradeCosts{margin-top:12px;border-top:1px dashed #d2cdbf;padding-top:12px}
+#planner label,.paintLabel,#tradeStats small{display:block;font-size:12px;font-weight:570;color:#60695f;white-space:nowrap}
+#planner input,#planner select,.paints{display:flex;border:1px solid #d8d6ca;border-radius:9px;background:#fffef9;margin-top:4px;color:var(--ink);padding:0 9px;width:100%;height:37px;font-weight:600;cursor:text;font-family:inherit;font-size:15px}
+#planner select{cursor:pointer}
+#planner :is(select,input):focus{outline:2px solid #196a5a}
+#planner input[type=number]{width:94px}
+.paints{border:none;background:none;gap:10px;padding:0 3px}
+.paints button{background:var(--ink-tone);height:23px;width:23px;border-radius:50%}
+.paints button[aria-pressed=true]{outline:2px solid var(--ink-tone);outline-offset:2px}
+#estimate{font-size:12px;color:#656759;text-align:center}
+#estimate b{display:block;font-size:14px;color:#245947;margin-top:3px}
+#tradeBar .loss{color:#af4026}
+#launchShop{border-radius:13px;padding:0 22px;height:48px;font-size:16px}
+.tradeNews{background:#25463b;color:#fff9e8;justify-content:space-between;padding:8px 20px;font-size:14px}
+#dailyEvent:before{display:inline-block;content:"";width:7px;height:7px;background:#ffca6b;border-radius:50%;margin-right:9px;vertical-align:2px}
+#tradeRate{font-size:12px;color:#ffda9f;white-space:nowrap}
+.ledger{padding:12px 19px 14px;gap:22px}
+#tradeStats{justify-content:space-between;gap:6px}
+#tradeStats b{font-size:19px;white-space:nowrap}
+#tradeStats .gain{color:#227552}
+.ledgerActions{gap:6px}
+.ledgerActions button{border-radius:12px;padding:10px 13px;background:#eee9dd;font-size:14px}
+.ledgerActions button[aria-expanded=true]{background:#23483e;color:white}
+.dayTrack{height:4px;background:#eae2d1}
+#dayFill{height:100%;background:#d58538;transform-origin:left}
+#tradeDetail{border-top:1px dashed #cfcabd;padding:10px 19px;font-size:13px;line-height:1.85}
+#tradeDetail p:last-child{color:var(--sub)}
+.tradePulse{position:absolute;left:95%;bottom:10px;white-space:nowrap;color:#fff;background:#276347;padding:5px 11px;border-radius:20px;animation:pulseUp 1.7s both;pointer-events:none}
+.tradePulse.debit{background:#b74527}
+.ribbons{position:absolute;bottom:-45px;left:50%;pointer-events:none}
+.ribbons i{position:absolute;width:6px;height:11px;animation:sprinkle 1.1s .33s both ease-out}
+.arriving .signboard,.arriving .tradeActions{animation:openSign .52s .42s both}
+@keyframes pulseUp{from{opacity:0;translate:0 8px}15%,68%{opacity:1}to{translate:0 -55px;opacity:0}}
+@keyframes openSign{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@keyframes sprinkle{0%{opacity:0}8%,63%{opacity:1}70%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin))}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 74px)) rotate(calc(var(--spin) + 120deg))}}
+@media(max-width:940px){
+ .paints{gap:7px}.paints button{width:19px;height:19px}
+ .tradeFields,.tradeCosts{gap:8px}
+ #tradeStats b{font-size:16px}
+ .ledger{gap:12px;padding:10px 13px}
+ .trading .credit{bottom:6px}
+}
+@media(max-width:760px){
+ #myShops{font-size:12px;width:auto;padding:0 10px;margin:0}
+ #myShops span{display:none}
+ #shopList{right:10px;top:59px}
+ #dock{gap:2px}
+ #dock button:first-child{width:32px}
+ #dock button{padding:0 8px;font-size:12px;gap:4px}
+ #dock svg{width:16px}
+ #dock .forward,#dock .startTrade{padding:0 10px}
+ #tradeNav{top:62px;left:12px;gap:6px}
+ #tradeNav button,#tradeNav span,#tradePin button{font-size:12px;padding:0 12px;height:34px}
+ #tradePin{gap:6px}
+ .signboard{gap:7px;padding:5px 10px 5px 5px}
+ .signboard b{font-size:17px;max-width:43vw}
+ .signboard span{font-size:11px;max-width:33vw}
+ .signboard i{height:29px;width:29px;font-size:16px}
+ #tradeBar,.planning #tradeBar{bottom:23px;width:calc(100% - 18px);border-radius:16px}
+ #planner{padding:10px 12px}
+ .tradeFields,.tradeCosts{flex-wrap:wrap;gap:8px}
+ .tradeFields>label:has(#tradeName){min-width:96px}
+ .tradeFields>label:has(#customKind){max-width:26%}
+ .tradeFields>label:has(#tradeBudget){order:3}
+ .paintLabel{order:4;display:flex;align-items:center;gap:8px;margin-left:auto}
+ .tradeCosts{margin-top:8px;padding-top:8px}
+ #planner select,#planner input,.paints{height:33px;font-size:14px;padding:0 5px;margin-top:2px}
+ .paints{gap:9px}
+ #planner input[type=number]{width:72px}
+ #estimate{order:5;flex:0 0 100%;font-size:11px;line-height:1.35}
+ #estimate b{font-size:12px}
+ #launchShop{margin-left:auto;height:41px;padding:0 16px;font-size:14px}
+ .ledger{flex-wrap:wrap;gap:8px}
+ #tradeStats{flex-basis:100%}
+ #tradeStats small{font-size:11px}
+ #tradeStats b{font-size:14px}
+ .ledgerActions{width:100%;justify-content:center}
+ .ledgerActions button{padding:5px 14px;font-size:12px}
+ .tradeNews{font-size:12px;padding:7px 11px;gap:3px}
+ #tradeRate{font-size:11px}
+ #tradeDetail{padding:7px 13px;font-size:12px;line-height:1.6}
+ .tradePulse{left:55%;bottom:90%}
+ .trading .credit{right:12px;bottom:4px}
+ #map.trading #controls{top:37%;bottom:auto;gap:3px}
+ #map.trading #controls button{width:32px;height:32px}
+}
+@media(max-width:375px){
+ #myShops{padding:0 5px;gap:3px;margin:0}
+ header:not(.atHome header){padding-inline:6px;gap:3px}
+ .actions #help{margin-left:0}
+ .paintLabel{font-size:0;gap:0}
+ .place{gap:2px;font-size:12px;padding:0 6px}
+ #dock .forward svg,.date svg:last-child{display:none}
+ #tradeStats b{font-size:12px}
+}
+@media(max-height:680px){
+ #map.trading #controls{right:7px;top:40%;bottom:auto;transform:translateY(-40%)}
+ #map.trading #controls button:not([data-a=fit],[data-a=tools]){display:none}
+ #tradeBar{max-height:42dvh;overflow-y:auto}
+}
+@media(max-height:500px){
+ #tradeBar,.planning #tradeBar{left:auto;right:6px;transform:none;bottom:6px;width:44%;max-height:78dvh}
+ .tradeFields,.tradeCosts,.ledger{flex-wrap:wrap}
+ #tradeStats{flex-basis:100%;flex-wrap:wrap}
+ .tradeFields>label:has(#tradeName){min-width:110px}
+ #map.trading #controls{left:6px;right:auto;top:63%}
+ #map.trading #orient{display:none}
+ #tradeNav{top:64px;left:7px}
+ #tradeNav button{padding:0 8px;font-size:12px;height:31px}
+ #tradeNav svg{display:none}
+ #tradePin{gap:3px}
+ #tradePin button{height:29px;font-size:12px;padding:0 8px}
+ .crewLine{font-size:11px}
+ .signboard{padding-block:3px}
+ #map.trading #controls{top:auto;bottom:8px;transform:none}
+ #tradePin .signboard span{display:none}
+ .trading .credit{left:48px;right:auto;font-size:9px}
+ #tradeNav span{display:none}
+ .signboard b{max-width:22vw}
+ .signboard span{max-width:15vw}
+}
+
+#markers .personalPin{background:var(--paint);border:2px solid #fff9e8;border-radius:22px;color:#fff;min-height:34px;font-size:13px;gap:6px;padding:5px 12px}
+#markers .personalPin svg{width:16px;height:16px}
+.personalPin span{max-width:min(38vw,185px);text-overflow:ellipsis;overflow:hidden}
+
+.riskPlan,.riskTools{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:13px;color:#544735}
+.riskPlan{margin-top:8px;padding-bottom:0}
+#planner #deal,.riskTools select{flex:none;width:auto;max-width:40%;margin:0;border:1px solid #d8d6ca;background:#f6f2e6;color:#354e43;border-radius:8px;font:600 13px system-ui;padding:5px;height:33px}
+.riskTools{background:#f6efdd;padding:5px 16px;justify-content:space-between}
+.riskTools button,.riskText,#impact{color:#943d29;font-weight:650}
+.riskTools button{text-decoration:underline;text-underline-offset:3px}
+.riskHistory{border-left:3px solid #cc8268;padding-left:10px;margin:6px 0}
+#tradeDetail{max-height:19vh;overflow:auto;touch-action:pan-y}
+#tradeBar{max-height:47dvh;overflow:auto}
+#tradeBar:has(#tradeDetail:not([hidden])){max-height:51dvh}
+#dailyEvent{max-height:3em;overflow:auto}
+#rivalLayer{position:absolute;inset:0;pointer-events:none;z-index:-1}
+#rivalLayer .rival{position:absolute;transform:translate(-50%,-50%);background:#fff6e9;border:1.5px solid #993e2b;border-radius:12px;padding:6px 10px;color:#953c27;font-size:13px;line-height:1.3;text-align:left;box-shadow:var(--shadow);pointer-events:auto}
+.rival small{display:block;font-size:11px;color:inherit}
+#rivalLayer .tracked{color:#fff;background:#993e2b}
+@media(max-width:760px){
+ .riskPlan,.riskTools{font-size:11px;gap:6px}
+ .riskTools{padding:4px 8px}
+ #planner #deal,.riskTools select{font-size:11px;max-width:31%}
+ #rivalLayer .rival{padding:4px 7px;font-size:11px}
+ #rivalLayer svg{display:none}
+ #tradeDetail{max-height:22vh}
+}
+@media(max-height:500px){#tradeBar,#tradeBar:has(#tradeDetail:not([hidden])){max-height:76dvh}}
+.retire{float:right;padding:3px 9px;color:#9c3722;border:1px solid #d3a697;border-radius:10px}body:has(.trading) #toast{bottom:auto;top:16%;font-size:13px;max-width:90vw;width:max-content}
+/* 商圈分析面板：沿用基础版本的米色纸张变量，无新增色值字面量。 */
+
+.bizIntro {
+  font: 700 15px var(--serif);
+  color: var(--red);
+  letter-spacing: .04em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--edge);
+}
+.bizTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 12px 0 14px;
+  padding: 4px;
+  background: var(--edge);
+  border-radius: 12px;
+}
+.bizTab {
+  flex: 1 1 18%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 4px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--sub);
+  background: var(--cream);
+  transition: background .15s, color .15s;
+}
+.bizTab svg { width: 16px; height: 16px; flex: none; }
+.bizTab.on {
+  background: var(--ink);
+  color: var(--cream);
+}
+.bizKpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 12px 0 16px;
+}
+.bizKpi {
+  min-width: 0;
+  padding: 10px 5px;
+  text-align: center;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--cream);
+}
+.bizKpi small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--sub);
+}
+.bizKpi b {
+  display: block;
+  margin: 3px 0 0;
+  font: 800 20px/1.2 var(--serif);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.bizKpi span {
+  display: block;
+  font-size: 11px;
+  color: var(--sub);
+}
+.bizCharts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 10px;
+}
+.bizChart {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: var(--cream);
+  text-align: center;
+}
+.bizSub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 8px;
+  font: 700 16px var(--serif);
+  color: var(--ink);
+}
+.bizSub svg { width: 18px; height: 18px; color: var(--red); flex: none; }
+.bizDonut { display: block; width: 140px; height: 140px; margin: 0 auto; }
+.bizBars { display: block; width: 100%; height: auto; max-height: 150px; }
+.bizDonutNum { fill: var(--ink); font: 800 26px var(--serif); }
+.bizDonutCap, .bizBarCap { fill: var(--sub); font-size: 11px; }
+.bizBarNum { fill: var(--ink); font-size: 12px; font-weight: 700; }
+.bizLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 12px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.bizChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--cream);
+}
+.bizChip::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .85;
+}
+/* 系列类名独立命名，避免与基础版本 .s0–.s3 招牌雪碧图定位规则冲突。 */
+.bizSeg.bizC0, .bizBars .bizC0, .bizChip.bizC0 { color: var(--red); }
+.bizSeg.bizC1, .bizBars .bizC1, .bizChip.bizC1 { color: var(--green); }
+.bizSeg.bizC2, .bizBars .bizC2, .bizChip.bizC2 { color: var(--ink); }
+.bizSeg.bizC3, .bizBars .bizC3, .bizChip.bizC3 { color: var(--sub); }
+.bizEmpty {
+  margin: 14px 0;
+  padding: 22px 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--sub);
+  border: 1px dashed var(--edge);
+  border-radius: 12px;
+}
+.bizRows { display: flex; flex-direction: column; }
+.bizRow { gap: 8px; min-width: 0; }
+.bizRow > svg:first-child { width: 18px; height: 18px; color: var(--green); flex: none; }
+.bizVacantRow > svg:first-child { color: var(--sub); }
+.bizRow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bizRow span small { color: var(--sub); font-size: 11px; }
+.bizStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  font-size: 11px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.bizStatus svg { width: 14px; height: 14px; }
+.bizRisk {
+  display: flex;
+  gap: 9px;
+  padding: 11px 12px;
+  margin: 8px 0;
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--red);
+  border-radius: 12px;
+  background: var(--cream);
+}
+.bizRisk > svg { width: 20px; height: 20px; color: var(--red); flex: none; }
+.bizRisk div { min-width: 0; }
+.bizRisk b { display: block; font-size: 14px; color: var(--ink); }
+.bizRisk small { display: block; font-size: 12px; color: var(--sub); line-height: 1.5; }
+.bizOverview {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 10px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: var(--cream);
+}
+.bizOverview > svg { width: 20px; height: 20px; color: var(--green); flex: none; }
+.bizOverview div { min-width: 0; }
+.bizOverview b { font: 700 15px var(--serif); color: var(--ink); }
+.bizOverview p { margin: 4px 0; font-size: 13px; color: var(--sub); }
+.bizOverview small { font-size: 11px; color: var(--sub); }
+.bizTabs + .bizKpis .bizKpi b { letter-spacing: -.01em; }
+
+@media (max-width: 760px) {
+  .bizKpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bizCharts { grid-template-columns: minmax(0, 1fr); }
+  .bizTab { flex: 1 1 40%; }
+  .bizDonut { width: 120px; height: 120px; }
+}
+@media (max-width: 420px) {
+  #panel { flex-wrap: wrap; max-width: calc(100vw - 24px); }
+}
+@media (max-width: 355px) {
+  .bizRow .bizStatus { font-size: 10px; }
+  .bizKpi b { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bizTab { transition: none; }
+}
 </style></head>
 <body class="atHome">
 <header>
 <button class="brand" data-a="home" title="返回找店页"><svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="13" fill="#ac452a"/><path stroke="#fff8df" stroke-width="2.6" stroke-linecap="round" d="M9 24h30M10 25q4 12 14 12t14-12M18 39h12M12 19l25-9M13 21l26-6M19 8q-4 2-2 5M26 6q-4 2-2 5"/></svg>逝者如食</button>
 <button class="place" data-a="loc"></button>
-<div class="actions"><button data-a="saved" id="saved"></button><button data-a="help" id="help" aria-label="使用帮助"></button></div>
+<div class="actions"><button data-a="shops" id="myShops" hidden></button><button data-a="saved" id="saved"></button><button data-a="help" id="help" aria-label="使用帮助"></button></div>
+<nav id="shopList" aria-label="我的小店" hidden></nav>
 </header>
 <section id="landing" aria-label="选择探索起点">
 <div class="entry">
@@ -1443,6 +1827,11 @@ main:has(#time:not([hidden])) #story{bottom:243px}
 <div id="controls"></div>
 <button id="skip" data-a="skip" hidden>跳过镜头　⏭</button>
 <div id="dock"></div>
+<section id="trade" aria-label="地图模拟经营" hidden>
+  <div id="tradeNav"></div>
+  <div id="tradePin"></div>
+  <div id="tradeBar"></div>
+</section>
 <div id="time" class="paper" hidden></div>
 <div class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · 店铺模拟</div>
 </main>
@@ -5276,6 +5665,223 @@ void main() {
 	}
 
 }`,Il=class{constructor(){this.texture=null,this.mesh=null,this.depthNear=0,this.depthFar=0}init(t,e,n){if(this.texture===null){let s=new Ge,r=t.properties.get(s);r.__webglTexture=e.texture,(e.depthNear!==n.depthNear||e.depthFar!==n.depthFar)&&(this.depthNear=e.depthNear,this.depthFar=e.depthFar),this.texture=s}}getMesh(t){if(this.texture!==null&&this.mesh===null){let e=t.cameras[0].viewport,n=new We({vertexShader:fg,fragmentShader:pg,uniforms:{depthColor:{value:this.texture},depthWidth:{value:e.z},depthHeight:{value:e.w}}});this.mesh=new Oe(new Gs(20,20),n)}return this.mesh}reset(){this.texture=null,this.mesh=null}getDepthTexture(){return this.texture}},Pl=class extends Nn{constructor(t,e){super();let n=this,s=null,r=1,a=null,o="local-floor",l=1,c=null,h=null,d=null,f=null,p=null,x=null,y=new Il,m=e.getContextAttributes(),u=null,E=null,T=[],b=[],D=new Qt,w=null,C=new Fe;C.viewport=new ce;let U=new Fe;U.viewport=new ce;let M=[C,U],v=new ia,R=null,H=null;this.cameraAutoUpdate=!0,this.enabled=!1,this.isPresenting=!1,this.getController=function(X){let tt=T[X];return tt===void 0&&(tt=new tr,T[X]=tt),tt.getTargetRaySpace()},this.getControllerGrip=function(X){let tt=T[X];return tt===void 0&&(tt=new tr,T[X]=tt),tt.getGripSpace()},this.getHand=function(X){let tt=T[X];return tt===void 0&&(tt=new tr,T[X]=tt),tt.getHandSpace()};function z(X){let tt=b.indexOf(X.inputSource);if(tt===-1)return;let ht=T[tt];ht!==void 0&&(ht.update(X.inputSource,X.frame,c||a),ht.dispatchEvent({type:X.type,data:X.inputSource}))}function W(){s.removeEventListener("select",z),s.removeEventListener("selectstart",z),s.removeEventListener("selectend",z),s.removeEventListener("squeeze",z),s.removeEventListener("squeezestart",z),s.removeEventListener("squeezeend",z),s.removeEventListener("end",W),s.removeEventListener("inputsourceschange",Z);for(let X=0;X<T.length;X++){let tt=b[X];tt!==null&&(b[X]=null,T[X].disconnect(tt))}R=null,H=null,y.reset(),t.setRenderTarget(u),p=null,f=null,d=null,s=null,E=null,qt.stop(),n.isPresenting=!1,t.setPixelRatio(w),t.setSize(D.width,D.height,!1),n.dispatchEvent({type:"sessionend"})}this.setFramebufferScaleFactor=function(X){r=X,n.isPresenting===!0&&console.warn("THREE.WebXRManager: Cannot change framebuffer scale while presenting.")},this.setReferenceSpaceType=function(X){o=X,n.isPresenting===!0&&console.warn("THREE.WebXRManager: Cannot change reference space type while presenting.")},this.getReferenceSpace=function(){return c||a},this.setReferenceSpace=function(X){c=X},this.getBaseLayer=function(){return f!==null?f:p},this.getBinding=function(){return d},this.getFrame=function(){return x},this.getSession=function(){return s},this.setSession=async function(X){if(s=X,s!==null){if(u=t.getRenderTarget(),s.addEventListener("select",z),s.addEventListener("selectstart",z),s.addEventListener("selectend",z),s.addEventListener("squeeze",z),s.addEventListener("squeezestart",z),s.addEventListener("squeezeend",z),s.addEventListener("end",W),s.addEventListener("inputsourceschange",Z),m.xrCompatible!==!0&&await e.makeXRCompatible(),w=t.getPixelRatio(),t.getSize(D),s.enabledFeatures!==void 0&&s.enabledFeatures.includes("layers")){let ht=null,it=null,St=null;m.depth&&(St=m.stencil?e.DEPTH24_STENCIL8:e.DEPTH_COMPONENT24,ht=m.stencil?yi:_i,it=m.stencil?wi:ni);let Tt={colorFormat:e.RGBA8,depthFormat:St,scaleFactor:r};d=new XRWebGLBinding(s,e),f=d.createProjectionLayer(Tt),s.updateRenderState({layers:[f]}),t.setPixelRatio(1),t.setSize(f.textureWidth,f.textureHeight,!1),E=new mn(f.textureWidth,f.textureHeight,{format:je,type:vn,depthTexture:new Hs(f.textureWidth,f.textureHeight,it,void 0,void 0,void 0,void 0,void 0,void 0,ht),stencilBuffer:m.stencil,colorSpace:t.outputColorSpace,samples:m.antialias?4:0,resolveDepthBuffer:f.ignoreDepthValues===!1})}else{let ht={antialias:m.antialias,alpha:!0,depth:m.depth,stencil:m.stencil,framebufferScaleFactor:r};p=new XRWebGLLayer(s,e,ht),s.updateRenderState({baseLayer:p}),t.setPixelRatio(1),t.setSize(p.framebufferWidth,p.framebufferHeight,!1),E=new mn(p.framebufferWidth,p.framebufferHeight,{format:je,type:vn,colorSpace:t.outputColorSpace,stencilBuffer:m.stencil})}E.isXRRenderTarget=!0,this.setFoveation(l),c=null,a=await s.requestReferenceSpace(o),qt.setContext(s),qt.start(),n.isPresenting=!0,n.dispatchEvent({type:"sessionstart"})}},this.getEnvironmentBlendMode=function(){if(s!==null)return s.environmentBlendMode},this.getDepthTexture=function(){return y.getDepthTexture()};function Z(X){for(let tt=0;tt<X.removed.length;tt++){let ht=X.removed[tt],it=b.indexOf(ht);it>=0&&(b[it]=null,T[it].disconnect(ht))}for(let tt=0;tt<X.added.length;tt++){let ht=X.added[tt],it=b.indexOf(ht);if(it===-1){for(let Tt=0;Tt<T.length;Tt++)if(Tt>=b.length){b.push(ht),it=Tt;break}else if(b[Tt]===null){b[Tt]=ht,it=Tt;break}if(it===-1)break}let St=T[it];St&&St.connect(ht)}}let G=new B,Q=new B;function k(X,tt,ht){G.setFromMatrixPosition(tt.matrixWorld),Q.setFromMatrixPosition(ht.matrixWorld);let it=G.distanceTo(Q),St=tt.projectionMatrix.elements,Tt=ht.projectionMatrix.elements,Ut=St[14]/(St[10]-1),jt=St[14]/(St[10]+1),Ot=(St[9]+1)/St[5],re=(St[9]-1)/St[5],A=(St[8]-1)/St[0],xe=(Tt[8]+1)/Tt[0],Nt=Ut*A,Ft=Ut*xe,gt=it/(-A+xe),Kt=gt*-A;if(tt.matrixWorld.decompose(X.position,X.quaternion,X.scale),X.translateX(Kt),X.translateZ(gt),X.matrixWorld.compose(X.position,X.quaternion,X.scale),X.matrixWorldInverse.copy(X.matrixWorld).invert(),St[10]===-1)X.projectionMatrix.copy(tt.projectionMatrix),X.projectionMatrixInverse.copy(tt.projectionMatrixInverse);else{let _t=Ut+gt,S=jt+gt,g=Nt-Kt,N=Ft+(it-Kt),Y=Ot*jt/S*_t,J=re*jt/S*_t;X.projectionMatrix.makePerspective(g,N,Y,J,_t,S),X.projectionMatrixInverse.copy(X.projectionMatrix).invert()}}function et(X,tt){tt===null?X.matrixWorld.copy(X.matrix):X.matrixWorld.multiplyMatrices(tt.matrixWorld,X.matrix),X.matrixWorldInverse.copy(X.matrixWorld).invert()}this.updateCamera=function(X){if(s===null)return;let tt=X.near,ht=X.far;y.texture!==null&&(y.depthNear>0&&(tt=y.depthNear),y.depthFar>0&&(ht=y.depthFar)),v.near=U.near=C.near=tt,v.far=U.far=C.far=ht,(R!==v.near||H!==v.far)&&(s.updateRenderState({depthNear:v.near,depthFar:v.far}),R=v.near,H=v.far),C.layers.mask=X.layers.mask|2,U.layers.mask=X.layers.mask|4,v.layers.mask=C.layers.mask|U.layers.mask;let it=X.parent,St=v.cameras;et(v,it);for(let Tt=0;Tt<St.length;Tt++)et(St[Tt],it);St.length===2?k(v,C,U):v.projectionMatrix.copy(C.projectionMatrix),ct(X,v,it)};function ct(X,tt,ht){ht===null?X.matrix.copy(tt.matrixWorld):(X.matrix.copy(ht.matrixWorld),X.matrix.invert(),X.matrix.multiply(tt.matrixWorld)),X.matrix.decompose(X.position,X.quaternion,X.scale),X.updateMatrixWorld(!0),X.projectionMatrix.copy(tt.projectionMatrix),X.projectionMatrixInverse.copy(tt.projectionMatrixInverse),X.isPerspectiveCamera&&(X.fov=zr*2*Math.atan(1/X.projectionMatrix.elements[5]),X.zoom=1)}this.getCamera=function(){return v},this.getFoveation=function(){if(!(f===null&&p===null))return l},this.setFoveation=function(X){l=X,f!==null&&(f.fixedFoveation=X),p!==null&&p.fixedFoveation!==void 0&&(p.fixedFoveation=X)},this.hasDepthSensing=function(){return y.texture!==null},this.getDepthSensingMesh=function(){return y.getMesh(v)};let xt=null;function Pt(X,tt){if(h=tt.getViewerPose(c||a),x=tt,h!==null){let ht=h.views;p!==null&&(t.setRenderTargetFramebuffer(E,p.framebuffer),t.setRenderTarget(E));let it=!1;ht.length!==v.cameras.length&&(v.cameras.length=0,it=!0);for(let Tt=0;Tt<ht.length;Tt++){let Ut=ht[Tt],jt=null;if(p!==null)jt=p.getViewport(Ut);else{let re=d.getViewSubImage(f,Ut);jt=re.viewport,Tt===0&&(t.setRenderTargetTextures(E,re.colorTexture,f.ignoreDepthValues?void 0:re.depthStencilTexture),t.setRenderTarget(E))}let Ot=M[Tt];Ot===void 0&&(Ot=new Fe,Ot.layers.enable(Tt),Ot.viewport=new ce,M[Tt]=Ot),Ot.matrix.fromArray(Ut.transform.matrix),Ot.matrix.decompose(Ot.position,Ot.quaternion,Ot.scale),Ot.projectionMatrix.fromArray(Ut.projectionMatrix),Ot.projectionMatrixInverse.copy(Ot.projectionMatrix).invert(),Ot.viewport.set(jt.x,jt.y,jt.width,jt.height),Tt===0&&(v.matrix.copy(Ot.matrix),v.matrix.decompose(v.position,v.quaternion,v.scale)),it===!0&&v.cameras.push(Ot)}let St=s.enabledFeatures;if(St&&St.includes("depth-sensing")){let Tt=d.getDepthInformation(ht[0]);Tt&&Tt.isValid&&Tt.texture&&y.init(t,Tt,s.renderState)}}for(let ht=0;ht<T.length;ht++){let it=b[ht],St=T[ht];it!==null&&St!==void 0&&St.update(it,tt,c||a)}xt&&xt(X,tt),tt.detectedPlanes&&n.dispatchEvent({type:"planesdetected",data:tt}),x=null}let qt=new Dh;qt.setAnimationLoop(Pt),this.setAnimationLoop=function(X){xt=X},this.dispose=function(){}}},Pi=new gn,mg=new pe;Ka=class{constructor(t={}){let{canvas:e=ih(),context:n=null,depth:s=!0,stencil:r=!1,alpha:a=!1,antialias:o=!1,premultipliedAlpha:l=!0,preserveDrawingBuffer:c=!1,powerPreference:h="default",failIfMajorPerformanceCaveat:d=!1,reverseDepthBuffer:f=!1}=t;this.isWebGLRenderer=!0;let p;if(n!==null){if(typeof WebGLRenderingContext<"u"&&n instanceof WebGLRenderingContext)throw new Error("THREE.WebGLRenderer: WebGL 1 is not supported since r163.");p=n.getContextAttributes().alpha}else p=a;let x=new Uint32Array(4),y=new Int32Array(4),m=null,u=null,E=[],T=[];this.domElement=e,this.debug={checkShaderErrors:!0,onShaderError:null},this.autoClear=!0,this.autoClearColor=!0,this.autoClearDepth=!0,this.autoClearStencil=!0,this.sortObjects=!0,this.clippingPlanes=[],this.localClippingEnabled=!1,this._outputColorSpace=He,this.toneMapping=Bn,this.toneMappingExposure=1;let b=this,D=!1,w=0,C=0,U=null,M=-1,v=null,R=new ce,H=new ce,z=null,W=new Xt(0),Z=0,G=e.width,Q=e.height,k=1,et=null,ct=null,xt=new ce(0,0,G,Q),Pt=new ce(0,0,G,Q),qt=!1,X=new Vs,tt=!1,ht=!1;this.transmissionResolutionScale=1;let it=new pe,St=new pe,Tt=new B,Ut=new ce,jt={background:null,fog:null,environment:null,overrideMaterial:null,isScene:!0},Ot=!1;function re(){return U===null?k:1}let A=n;function xe(_,P){return e.getContext(_,P)}try{let _={alpha:!0,depth:s,stencil:r,antialias:o,premultipliedAlpha:l,preserveDrawingBuffer:c,powerPreference:h,failIfMajorPerformanceCaveat:d};if("setAttribute"in e&&e.setAttribute("data-engine",`three.js r${sa}`),e.addEventListener("webglcontextlost",$,!1),e.addEventListener("webglcontextrestored",lt,!1),e.addEventListener("webglcontextcreationerror",ot,!1),A===null){let P="webgl2";if(A=xe(P,_),A===null)throw xe(P)?new Error("Error creating WebGL context with your selected attributes."):new Error("Error creating WebGL context.")}}catch(_){throw console.error("THREE.WebGLRenderer: "+_.message),_}let Nt,Ft,gt,Kt,_t,S,g,N,Y,J,q,vt,at,dt,kt,j,ft,bt,Et,pt,zt,Lt,ee,I;function st(){Nt=new Up(A),Nt.init(),Lt=new ug(A,Nt),Ft=new Cp(A,Nt,t,Lt),gt=new cg(A,Nt),Ft.reverseDepthBuffer&&f&&gt.buffers.depth.setReversed(!0),Kt=new Op(A),_t=new Jm,S=new hg(A,Nt,gt,_t,Ft,Lt,Kt),g=new Ip(b),N=new Dp(b),Y=new Gu(A),ee=new Ap(A,Y),J=new Np(A,Y,Kt,ee),q=new zp(A,J,Y,Kt),Et=new Bp(A,Ft,S),j=new Rp(_t),vt=new Zm(b,g,N,Nt,Ft,ee,j),at=new gg(b,_t),dt=new Qm,kt=new sg(Nt),bt=new Ep(b,g,N,gt,q,p,l),ft=new og(b,q,Ft),I=new _g(A,Kt,Ft,gt),pt=new wp(A,Nt,Kt),zt=new Fp(A,Nt,Kt),Kt.programs=vt.programs,b.capabilities=Ft,b.extensions=Nt,b.properties=_t,b.renderLists=dt,b.shadowMap=ft,b.state=gt,b.info=Kt}st();let V=new Pl(b,A);this.xr=V,this.getContext=function(){return A},this.getContextAttributes=function(){return A.getContextAttributes()},this.forceContextLoss=function(){let _=Nt.get("WEBGL_lose_context");_&&_.loseContext()},this.forceContextRestore=function(){let _=Nt.get("WEBGL_lose_context");_&&_.restoreContext()},this.getPixelRatio=function(){return k},this.setPixelRatio=function(_){_!==void 0&&(k=_,this.setSize(G,Q,!1))},this.getSize=function(_){return _.set(G,Q)},this.setSize=function(_,P,F=!0){if(V.isPresenting){console.warn("THREE.WebGLRenderer: Can't change size while VR device is presenting.");return}G=_,Q=P,e.width=Math.floor(_*k),e.height=Math.floor(P*k),F===!0&&(e.style.width=_+"px",e.style.height=P+"px"),this.setViewport(0,0,_,P)},this.getDrawingBufferSize=function(_){return _.set(G*k,Q*k).floor()},this.setDrawingBufferSize=function(_,P,F){G=_,Q=P,k=F,e.width=Math.floor(_*F),e.height=Math.floor(P*F),this.setViewport(0,0,_,P)},this.getCurrentViewport=function(_){return _.copy(R)},this.getViewport=function(_){return _.copy(xt)},this.setViewport=function(_,P,F,O){_.isVector4?xt.set(_.x,_.y,_.z,_.w):xt.set(_,P,F,O),gt.viewport(R.copy(xt).multiplyScalar(k).round())},this.getScissor=function(_){return _.copy(Pt)},this.setScissor=function(_,P,F,O){_.isVector4?Pt.set(_.x,_.y,_.z,_.w):Pt.set(_,P,F,O),gt.scissor(H.copy(Pt).multiplyScalar(k).round())},this.getScissorTest=function(){return qt},this.setScissorTest=function(_){gt.setScissorTest(qt=_)},this.setOpaqueSort=function(_){et=_},this.setTransparentSort=function(_){ct=_},this.getClearColor=function(_){return _.copy(bt.getClearColor())},this.setClearColor=function(){bt.setClearColor.apply(bt,arguments)},this.getClearAlpha=function(){return bt.getClearAlpha()},this.setClearAlpha=function(){bt.setClearAlpha.apply(bt,arguments)},this.clear=function(_=!0,P=!0,F=!0){let O=0;if(_){let L=!1;if(U!==null){let K=U.texture.format;L=K===ya||K===va||K===xa}if(L){let K=U.texture.type,rt=K===vn||K===ni||K===cs||K===wi||K===ga||K===_a,ut=bt.getClearColor(),mt=bt.getClearAlpha(),At=ut.r,wt=ut.g,yt=ut.b;rt?(x[0]=At,x[1]=wt,x[2]=yt,x[3]=mt,A.clearBufferuiv(A.COLOR,0,x)):(y[0]=At,y[1]=wt,y[2]=yt,y[3]=mt,A.clearBufferiv(A.COLOR,0,y))}else O|=A.COLOR_BUFFER_BIT}P&&(O|=A.DEPTH_BUFFER_BIT),F&&(O|=A.STENCIL_BUFFER_BIT,this.state.buffers.stencil.setMask(4294967295)),A.clear(O)},this.clearColor=function(){this.clear(!0,!1,!1)},this.clearDepth=function(){this.clear(!1,!0,!1)},this.clearStencil=function(){this.clear(!1,!1,!0)},this.dispose=function(){e.removeEventListener("webglcontextlost",$,!1),e.removeEventListener("webglcontextrestored",lt,!1),e.removeEventListener("webglcontextcreationerror",ot,!1),bt.dispose(),dt.dispose(),kt.dispose(),_t.dispose(),g.dispose(),N.dispose(),q.dispose(),ee.dispose(),I.dispose(),vt.dispose(),V.dispose(),V.removeEventListener("sessionstart",Xl),V.removeEventListener("sessionend",ql),hi.stop()};function $(_){_.preventDefault(),console.log("THREE.WebGLRenderer: Context Lost."),D=!0}function lt(){console.log("THREE.WebGLRenderer: Context Restored."),D=!1;let _=Kt.autoReset,P=ft.enabled,F=ft.autoUpdate,O=ft.needsUpdate,L=ft.type;st(),Kt.autoReset=_,ft.enabled=P,ft.autoUpdate=F,ft.needsUpdate=O,ft.type=L}function ot(_){console.error("THREE.WebGLRenderer: A WebGL context could not be created. Reason: ",_.statusMessage)}function It(_){let P=_.target;P.removeEventListener("dispose",It),oe(P)}function oe(_){Te(_),_t.remove(_)}function Te(_){let P=_t.get(_).programs;P!==void 0&&(P.forEach(function(F){vt.releaseProgram(F)}),_.isShaderMaterial&&vt.releaseShaderCache(_))}this.renderBufferDirect=function(_,P,F,O,L,K){P===null&&(P=jt);let rt=L.isMesh&&L.matrixWorld.determinant()<0,ut=ou(_,P,F,O,L);gt.setMaterial(O,rt);let mt=F.index,At=1;if(O.wireframe===!0){if(mt=J.getWireframeAttribute(F),mt===void 0)return;At=2}let wt=F.drawRange,yt=F.attributes.position,Vt=wt.start*At,Yt=(wt.start+wt.count)*At;K!==null&&(Vt=Math.max(Vt,K.start*At),Yt=Math.min(Yt,(K.start+K.count)*At)),mt!==null?(Vt=Math.max(Vt,0),Yt=Math.min(Yt,mt.count)):yt!=null&&(Vt=Math.max(Vt,0),Yt=Math.min(Yt,yt.count));let de=Yt-Vt;if(de<0||de===1/0)return;ee.setup(L,O,ut,F,mt);let le,Wt=pt;if(mt!==null&&(le=Y.get(mt),Wt=zt,Wt.setIndex(le)),L.isMesh)O.wireframe===!0?(gt.setLineWidth(O.wireframeLinewidth*re()),Wt.setMode(A.LINES)):Wt.setMode(A.TRIANGLES);else if(L.isLine){let Mt=O.linewidth;Mt===void 0&&(Mt=1),gt.setLineWidth(Mt*re()),L.isLineSegments?Wt.setMode(A.LINES):L.isLineLoop?Wt.setMode(A.LINE_LOOP):Wt.setMode(A.LINE_STRIP)}else L.isPoints?Wt.setMode(A.POINTS):L.isSprite&&Wt.setMode(A.TRIANGLES);if(L.isBatchedMesh)if(L._multiDrawInstances!==null)Wt.renderMultiDrawInstances(L._multiDrawStarts,L._multiDrawCounts,L._multiDrawCount,L._multiDrawInstances);else if(Nt.get("WEBGL_multi_draw"))Wt.renderMultiDraw(L._multiDrawStarts,L._multiDrawCounts,L._multiDrawCount);else{let Mt=L._multiDrawStarts,Se=L._multiDrawCounts,$t=L._multiDrawCount,nn=mt?Y.get(mt).bytesPerElement:1,qi=_t.get(O).currentProgram.getUniforms();for(let ze=0;ze<$t;ze++)qi.setValue(A,"_gl_DrawID",ze),Wt.render(Mt[ze]/nn,Se[ze])}else if(L.isInstancedMesh)Wt.renderInstances(Vt,de,L.count);else if(F.isInstancedBufferGeometry){let Mt=F._maxInstanceCount!==void 0?F._maxInstanceCount:1/0,Se=Math.min(F.instanceCount,Mt);Wt.renderInstances(Vt,de,Se)}else Wt.render(Vt,de)};function Zt(_,P,F){_.transparent===!0&&_.side===Qe&&_.forceSinglePass===!1?(_.side=Le,_.needsUpdate=!0,pr(_,P,F),_.side=Un,_.needsUpdate=!0,pr(_,P,F),_.side=Qe):pr(_,P,F)}this.compile=function(_,P,F=null){F===null&&(F=_),u=kt.get(F),u.init(P),T.push(u),F.traverseVisible(function(L){L.isLight&&L.layers.test(P.layers)&&(u.pushLight(L),L.castShadow&&u.pushShadow(L))}),_!==F&&_.traverseVisible(function(L){L.isLight&&L.layers.test(P.layers)&&(u.pushLight(L),L.castShadow&&u.pushShadow(L))}),u.setupLights();let O=new Set;return _.traverse(function(L){if(!(L.isMesh||L.isPoints||L.isLine||L.isSprite))return;let K=L.material;if(K)if(Array.isArray(K))for(let rt=0;rt<K.length;rt++){let ut=K[rt];Zt(ut,F,L),O.add(ut)}else Zt(K,F,L),O.add(K)}),T.pop(),u=null,O},this.compileAsync=function(_,P,F=null){let O=this.compile(_,P,F);return new Promise(L=>{function K(){if(O.forEach(function(rt){_t.get(rt).currentProgram.isReady()&&O.delete(rt)}),O.size===0){L(_);return}setTimeout(K,10)}Nt.get("KHR_parallel_shader_compile")!==null?K():setTimeout(K,10)})};let en=null;function wn(_){en&&en(_)}function Xl(){hi.stop()}function ql(){hi.start()}let hi=new Dh;hi.setAnimationLoop(wn),typeof self<"u"&&hi.setContext(self),this.setAnimationLoop=function(_){en=_,V.setAnimationLoop(_),_===null?hi.stop():hi.start()},V.addEventListener("sessionstart",Xl),V.addEventListener("sessionend",ql),this.render=function(_,P){if(P!==void 0&&P.isCamera!==!0){console.error("THREE.WebGLRenderer.render: camera is not an instance of THREE.Camera.");return}if(D===!0)return;if(_.matrixWorldAutoUpdate===!0&&_.updateMatrixWorld(),P.parent===null&&P.matrixWorldAutoUpdate===!0&&P.updateMatrixWorld(),V.enabled===!0&&V.isPresenting===!0&&(V.cameraAutoUpdate===!0&&V.updateCamera(P),P=V.getCamera()),_.isScene===!0&&_.onBeforeRender(b,_,P,U),u=kt.get(_,T.length),u.init(P),T.push(u),St.multiplyMatrices(P.projectionMatrix,P.matrixWorldInverse),X.setFromProjectionMatrix(St),ht=this.localClippingEnabled,tt=j.init(this.clippingPlanes,ht),m=dt.get(_,E.length),m.init(),E.push(m),V.enabled===!0&&V.isPresenting===!0){let K=b.xr.getDepthSensingMesh();K!==null&&go(K,P,-1/0,b.sortObjects)}go(_,P,0,b.sortObjects),m.finish(),b.sortObjects===!0&&m.sort(et,ct),Ot=V.enabled===!1||V.isPresenting===!1||V.hasDepthSensing()===!1,Ot&&bt.addToRenderList(m,_),this.info.render.frame++,tt===!0&&j.beginShadows();let F=u.state.shadowsArray;ft.render(F,_,P),tt===!0&&j.endShadows(),this.info.autoReset===!0&&this.info.reset();let O=m.opaque,L=m.transmissive;if(u.setupLights(),P.isArrayCamera){let K=P.cameras;if(L.length>0)for(let rt=0,ut=K.length;rt<ut;rt++){let mt=K[rt];$l(O,L,_,mt)}Ot&&bt.render(_);for(let rt=0,ut=K.length;rt<ut;rt++){let mt=K[rt];Yl(m,_,mt,mt.viewport)}}else L.length>0&&$l(O,L,_,P),Ot&&bt.render(_),Yl(m,_,P);U!==null&&C===0&&(S.updateMultisampleRenderTarget(U),S.updateRenderTargetMipmap(U)),_.isScene===!0&&_.onAfterRender(b,_,P),ee.resetDefaultState(),M=-1,v=null,T.pop(),T.length>0?(u=T[T.length-1],tt===!0&&j.setGlobalState(b.clippingPlanes,u.state.camera)):u=null,E.pop(),E.length>0?m=E[E.length-1]:m=null};function go(_,P,F,O){if(_.visible===!1)return;if(_.layers.test(P.layers)){if(_.isGroup)F=_.renderOrder;else if(_.isLOD)_.autoUpdate===!0&&_.update(P);else if(_.isLight)u.pushLight(_),_.castShadow&&u.pushShadow(_);else if(_.isSprite){if(!_.frustumCulled||X.intersectsSprite(_)){O&&Ut.setFromMatrixPosition(_.matrixWorld).applyMatrix4(St);let rt=q.update(_),ut=_.material;ut.visible&&m.push(_,rt,ut,F,Ut.z,null)}}else if((_.isMesh||_.isLine||_.isPoints)&&(!_.frustumCulled||X.intersectsObject(_))){let rt=q.update(_),ut=_.material;if(O&&(_.boundingSphere!==void 0?(_.boundingSphere===null&&_.computeBoundingSphere(),Ut.copy(_.boundingSphere.center)):(rt.boundingSphere===null&&rt.computeBoundingSphere(),Ut.copy(rt.boundingSphere.center)),Ut.applyMatrix4(_.matrixWorld).applyMatrix4(St)),Array.isArray(ut)){let mt=rt.groups;for(let At=0,wt=mt.length;At<wt;At++){let yt=mt[At],Vt=ut[yt.materialIndex];Vt&&Vt.visible&&m.push(_,rt,Vt,F,Ut.z,yt)}}else ut.visible&&m.push(_,rt,ut,F,Ut.z,null)}}let K=_.children;for(let rt=0,ut=K.length;rt<ut;rt++)go(K[rt],P,F,O)}function Yl(_,P,F,O){let L=_.opaque,K=_.transmissive,rt=_.transparent;u.setupLightsView(F),tt===!0&&j.setGlobalState(b.clippingPlanes,F),O&&gt.viewport(R.copy(O)),L.length>0&&fr(L,P,F),K.length>0&&fr(K,P,F),rt.length>0&&fr(rt,P,F),gt.buffers.depth.setTest(!0),gt.buffers.depth.setMask(!0),gt.buffers.color.setMask(!0),gt.setPolygonOffset(!1)}function $l(_,P,F,O){if((F.isScene===!0?F.overrideMaterial:null)!==null)return;u.state.transmissionRenderTarget[O.id]===void 0&&(u.state.transmissionRenderTarget[O.id]=new mn(1,1,{generateMipmaps:!0,type:Nt.has("EXT_color_buffer_half_float")||Nt.has("EXT_color_buffer_float")?hs:vn,minFilter:ei,samples:4,stencilBuffer:r,resolveDepthBuffer:!1,resolveStencilBuffer:!1,colorSpace:Ht.workingColorSpace}));let K=u.state.transmissionRenderTarget[O.id],rt=O.viewport||R;K.setSize(rt.z*b.transmissionResolutionScale,rt.w*b.transmissionResolutionScale);let ut=b.getRenderTarget();b.setRenderTarget(K),b.getClearColor(W),Z=b.getClearAlpha(),Z<1&&b.setClearColor(16777215,.5),b.clear(),Ot&&bt.render(F);let mt=b.toneMapping;b.toneMapping=Bn;let At=O.viewport;if(O.viewport!==void 0&&(O.viewport=void 0),u.setupLightsView(O),tt===!0&&j.setGlobalState(b.clippingPlanes,O),fr(_,F,O),S.updateMultisampleRenderTarget(K),S.updateRenderTargetMipmap(K),Nt.has("WEBGL_multisampled_render_to_texture")===!1){let wt=!1;for(let yt=0,Vt=P.length;yt<Vt;yt++){let Yt=P[yt],de=Yt.object,le=Yt.geometry,Wt=Yt.material,Mt=Yt.group;if(Wt.side===Qe&&de.layers.test(O.layers)){let Se=Wt.side;Wt.side=Le,Wt.needsUpdate=!0,Zl(de,F,O,le,Wt,Mt),Wt.side=Se,Wt.needsUpdate=!0,wt=!0}}wt===!0&&(S.updateMultisampleRenderTarget(K),S.updateRenderTargetMipmap(K))}b.setRenderTarget(ut),b.setClearColor(W,Z),At!==void 0&&(O.viewport=At),b.toneMapping=mt}function fr(_,P,F){let O=P.isScene===!0?P.overrideMaterial:null;for(let L=0,K=_.length;L<K;L++){let rt=_[L],ut=rt.object,mt=rt.geometry,At=O===null?rt.material:O,wt=rt.group;ut.layers.test(F.layers)&&Zl(ut,P,F,mt,At,wt)}}function Zl(_,P,F,O,L,K){_.onBeforeRender(b,P,F,O,L,K),_.modelViewMatrix.multiplyMatrices(F.matrixWorldInverse,_.matrixWorld),_.normalMatrix.getNormalMatrix(_.modelViewMatrix),L.onBeforeRender(b,P,F,O,_,K),L.transparent===!0&&L.side===Qe&&L.forceSinglePass===!1?(L.side=Le,L.needsUpdate=!0,b.renderBufferDirect(F,P,O,L,_,K),L.side=Un,L.needsUpdate=!0,b.renderBufferDirect(F,P,O,L,_,K),L.side=Qe):b.renderBufferDirect(F,P,O,L,_,K),_.onAfterRender(b,P,F,O,L,K)}function pr(_,P,F){P.isScene!==!0&&(P=jt);let O=_t.get(_),L=u.state.lights,K=u.state.shadowsArray,rt=L.state.version,ut=vt.getParameters(_,L.state,K,P,F),mt=vt.getProgramCacheKey(ut),At=O.programs;O.environment=_.isMeshStandardMaterial?P.environment:null,O.fog=P.fog,O.envMap=(_.isMeshStandardMaterial?N:g).get(_.envMap||O.environment),O.envMapRotation=O.environment!==null&&_.envMap===null?P.environmentRotation:_.envMapRotation,At===void 0&&(_.addEventListener("dispose",It),At=new Map,O.programs=At);let wt=At.get(mt);if(wt!==void 0){if(O.currentProgram===wt&&O.lightsStateVersion===rt)return Kl(_,ut),wt}else ut.uniforms=vt.getUniforms(_),_.onBeforeCompile(ut,b),wt=vt.acquireProgram(ut,mt),At.set(mt,wt),O.uniforms=ut.uniforms;let yt=O.uniforms;return(!_.isShaderMaterial&&!_.isRawShaderMaterial||_.clipping===!0)&&(yt.clippingPlanes=j.uniform),Kl(_,ut),O.needsLights=cu(_),O.lightsStateVersion=rt,O.needsLights&&(yt.ambientLightColor.value=L.state.ambient,yt.lightProbe.value=L.state.probe,yt.directionalLights.value=L.state.directional,yt.directionalLightShadows.value=L.state.directionalShadow,yt.spotLights.value=L.state.spot,yt.spotLightShadows.value=L.state.spotShadow,yt.rectAreaLights.value=L.state.rectArea,yt.ltc_1.value=L.state.rectAreaLTC1,yt.ltc_2.value=L.state.rectAreaLTC2,yt.pointLights.value=L.state.point,yt.pointLightShadows.value=L.state.pointShadow,yt.hemisphereLights.value=L.state.hemi,yt.directionalShadowMap.value=L.state.directionalShadowMap,yt.directionalShadowMatrix.value=L.state.directionalShadowMatrix,yt.spotShadowMap.value=L.state.spotShadowMap,yt.spotLightMatrix.value=L.state.spotLightMatrix,yt.spotLightMap.value=L.state.spotLightMap,yt.pointShadowMap.value=L.state.pointShadowMap,yt.pointShadowMatrix.value=L.state.pointShadowMatrix),O.currentProgram=wt,O.uniformsList=null,wt}function Jl(_){if(_.uniformsList===null){let P=_.currentProgram.getUniforms();_.uniformsList=fs.seqWithValue(P.seq,_.uniforms)}return _.uniformsList}function Kl(_,P){let F=_t.get(_);F.outputColorSpace=P.outputColorSpace,F.batching=P.batching,F.batchingColor=P.batchingColor,F.instancing=P.instancing,F.instancingColor=P.instancingColor,F.instancingMorph=P.instancingMorph,F.skinning=P.skinning,F.morphTargets=P.morphTargets,F.morphNormals=P.morphNormals,F.morphColors=P.morphColors,F.morphTargetsCount=P.morphTargetsCount,F.numClippingPlanes=P.numClippingPlanes,F.numIntersection=P.numClipIntersection,F.vertexAlphas=P.vertexAlphas,F.vertexTangents=P.vertexTangents,F.toneMapping=P.toneMapping}function ou(_,P,F,O,L){P.isScene!==!0&&(P=jt),S.resetTextureUnits();let K=P.fog,rt=O.isMeshStandardMaterial?P.environment:null,ut=U===null?b.outputColorSpace:U.isXRRenderTarget===!0?U.texture.colorSpace:Mi,mt=(O.isMeshStandardMaterial?N:g).get(O.envMap||rt),At=O.vertexColors===!0&&!!F.attributes.color&&F.attributes.color.itemSize===4,wt=!!F.attributes.tangent&&(!!O.normalMap||O.anisotropy>0),yt=!!F.morphAttributes.position,Vt=!!F.morphAttributes.normal,Yt=!!F.morphAttributes.color,de=Bn;O.toneMapped&&(U===null||U.isXRRenderTarget===!0)&&(de=b.toneMapping);let le=F.morphAttributes.position||F.morphAttributes.normal||F.morphAttributes.color,Wt=le!==void 0?le.length:0,Mt=_t.get(O),Se=u.state.lights;if(tt===!0&&(ht===!0||_!==v)){let Pe=_===v&&O.id===M;j.setState(O,_,Pe)}let $t=!1;O.version===Mt.__version?(Mt.needsLights&&Mt.lightsStateVersion!==Se.state.version||Mt.outputColorSpace!==ut||L.isBatchedMesh&&Mt.batching===!1||!L.isBatchedMesh&&Mt.batching===!0||L.isBatchedMesh&&Mt.batchingColor===!0&&L.colorTexture===null||L.isBatchedMesh&&Mt.batchingColor===!1&&L.colorTexture!==null||L.isInstancedMesh&&Mt.instancing===!1||!L.isInstancedMesh&&Mt.instancing===!0||L.isSkinnedMesh&&Mt.skinning===!1||!L.isSkinnedMesh&&Mt.skinning===!0||L.isInstancedMesh&&Mt.instancingColor===!0&&L.instanceColor===null||L.isInstancedMesh&&Mt.instancingColor===!1&&L.instanceColor!==null||L.isInstancedMesh&&Mt.instancingMorph===!0&&L.morphTexture===null||L.isInstancedMesh&&Mt.instancingMorph===!1&&L.morphTexture!==null||Mt.envMap!==mt||O.fog===!0&&Mt.fog!==K||Mt.numClippingPlanes!==void 0&&(Mt.numClippingPlanes!==j.numPlanes||Mt.numIntersection!==j.numIntersection)||Mt.vertexAlphas!==At||Mt.vertexTangents!==wt||Mt.morphTargets!==yt||Mt.morphNormals!==Vt||Mt.morphColors!==Yt||Mt.toneMapping!==de||Mt.morphTargetsCount!==Wt)&&($t=!0):($t=!0,Mt.__version=O.version);let nn=Mt.currentProgram;$t===!0&&(nn=pr(O,P,L));let qi=!1,ze=!1,Ss=!1,se=nn.getUniforms(),qe=Mt.uniforms;if(gt.useProgram(nn.program)&&(qi=!0,ze=!0,Ss=!0),O.id!==M&&(M=O.id,ze=!0),qi||v!==_){gt.buffers.depth.getReversed()?(it.copy(_.projectionMatrix),rh(it),ah(it),se.setValue(A,"projectionMatrix",it)):se.setValue(A,"projectionMatrix",_.projectionMatrix),se.setValue(A,"viewMatrix",_.matrixWorldInverse);let Ue=se.map.cameraPosition;Ue!==void 0&&Ue.setValue(A,Tt.setFromMatrixPosition(_.matrixWorld)),Ft.logarithmicDepthBuffer&&se.setValue(A,"logDepthBufFC",2/(Math.log(_.far+1)/Math.LN2)),(O.isMeshPhongMaterial||O.isMeshToonMaterial||O.isMeshLambertMaterial||O.isMeshBasicMaterial||O.isMeshStandardMaterial||O.isShaderMaterial)&&se.setValue(A,"isOrthographic",_.isOrthographicCamera===!0),v!==_&&(v=_,ze=!0,Ss=!0)}if(L.isSkinnedMesh){se.setOptional(A,L,"bindMatrix"),se.setOptional(A,L,"bindMatrixInverse");let Pe=L.skeleton;Pe&&(Pe.boneTexture===null&&Pe.computeBoneTexture(),se.setValue(A,"boneTexture",Pe.boneTexture,S))}L.isBatchedMesh&&(se.setOptional(A,L,"batchingTexture"),se.setValue(A,"batchingTexture",L._matricesTexture,S),se.setOptional(A,L,"batchingIdTexture"),se.setValue(A,"batchingIdTexture",L._indirectTexture,S),se.setOptional(A,L,"batchingColorTexture"),L._colorsTexture!==null&&se.setValue(A,"batchingColorTexture",L._colorsTexture,S));let Ye=F.morphAttributes;if((Ye.position!==void 0||Ye.normal!==void 0||Ye.color!==void 0)&&Et.update(L,F,nn),(ze||Mt.receiveShadow!==L.receiveShadow)&&(Mt.receiveShadow=L.receiveShadow,se.setValue(A,"receiveShadow",L.receiveShadow)),O.isMeshGouraudMaterial&&O.envMap!==null&&(qe.envMap.value=mt,qe.flipEnvMap.value=mt.isCubeTexture&&mt.isRenderTargetTexture===!1?-1:1),O.isMeshStandardMaterial&&O.envMap===null&&P.environment!==null&&(qe.envMapIntensity.value=P.environmentIntensity),ze&&(se.setValue(A,"toneMappingExposure",b.toneMappingExposure),Mt.needsLights&&lu(qe,Ss),K&&O.fog===!0&&at.refreshFogUniforms(qe,K),at.refreshMaterialUniforms(qe,O,k,Q,u.state.transmissionRenderTarget[_.id]),fs.upload(A,Jl(Mt),qe,S)),O.isShaderMaterial&&O.uniformsNeedUpdate===!0&&(fs.upload(A,Jl(Mt),qe,S),O.uniformsNeedUpdate=!1),O.isSpriteMaterial&&se.setValue(A,"center",L.center),se.setValue(A,"modelViewMatrix",L.modelViewMatrix),se.setValue(A,"normalMatrix",L.normalMatrix),se.setValue(A,"modelMatrix",L.matrixWorld),O.isShaderMaterial||O.isRawShaderMaterial){let Pe=O.uniformsGroups;for(let Ue=0,_o=Pe.length;Ue<_o;Ue++){let ui=Pe[Ue];I.update(ui,nn),I.bind(ui,nn)}}return nn}function lu(_,P){_.ambientLightColor.needsUpdate=P,_.lightProbe.needsUpdate=P,_.directionalLights.needsUpdate=P,_.directionalLightShadows.needsUpdate=P,_.pointLights.needsUpdate=P,_.pointLightShadows.needsUpdate=P,_.spotLights.needsUpdate=P,_.spotLightShadows.needsUpdate=P,_.rectAreaLights.needsUpdate=P,_.hemisphereLights.needsUpdate=P}function cu(_){return _.isMeshLambertMaterial||_.isMeshToonMaterial||_.isMeshPhongMaterial||_.isMeshStandardMaterial||_.isShadowMaterial||_.isShaderMaterial&&_.lights===!0}this.getActiveCubeFace=function(){return w},this.getActiveMipmapLevel=function(){return C},this.getRenderTarget=function(){return U},this.setRenderTargetTextures=function(_,P,F){_t.get(_.texture).__webglTexture=P,_t.get(_.depthTexture).__webglTexture=F;let O=_t.get(_);O.__hasExternalTextures=!0,O.__autoAllocateDepthBuffer=F===void 0,O.__autoAllocateDepthBuffer||Nt.has("WEBGL_multisampled_render_to_texture")===!0&&(console.warn("THREE.WebGLRenderer: Render-to-texture extension was disabled because an external texture was provided"),O.__useRenderToTexture=!1)},this.setRenderTargetFramebuffer=function(_,P){let F=_t.get(_);F.__webglFramebuffer=P,F.__useDefaultFramebuffer=P===void 0};let hu=A.createFramebuffer();this.setRenderTarget=function(_,P=0,F=0){U=_,w=P,C=F;let O=!0,L=null,K=!1,rt=!1;if(_){let mt=_t.get(_);if(mt.__useDefaultFramebuffer!==void 0)gt.bindFramebuffer(A.FRAMEBUFFER,null),O=!1;else if(mt.__webglFramebuffer===void 0)S.setupRenderTarget(_);else if(mt.__hasExternalTextures)S.rebindTextures(_,_t.get(_.texture).__webglTexture,_t.get(_.depthTexture).__webglTexture);else if(_.depthBuffer){let yt=_.depthTexture;if(mt.__boundDepthTexture!==yt){if(yt!==null&&_t.has(yt)&&(_.width!==yt.image.width||_.height!==yt.image.height))throw new Error("WebGLRenderTarget: Attached DepthTexture is initialized to the incorrect size.");S.setupDepthRenderbuffer(_)}}let At=_.texture;(At.isData3DTexture||At.isDataArrayTexture||At.isCompressedArrayTexture)&&(rt=!0);let wt=_t.get(_).__webglFramebuffer;_.isWebGLCubeRenderTarget?(Array.isArray(wt[P])?L=wt[P][F]:L=wt[P],K=!0):_.samples>0&&S.useMultisampledRTT(_)===!1?L=_t.get(_).__webglMultisampledFramebuffer:Array.isArray(wt)?L=wt[F]:L=wt,R.copy(_.viewport),H.copy(_.scissor),z=_.scissorTest}else R.copy(xt).multiplyScalar(k).floor(),H.copy(Pt).multiplyScalar(k).floor(),z=qt;if(F!==0&&(L=hu),gt.bindFramebuffer(A.FRAMEBUFFER,L)&&O&&gt.drawBuffers(_,L),gt.viewport(R),gt.scissor(H),gt.setScissorTest(z),K){let mt=_t.get(_.texture);A.framebufferTexture2D(A.FRAMEBUFFER,A.COLOR_ATTACHMENT0,A.TEXTURE_CUBE_MAP_POSITIVE_X+P,mt.__webglTexture,F)}else if(rt){let mt=_t.get(_.texture),At=P;A.framebufferTextureLayer(A.FRAMEBUFFER,A.COLOR_ATTACHMENT0,mt.__webglTexture,F,At)}else if(_!==null&&F!==0){let mt=_t.get(_.texture);A.framebufferTexture2D(A.FRAMEBUFFER,A.COLOR_ATTACHMENT0,A.TEXTURE_2D,mt.__webglTexture,F)}M=-1},this.readRenderTargetPixels=function(_,P,F,O,L,K,rt){if(!(_&&_.isWebGLRenderTarget)){console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");return}let ut=_t.get(_).__webglFramebuffer;if(_.isWebGLCubeRenderTarget&&rt!==void 0&&(ut=ut[rt]),ut){gt.bindFramebuffer(A.FRAMEBUFFER,ut);try{let mt=_.texture,At=mt.format,wt=mt.type;if(!Ft.textureFormatReadable(At)){console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not in RGBA or implementation defined format.");return}if(!Ft.textureTypeReadable(wt)){console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not in UnsignedByteType or implementation defined type.");return}P>=0&&P<=_.width-O&&F>=0&&F<=_.height-L&&A.readPixels(P,F,O,L,Lt.convert(At),Lt.convert(wt),K)}finally{let mt=U!==null?_t.get(U).__webglFramebuffer:null;gt.bindFramebuffer(A.FRAMEBUFFER,mt)}}},this.readRenderTargetPixelsAsync=async function(_,P,F,O,L,K,rt){if(!(_&&_.isWebGLRenderTarget))throw new Error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");let ut=_t.get(_).__webglFramebuffer;if(_.isWebGLCubeRenderTarget&&rt!==void 0&&(ut=ut[rt]),ut){let mt=_.texture,At=mt.format,wt=mt.type;if(!Ft.textureFormatReadable(At))throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in RGBA or implementation defined format.");if(!Ft.textureTypeReadable(wt))throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in UnsignedByteType or implementation defined type.");if(P>=0&&P<=_.width-O&&F>=0&&F<=_.height-L){gt.bindFramebuffer(A.FRAMEBUFFER,ut);let yt=A.createBuffer();A.bindBuffer(A.PIXEL_PACK_BUFFER,yt),A.bufferData(A.PIXEL_PACK_BUFFER,K.byteLength,A.STREAM_READ),A.readPixels(P,F,O,L,Lt.convert(At),Lt.convert(wt),0);let Vt=U!==null?_t.get(U).__webglFramebuffer:null;gt.bindFramebuffer(A.FRAMEBUFFER,Vt);let Yt=A.fenceSync(A.SYNC_GPU_COMMANDS_COMPLETE,0);return A.flush(),await sh(A,Yt,4),A.bindBuffer(A.PIXEL_PACK_BUFFER,yt),A.getBufferSubData(A.PIXEL_PACK_BUFFER,0,K),A.deleteBuffer(yt),A.deleteSync(Yt),K}else throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: requested read bounds are out of range.")}},this.copyFramebufferToTexture=function(_,P=null,F=0){_.isTexture!==!0&&(Ci("WebGLRenderer: copyFramebufferToTexture function signature has changed."),P=arguments[0]||null,_=arguments[1]);let O=Math.pow(2,-F),L=Math.floor(_.image.width*O),K=Math.floor(_.image.height*O),rt=P!==null?P.x:0,ut=P!==null?P.y:0;S.setTexture2D(_,0),A.copyTexSubImage2D(A.TEXTURE_2D,F,0,0,rt,ut,L,K),gt.unbindTexture()};let uu=A.createFramebuffer(),du=A.createFramebuffer();this.copyTextureToTexture=function(_,P,F=null,O=null,L=0,K=null){_.isTexture!==!0&&(Ci("WebGLRenderer: copyTextureToTexture function signature has changed."),O=arguments[0]||null,_=arguments[1],P=arguments[2],K=arguments[3]||0,F=null),K===null&&(L!==0?(Ci("WebGLRenderer: copyTextureToTexture function signature has changed to support src and dst mipmap levels."),K=L,L=0):K=0);let rt,ut,mt,At,wt,yt,Vt,Yt,de,le=_.isCompressedTexture?_.mipmaps[K]:_.image;if(F!==null)rt=F.max.x-F.min.x,ut=F.max.y-F.min.y,mt=F.isBox3?F.max.z-F.min.z:1,At=F.min.x,wt=F.min.y,yt=F.isBox3?F.min.z:0;else{let Ye=Math.pow(2,-L);rt=Math.floor(le.width*Ye),ut=Math.floor(le.height*Ye),_.isDataArrayTexture?mt=le.depth:_.isData3DTexture?mt=Math.floor(le.depth*Ye):mt=1,At=0,wt=0,yt=0}O!==null?(Vt=O.x,Yt=O.y,de=O.z):(Vt=0,Yt=0,de=0);let Wt=Lt.convert(P.format),Mt=Lt.convert(P.type),Se;P.isData3DTexture?(S.setTexture3D(P,0),Se=A.TEXTURE_3D):P.isDataArrayTexture||P.isCompressedArrayTexture?(S.setTexture2DArray(P,0),Se=A.TEXTURE_2D_ARRAY):(S.setTexture2D(P,0),Se=A.TEXTURE_2D),A.pixelStorei(A.UNPACK_FLIP_Y_WEBGL,P.flipY),A.pixelStorei(A.UNPACK_PREMULTIPLY_ALPHA_WEBGL,P.premultiplyAlpha),A.pixelStorei(A.UNPACK_ALIGNMENT,P.unpackAlignment);let $t=A.getParameter(A.UNPACK_ROW_LENGTH),nn=A.getParameter(A.UNPACK_IMAGE_HEIGHT),qi=A.getParameter(A.UNPACK_SKIP_PIXELS),ze=A.getParameter(A.UNPACK_SKIP_ROWS),Ss=A.getParameter(A.UNPACK_SKIP_IMAGES);A.pixelStorei(A.UNPACK_ROW_LENGTH,le.width),A.pixelStorei(A.UNPACK_IMAGE_HEIGHT,le.height),A.pixelStorei(A.UNPACK_SKIP_PIXELS,At),A.pixelStorei(A.UNPACK_SKIP_ROWS,wt),A.pixelStorei(A.UNPACK_SKIP_IMAGES,yt);let se=_.isDataArrayTexture||_.isData3DTexture,qe=P.isDataArrayTexture||P.isData3DTexture;if(_.isDepthTexture){let Ye=_t.get(_),Pe=_t.get(P),Ue=_t.get(Ye.__renderTarget),_o=_t.get(Pe.__renderTarget);gt.bindFramebuffer(A.READ_FRAMEBUFFER,Ue.__webglFramebuffer),gt.bindFramebuffer(A.DRAW_FRAMEBUFFER,_o.__webglFramebuffer);for(let ui=0;ui<mt;ui++)se&&(A.framebufferTextureLayer(A.READ_FRAMEBUFFER,A.COLOR_ATTACHMENT0,_t.get(_).__webglTexture,L,yt+ui),A.framebufferTextureLayer(A.DRAW_FRAMEBUFFER,A.COLOR_ATTACHMENT0,_t.get(P).__webglTexture,K,de+ui)),A.blitFramebuffer(At,wt,rt,ut,Vt,Yt,rt,ut,A.DEPTH_BUFFER_BIT,A.NEAREST);gt.bindFramebuffer(A.READ_FRAMEBUFFER,null),gt.bindFramebuffer(A.DRAW_FRAMEBUFFER,null)}else if(L!==0||_.isRenderTargetTexture||_t.has(_)){let Ye=_t.get(_),Pe=_t.get(P);gt.bindFramebuffer(A.READ_FRAMEBUFFER,uu),gt.bindFramebuffer(A.DRAW_FRAMEBUFFER,du);for(let Ue=0;Ue<mt;Ue++)se?A.framebufferTextureLayer(A.READ_FRAMEBUFFER,A.COLOR_ATTACHMENT0,Ye.__webglTexture,L,yt+Ue):A.framebufferTexture2D(A.READ_FRAMEBUFFER,A.COLOR_ATTACHMENT0,A.TEXTURE_2D,Ye.__webglTexture,L),qe?A.framebufferTextureLayer(A.DRAW_FRAMEBUFFER,A.COLOR_ATTACHMENT0,Pe.__webglTexture,K,de+Ue):A.framebufferTexture2D(A.DRAW_FRAMEBUFFER,A.COLOR_ATTACHMENT0,A.TEXTURE_2D,Pe.__webglTexture,K),L!==0?A.blitFramebuffer(At,wt,rt,ut,Vt,Yt,rt,ut,A.COLOR_BUFFER_BIT,A.NEAREST):qe?A.copyTexSubImage3D(Se,K,Vt,Yt,de+Ue,At,wt,rt,ut):A.copyTexSubImage2D(Se,K,Vt,Yt,At,wt,rt,ut);gt.bindFramebuffer(A.READ_FRAMEBUFFER,null),gt.bindFramebuffer(A.DRAW_FRAMEBUFFER,null)}else qe?_.isDataTexture||_.isData3DTexture?A.texSubImage3D(Se,K,Vt,Yt,de,rt,ut,mt,Wt,Mt,le.data):P.isCompressedArrayTexture?A.compressedTexSubImage3D(Se,K,Vt,Yt,de,rt,ut,mt,Wt,le.data):A.texSubImage3D(Se,K,Vt,Yt,de,rt,ut,mt,Wt,Mt,le):_.isDataTexture?A.texSubImage2D(A.TEXTURE_2D,K,Vt,Yt,rt,ut,Wt,Mt,le.data):_.isCompressedTexture?A.compressedTexSubImage2D(A.TEXTURE_2D,K,Vt,Yt,le.width,le.height,Wt,le.data):A.texSubImage2D(A.TEXTURE_2D,K,Vt,Yt,rt,ut,Wt,Mt,le);A.pixelStorei(A.UNPACK_ROW_LENGTH,$t),A.pixelStorei(A.UNPACK_IMAGE_HEIGHT,nn),A.pixelStorei(A.UNPACK_SKIP_PIXELS,qi),A.pixelStorei(A.UNPACK_SKIP_ROWS,ze),A.pixelStorei(A.UNPACK_SKIP_IMAGES,Ss),K===0&&P.generateMipmaps&&A.generateMipmap(Se),gt.unbindTexture()},this.copyTextureToTexture3D=function(_,P,F=null,O=null,L=0){return _.isTexture!==!0&&(Ci("WebGLRenderer: copyTextureToTexture3D function signature has changed."),F=arguments[0]||null,O=arguments[1]||null,_=arguments[2],P=arguments[3],L=arguments[4]||0),Ci('WebGLRenderer: copyTextureToTexture3D function has been deprecated. Use "copyTextureToTexture" instead.'),this.copyTextureToTexture(_,P,F,O,L)},this.initRenderTarget=function(_){_t.get(_).__webglFramebuffer===void 0&&S.setupRenderTarget(_)},this.initTexture=function(_){_.isCubeTexture?S.setTextureCube(_,0):_.isData3DTexture?S.setTexture3D(_,0):_.isDataArrayTexture||_.isCompressedArrayTexture?S.setTexture2DArray(_,0):S.setTexture2D(_,0),gt.unbindTexture()},this.resetState=function(){w=0,C=0,U=null,gt.reset(),ee.reset()},typeof __THREE_DEVTOOLS__<"u"&&__THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe",{detail:this}))}get coordinateSystem(){return fn}get outputColorSpace(){return this._outputColorSpace}set outputColorSpace(t){this._outputColorSpace=t;let e=this.getContext();e.drawingBufferColorspace=Ht._getDrawingBufferColorSpace(t),e.unpackColorSpace=Ht._getUnpackColorSpace()}}});Bh();return {WebGLRenderer:Ka,Scene:ks,OrthographicCamera:ls,BufferGeometry:_n,BufferAttribute:we,ShaderMaterial:We,DoubleSide:Qe,Mesh:Oe}})();
+// Virtual shops have their own clock. Never write to a site's history.
+const tradeTypes = [
+  // category, sample name, sign, ticket, materials, equipment, utilities, solo capacity, demand, colour
+  ["茶饮","一口春茶","茶",16,6,50000,2200,88,105,0],
+  ["咖啡","山风咖啡","啡",24,9,85000,2800,61,76,1],
+  ["火锅","围炉小锅","锅",78,46,155000,6600,24,49,0],
+  ["甜品","月白糖水","甜",19,8,65000,2700,75,93,3],
+  ["面馆","一碗南山","面",23,10,68000,3600,63,89,0],
+  ["烘焙","晴天面包","麦",28,12,95000,4200,58,74,2],
+  ["粤式早茶","榕下茶楼","点",42,21,128000,5300,39,64,1],
+  ["烧烤","南风夜串","串",56,29,88000,4700,31,55,0],
+  ["轻食","青禾厨房","蔬",32,15,58000,2500,54,70,4],
+  ["卤味","老街卤铺","卤",36,19,52000,2900,69,76,2],
+  ["鲜花","一枝花房","花",65,34,38000,2100,29,38,3],
+  ["书店","纸上南山","书",48,29,70000,1800,48,45,5],
+  ["自定义","街角小铺","铺",30,12,60000,3000,52,69,5]
+];
+const inks = ["#ad402a","#116861","#985323","#9e4260","#4c713e","#335984"];
+const customType=tradeTypes.length-1;
+const pay=5500, maxCrew=3, seasonLength=26;
+function newPlan(site,k=1,budget=250000,crew=0){
+  const [kind,name,,price,materials,,,,,color]=tradeTypes[k];
+  return {id:site.id,k,kind:k===customType?"":kind,name,price,materials,budget,crew,color};
+}
+function shopBudget(p,rent){
+  const [, , , , ,equipment,utilities,solo]=tradeTypes[p.k];
+  const fixed=rent+utilities+p.crew*pay;
+  return {equipment,utilities,fixed,initial:p.budget-equipment-2*rent-contract(p).entry,
+    capacity:Math.round(solo*(1+.62*p.crew)),
+    target:Math.ceil(fixed/seasonLength/unitMargin(p))};
+}
+function planIssue(p,rent){
+  if(!p.name.trim())return "请写下店名";
+  if(!p.kind.trim())return "请填写自定义品类";
+  if(![p.price,p.materials].every(Number.isInteger)||p.price<1||p.price>9999||
+    p.materials<0||p.materials>=p.price)return "请填整数，客单价须高于成本，最高 9999 元";
+  if(unitMargin(p)<=0)return "扣除加盟费用后单笔亏损";
+  const {initial}=shopBudget(p,rent);
+  return initial<0?"还差 "+fmt(-initial)+" 元，请提高预算":"";
+}
+function startTrading(p,site){
+  const {initial}=shopBudget(p,site.rent);
+  return {...p,name:p.name.trim(),kind:p.kind.trim(),cash:initial,net:0,orders:0,day:0,
+    running:true,speed:1,regulars:0,last:null,topups:0};
+}
+const deals=[
+  {name:"自营",entry:0,fee:0,supply:0,lift:1},
+  {name:"连锁加盟",entry:36000,fee:.05,supply:.06,lift:1.18},
+  {name:"招商特惠",entry:9800,fee:.08,supply:.22,lift:1}
+];
+const contract=p=>Number.isInteger(p.deal)&&deals[p.deal]||deals[0];
+function unitMargin(p){
+  const d=contract(p);
+  return p.price*(1-d.fee)-p.materials*(1+d.supply);
+}
+function exposure(site){
+  return .62+.59*rand(site.id+130);
+}
+// Cache geographic candidates, never attach simulated events to historical tenants.
+const marketCache=new Map();
+function market(site){
+  if(marketCache.has(site.id))return marketCache.get(site.id);
+  const near=typeof all==="undefined"?[]:all.filter(s=>s!==site).map(s=>({
+    id:s.id,d:Math.round(Math.hypot(s.p[0]-site.p[0],s.p[1]-site.p[1])),type:s.h[4]?.type
+  })).filter(r=>r.d>=30&&r.d<=500).sort((a,b)=>a.d-b.d);
+  marketCache.set(site.id,near);return near;
+}
+function rivalsAt(p,site,day){
+  const near=market(site);
+  const direct=near.find(r=>r.type===p.k&&r.d<=250);
+  const others=near.filter(r=>r!==direct);
+  const slots=[[direct,0,"街坊老店",.92],[others[0],3+site.id%4,"折扣新店",.77],
+    [others.find(r=>r.d>=(others[0]?.d||0)+36),14+site.id%7,"连锁新店",.94]];
+  return slots.filter(([r,start])=>r&&start<=day).map(([r,start,name,price])=>{
+    const relative=p.price/(tradeTypes[p.k][3]*price);
+    const weight=(start===0?.19:.32)*Math.exp(-r.d/240)*Math.min(1.42,relative)*
+      (start>0&&day-start<5?1.25:1)*(p.strategy===1?.7:1);
+    return {...r,name,start,price:Math.round(price*tradeTypes[p.k][3]),weight};
+  });
+}
+function competition(n,near){
+  const share=near.reduce((a,b)=>a*(1-b.weight),1);
+  return {share,demand:Math.round(n*share)};
+}
+// Each row defines a risk family. Individual incidents vary in duration and severity.
+const riskFamilies=[
+ ["场地",.48,900,4,"门前围挡|公交站迁走|天桥封闭|商场改入口|停车场停用|临街招牌被遮|门前道路积水|人行道开挖"],
+ ["客群",.57,0,5,"写字楼搬迁|周边学校放假|园区居家办公|主力商户撤场|附近工地完工|社区入口改道|展会临时取消|游客团改线"],
+ ["租约",.94,5800,1,"物业补收公摊|租金优惠到期补差|招牌位加收费用|空调费补缴|门前外摆撤除|物业追加清运费|公区维修分摊|装修复原索赔"],
+ ["设备",.25,3500,2,"电路过载跳闸|空调压缩机故障|收银主机损坏|监控进水|卷帘门卡死|消防喷淋漏水|门店水管爆裂|后仓货架倒塌"],
+ ["供货",.64,1500,3,"供应商断货|上游临时提价|采购起订量翻倍|到货批次不合格|物流延误|关键包装短缺|供应商拒退次品|预付款难追回"],
+ ["库存",.83,2400,2,"备货过量报损|仓库返潮|库存账实不符|滞销品被迫清仓|运输挤压损坏|错订规格整批退货|过季库存积压|新品试销失败"],
+ ["用工",.55,1700,3,"主力店员离职|临时工爽约|排班撞上高峰|新人连续出错|加班费集中补发|员工受伤停工|交接漏单|培训后集体跳槽"],
+ ["口碑",.50,650,5,"排队过长引发差评|退款争议扩散|服务投诉|图片与实物不符|团购核销争议|熟客流失|卫生投诉|社交平台负面帖"],
+ ["平台",.59,1200,3,"搜索排名下滑|同城广告竞价上涨|平台补贴取消|配送范围缩小|团购抽成上涨|优惠券叠加失控|线上门店误下架|平台活动结算扣款"],
+ ["营销",.88,3100,2,"探店投放未转化|传单地址印错|开屏广告无效|联名活动取消|赠品预算超支|抽奖奖品超发|充值赠送过量|推广代理失联"],
+ ["履约",.62,1100,2,"配送员短缺|错发订单集中退款|大客户临时撤单|订单系统重复接单|预订漏记|包装破损赔付|团单超时拒收|配送丢件"],
+ ["管理",.81,2600,2,"收银交接短款|采购重复付款|盘点停业半天|账期坏账|标价录入错误|老客储值集中退款|对公订单拖欠|合作方突然撤资"],
+ ["整改",.18,4800,3,"消防通道整改|门头拆改|排水管线整改|噪声扰民限时营业|用电增容施工|漏水殃及邻铺|广告物料返工|后仓违规搭建拆除"],
+ ["天气",.38,400,2,"暴雨客流骤减|台风提前打烊|高温午市冷清|寒潮夜市缩短|大风刮坏雨棚|雷雨停电|暴晒损伤陈列|积水导致退单"],
+ ["竞争",.55,0,4,"对街半价周|连锁品牌发券|同行复制爆款|隔壁店延长营业|同类店包揽团单|附近快闪店引流|竞品会员日|竞品免配送费"],
+ ["餐饮",.27,3700,2,"冷柜故障整批报废|排烟管道堵塞|油烟投诉停厨|燃气检修停灶|核心厨师离职|备餐交叉污染报损|净水设备故障|食材冷链中断"],
+ ["加盟",.68,6100,3,"总部强制门头换代|品牌联名摊派|指定设备返厂|总部提高进货门槛|培训改为收费|总部撤回驻店督导|总部指定仓缺货|品牌广告费追缴"]
+];
+const shocks=riskFamilies.flatMap(([group,factor,fee,span,items],g)=>
+ items.split("|").map((event,i)=>({group,event,factor:Math.max(0,factor-(i%4)*.055),
+ charge:Math.round(fee*(.73+((i*3+g)%8)*.09)),duration:Math.max(1,span-i%2)})));
+function incident(p,day){
+  const list=shocks.filter(x=>(x.group!=="加盟"||p.deal>0)&&(x.group!=="餐饮"||p.k<10));
+  const period=9,block=Math.floor((day-5)/period);
+  const index=(Math.floor(rand(p.id+720)*list.length)+block*37)%list.length;
+  const delay=block===0?0:Math.floor(rand(p.id+block*713)*4);
+  return {...list[index],age:(day-5)%period-delay};
+}
+function settleDay(p,site){
+  if(!p.running||p.cash<0||p.closed)return;
+  const {fixed,capacity}=shopBudget(p,site.rent), d=contract(p);
+  const [,,,ticket,,,,,baseline]=tradeTypes[p.k];
+  const day=++p.day, seed=(p.id+7)*10007+day*37;
+  const weekend=(day-1)%7>=5;
+  const peak=weekend?[.91,1.25,.72,.89,1.21,1.04,.79,1.27][site.r]:1;
+  const news=[];
+  let factor=1,loss=0;
+  if(day<=3){factor=1.38-day*.1;news.push("开业热度递减")}
+  if(p.deal===2&&day===2){loss+=18000;news.push("总部要求更换指定设备 −¥18,000")}
+  if(p.deal===2&&day<6)factor*=1.16;
+  if(p.deal===2&&day===6)news.push("招商方停止引流，门店自行获客");
+  if(day>=5){
+    const {age,event,factor:mult,charge,duration,group}=incident(p,day);
+    const bill=age===0?charge:0;
+    if(age>=0&&age<duration){
+      factor*=mult;loss+=bill;
+      news.push(group+" · "+event+(bill?" −¥"+fmt(bill):"")+(duration>1?" "+(age+1)+"/"+duration:""));
+    }
+  }
+  if(rand(seed)<.14){factor*=.76;news.push("阵雨")}
+  if(weekend)news.push(peak<1?"周末客流回落":"周末客流上升");
+  const rivals=rivalsAt(p,site,day);
+  for(const r of rivals)if(r.start===day)news.unshift(r.d+" 米外"+r.name+"开张");
+  const approach=p.strategy===2?.9:1;
+  const paid=Math.max(1,Math.round(p.price*approach));
+  const ratio=paid/ticket;
+  const potential=Math.round(baseline*exposure(site)*peak*factor*(.84+.32*rand(seed+1))*
+    Math.min(1.65,Math.exp(1.45*(1-ratio)))*d.lift*(1+p.regulars/100));
+  const {demand,share}=competition(potential,rivals);
+  const served=Math.min(demand,capacity), revenue=served*paid;
+  const overhead=Math.round(day*fixed/26)-Math.round((day-1)*fixed/26);
+  const raw=served*p.materials,franchise=Math.round(revenue*d.fee+raw*d.supply);
+  const outreach=p.strategy===1?65:0;
+  const expense=overhead+loss+franchise+outreach;
+  const net=revenue-raw-expense;
+  p.regulars=Math.max(0,Math.min(15,p.regulars+(served<demand*.7?-2:served?1:0)));
+  p.cash+=net;p.net+=net;p.orders+=served;
+  const event=news.join(" · ")||"平日营业";
+  p.last={event,demand,served,revenue,expense,net,capacity,potential,overhead,loss,franchise,outreach,
+    diversion:Math.round(100*(1-share)),diverted:potential-demand,lostOrders:Math.min(potential,capacity)-served};
+  p.journal=[{day,event,net,diverted:potential-demand},...(p.journal||[])].slice(0,7);
+  if(p.cash<0){
+    p.running=false;
+    if(p.topups>=10000){p.closed=true;p.closeReason=event}
+  }
+}
+const tradeKey="nanshan.virtual.shops.v1", businesses=new Map(), dayProgress=new Map();
+let venture=null, preview=false, staffMenu=false, opening=0, businessTimer=null;
+function saveTrades(){
+  try{localStorage.setItem(tradeKey,JSON.stringify([...businesses.values()]))}
+  catch{if(!saveTrades.warned){flash("浏览器存储不可用，小店仅在本次页面有效");saveTrades.warned=true}}
+}
+function loadTrades(){
+  try{
+    for(const p of JSON.parse(localStorage.getItem(tradeKey)||"[]")){
+      const site=all.find(s=>s.id===p?.id);
+      if(!site||!Number.isInteger(p.k)||!tradeTypes[p.k]||!Number.isInteger(p.color)||!inks[p.color]||
+        typeof p.name!=="string"||p.name.length>16||typeof p.kind!=="string"||p.kind.length>10||
+        ![p.day,p.crew,p.cash,p.regulars,p.net,p.orders,p.topups].every(Number.isSafeInteger)||
+        p.day<0||p.crew<0||p.crew>maxCrew||![1,3].includes(p.speed)||typeof p.running!=="boolean"||
+        !budgets.includes(p.budget)||planIssue(p,site.rent))continue;
+      if(p.last && (typeof p.last.event!=="string"||
+        ![p.last.served,p.last.demand,p.last.net,p.last.revenue,p.last.expense].every(Number.isSafeInteger)))continue;
+      p.journal=Array.isArray(p.journal)?p.journal.filter(x=>x&&Number.isInteger(x.day)&&Number.isInteger(x.net)&&typeof x.event==="string").slice(0,7):[];
+      if(!Array.isArray(p.past))p.past=[];
+      if(p.closed)p.running=false;
+      businesses.set(p.id,p);
+    }
+  }catch{}
+}
+function scheduleTrades(){
+  if(businessTimer!==null)clearInterval(businessTimer);
+  businessTimer=null;
+  if(document.hidden||![...businesses.values()].some(p=>p.running))return;
+  let lastTime=performance.now();
+  businessTimer=setInterval(()=>{
+    const now=performance.now(),dt=Math.min(1000,now-lastTime);
+    lastTime=now;
+    if(document.hidden)return;
+    let changed=false;
+    for(const p of businesses.values()){
+      if(!p.running)continue;
+      let elapsed=(dayProgress.get(p.id)||0)+dt*p.speed;
+      if(elapsed>=6000){
+        elapsed-=6000;
+        settleDay(p,byId(p.id));changed=true;
+        if(p===venture){updateTradeBar();updateTradePin();if(p.closed){paintYear=-1;draw()}else layout();tradePulse(p.last.net)}
+      }
+      dayProgress.set(p.id,elapsed);
+      if(p===venture)$("#dayFill").style.transform="scaleX("+elapsed/6000+")";
+    }
+    if(changed){
+      saveTrades();
+      if(![...businesses.values()].some(p=>p.running))scheduleTrades();
+    }
+  },150);
+}
+function tradeFace(s){
+  return venture && venture.id===s.id ? venture : null;
+}
+
 // Street-scale geometry. Retain the source XY, remove the diorama plinth,
 // and undo the vertical exaggeration used for the district overview.
 const canvas = document.querySelector("#city");
@@ -5463,7 +6069,24 @@ function bake(tile) {
 }
 // The terrain is cached as 200 m tiles. Only a changed address
 // invalidates the cutaway. Year changes reuse all district geometry.
-let lastBounds;
+let lastBounds, shopStart=0, shopGeometry, shopOffset=0, shopScale=1;
+function liftShop(scale){
+  shopScale=scale;
+  const pos=gl?mesh.geometry.getAttribute("position"):null;
+  for(let i=shopStart;i<shopGeometry.length;i+=11){
+    for(let j=2;j<9;j+=3){
+      const z=2.74+(shopGeometry[i+j]-2.74)*scale;
+      m[shopOffset+i+j]=z;
+      if(pos)pos.array[(shopOffset+i)/11*9+j]=z/2;
+    }
+  }
+  if(pos){
+    const first=(shopOffset+shopStart)/11*9;
+    pos.clearUpdateRanges();
+    pos.addUpdateRange(first,pos.array.length-first);
+    pos.needsUpdate=true;
+  }
+}
 function prepareMesh(){
   if(!source)source=indexCity();
   const moved=renderedSite!==focused;
@@ -5481,12 +6104,13 @@ function prepareMesh(){
     if(moved||!tile.part)tile.part=bake(tile);
     total+=tile.part.length;parts.push(tile.part);
   }
-  const shop=miniature(focused);
+  const shop=shopGeometry=miniature(focused);
+  shopOffset=total;
   len=total+shop.length;m=new Float32Array(len);
   let offset=0;
   for(const part of parts){m.set(part,offset);offset+=part.length}
   m.set(shop,offset);
-  if(!gl)return;
+  if(!gl){if(opening)liftShop(shopScale);moveGuests(guestTime);return}
   if(!renderer){
     renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
     renderer.setClearColor(0,0);
@@ -5508,6 +6132,8 @@ function prepareMesh(){
   g.setAttribute("position",new T.BufferAttribute(xyz,3));
   g.setAttribute("color",new T.BufferAttribute(colors,3,true));
   mesh=new T.Mesh(g,material);scene.add(mesh);
+  if(opening)liftShop(shopScale);
+  moveGuests(guestTime);
 }
 
 const backend = gl ? "Three.js · WebGL 2" : "CPU · 软件光栅化";
@@ -5524,8 +6150,8 @@ let sx,
 function prepare() {
   W = canvas.clientWidth;
   H = canvas.clientHeight;
-  sx = W * .5;
-  sy = H * .566;
+  sx = W * (venture && H<=500 ? .296 : .5);
+  sy = venture ? tradeCenter() : H * .566;
   base = Math.max(W/1500, H/940, .63);
   unit = view.z * base;
   ca = Math.cos(view.a);
@@ -5642,10 +6268,12 @@ prepare();
 // A miniature on the selected building's centroid. All dimensions here are
 // illustrative. Neither the footprint nor the sign is a surveyed frontage.
 const shopInks=[0xb4492c,0x20605b,0x9f3531,0xcc7441];
-const shopStyle=s=>s.h[year]||historyOf(s,year).at(-1);
-const shopInk=s=>shopInks[shopStyle(s)?.type]??0xb04b30;
+const walkers=[];
+const shopStyle=s=>tradeFace(s)||s.h[year]||historyOf(s,year).at(-1);
+const shopInk=s=>tradeFace(s)?parseInt(inks[venture.color].slice(1),16):shopInks[shopStyle(s)?.type]??0xb04b30;
 function miniature(s){
-  const out=[], [X,Y]=s.p, open=!!s.h[year], ink=shopInk(s);
+  walkers.length=0;
+  const out=[], [X,Y]=s.p, own=tradeFace(s),open=own?!own.closed:!!s.h[year], ink=shopInk(s);
   const paper=0xffefd0, wood=0x69432e, dark=0x293b36;
   function face(a,b,c,k){
     out.push(2*(X+a[0]),2*(Y+a[1]),2*a[2],2*(X+b[0]),2*(Y+b[1]),2*b[2],
@@ -5725,6 +6353,8 @@ function miniature(s){
   for(let i=-15;i<19;i+=5)quad(...rect(i,-14.7,1.35,i+.07,12.7),0xc9bda6);
   for(let i=-11;i<13;i+=4)quad(...rect(-18.7,i,1.35,18.7,i+.07),0xc9bda6);
   quad(...rect(-11,-4,1.37,18,12),0xbfb39a);
+  // Keep paving and trees fixed as the shop rises from the foundation.
+  if(own)shopStart=out.length;
   box(-12,-8.4,1.37,12,9,1.76,0xb9a88c);
   box(-11.6,-7.9,1.76,11.6,9,2.04,0xe6cfae);
   box(-11.4,-6.5,2,11.4,9,13.2,0xffe3ae);
@@ -5802,12 +6432,76 @@ function miniature(s){
   box(7,-12,1.38,10.2,-11.35,5.5,wood,true);
   box(7.26,-12.08,1.82,9.94,-12,5.23,0x2a4638);
   for(const h of [2.52,3.14,4.26])box(7.7,-12.13,h,9.42,-12.09,h+.15,paper);
+  if(own&&!own.closed){
+    // Porch lamps and a crew wearing the shop colours.
+    for(const x of [-10,10]){
+      box(x-.08,-10.6,6.1,x+.08,-10.45,7.5,wood);
+      box(x-.56,-11.1,5.1,x+.56,-10.03,6.42,0xffb841);
+      box(x-.34,-10.92,4.88,x+.34,-10.22,5.13,ink);
+    }
+    for(let i=0;i<=own.crew;i++){
+      const x=[3.8,-4.2,6.4,-8][i],y=i===0?-9:-9.4;
+      for(const a of [-.4,.1])box(x+a,y,1.37,x+a+.3,y+.43,2.4,dark);
+      box(x-.62,y-.1,2.22,x+.62,y+.58,3.6,paper,true);
+      box(x-.44,y-.14,2.25,x+.44,y,3.4,ink);
+      box(x-.48,y-.18,3.61,x+.48,y+.69,4.61,0xe9ae79);
+      box(x-.55,y-.36,4.4,x+.55,y+.77,4.95,ink);
+    }
+    if(!preview)for(const [i,coat] of [0xe8a842,0x487d8c,0xb75339,0x657842].entries()){
+      const start=out.length;
+      box(-.85,-.35,.01,.94,.65,.03,0xb5ae9a);
+      box(-.4,-.19,0,-.08,.23,1.21,dark);
+      box(.08,-.19,0,.4,.23,1.21,dark);
+      box(-.61,-.34,1.09,.61,.34,2.43,coat);
+      box(-.44,-.36,2.44,.44,.45,3.36,0xe0ab77);
+      box(-.49,-.42,3.17,.49,.52,3.59,i%2?wood:dark);
+      box(.48,-.41,.79,.98,.18,1.57,paper);
+      walkers.push({start,end:out.length});
+    }
+  }
   return new Float32Array(out);
+}
+// Only update the small moving part of the vertex buffer. The software
+// renderer uses the same path at a lower cadence without rebuilding tiles.
+function moveGuests(time){
+  if(!walkers.length)return;
+  const pos=gl?mesh.geometry.getAttribute("position"):null;
+  const busy=venture.last?.demand??tradeTypes[venture.k][8];
+  const count=Math.min(4,Math.ceil(busy/24));
+  walkers.forEach(({start,end},i)=>{
+    const phase=(time/16500+i*.263)%1;
+    const u=phase<.45?phase/.45:phase>.55?(1-phase)/.45:1;
+    const turn=Math.min(1,u*1.6);
+    const x=(phase<.5?-1:1)*(26*(1-turn)+1.4*Math.min(1,Math.abs(phase-.5)*20));
+    const y=-24+11*Math.max(0,(u-.625)/.375);
+    const z=y<-15?.39:1.38;
+    const stride=u===1?0:Math.sin(phase*44*Math.PI);
+    const fade=Math.min(1,phase*30,(1-phase)*30);
+    for(let n=start;n<end;n+=11){
+      const part=Math.floor((n-start)/110);
+      const step=part===1?stride:part===2?-stride:0;
+      for(let j=0;j<9;j+=3){
+        const k=shopOffset+n+j;
+        m[k]=shopGeometry[n+j]+2*x+(turn<1?.45*step:0);
+        m[k+1]=shopGeometry[n+j+1]+2*y+(turn===1?.45*step:0);
+        m[k+2]=shopGeometry[n+j+2]*fade+2*z+(part>2?.19*Math.abs(stride):0);
+        if(i>=count){m[k]=m[k+1]=m[k+2]=0}
+        if(pos){
+          const v=(shopOffset+n)/11*9+j;
+          for(let c=0;c<3;c++)pos.array[v+c]=m[k+c]/2;
+        }
+      }
+    }
+  });
+  if(pos){
+    const first=(shopOffset+(opening?shopStart:walkers[0].start))/11*9;
+    pos.clearUpdateRanges();pos.addUpdateRange(first,pos.array.length-first);pos.needsUpdate=true;
+  }
 }
 // Draw the lettering in the projected plane of the 3D fascia. The reverse
 // face is never labelled. The name above the roof stays legible at all scales.
 function fascia(s){
-  if(Math.cos(view.a)<.32||Math.cos(view.t)<.28||unit<2.7)return;
+  if(Math.cos(view.a)<.32||Math.cos(view.t)<.28||unit<2.7||opening)return;
   const [x,y]=s.p, tenant=shopStyle(s);
   pen.save();
   const [px,py]=project(x,y-7.56,11.65);
@@ -5815,13 +6509,13 @@ function fascia(s){
   pen.transform(ca*k,sa*st*k,0,ct*k,px,py);
   pen.fillStyle="#fff3d2";pen.textAlign="center";pen.textBaseline="middle";
   pen.font='900 31px "Microsoft YaHei",sans-serif';
-  pen.fillText((tenant?.name||"待 租").split("").join(" "),0,0,228);
+  pen.fillText(Array.from(tenant?.name||"待 租").join(" "),0,0,228);
   pen.restore();
   const [a,b]=project(x+13.95,y-6.62,10.46);
   pen.save();pen.transform(ca*k,sa*st*k,0,ct*k,a,b);
   pen.font='bold 23px "Microsoft YaHei",sans-serif';
   pen.textAlign="center";pen.textBaseline="middle";pen.fillStyle="#35291f";
-  pen.fillText(s.h[year]?["茶","啡","锅","甜"][tenant.type]:"休",0,0);
+  pen.fillText(tradeFace(s)?tradeTypes[tenant.k][2]:s.h[year]?["茶","啡","锅","甜"][tenant.type]:"休",0,0);
   pen.restore();
 }
 
@@ -5931,6 +6625,411 @@ function placeContext(boxes){
     }
   }
   for(const [i,el] of contextMarks)if(!kept.has(i)){el.remove();contextMarks.delete(i)}
+}
+
+// Map controls and live preview share the actual focused site's projected anchor.
+const tradeButton=(action,label,cls="",extra="")=>btn("business:"+action,label,cls,extra);
+const signed=n=>(n<0?"−":"+")+"¥"+fmt(Math.abs(n));
+const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+let guestTime=3200,guestFrame=0;
+function watchGuests(){
+  cancelAnimationFrame(guestFrame);
+  if(!venture?.running||preview||document.hidden||reducedMotion())return;
+  let prev=performance.now();
+  function next(time){
+    if(!venture?.running||document.hidden||preview)return;
+    guestFrame=requestAnimationFrame(next);
+    if(time-prev<(gl?50:140)||frame||opening||M.hidden)return;
+    guestTime+=Math.min(200,time-prev);prev=time;
+    moveGuests(guestTime);
+    if(gl)renderer.render(scene,cam);
+    else redraw(()=>{});
+  }
+  guestFrame=requestAnimationFrame(next);
+}
+function updateShopLink(){
+  const el=$("#myShops");
+  el.hidden=!businesses.size;
+  el.innerHTML=ic("shop")+"<span>我的店</span>"+businesses.size;
+  el.setAttribute("aria-label","我的店 "+businesses.size);
+  $("#shopList").hidden=true;
+}
+function showShopList(){
+  const list=$("#shopList");
+  list.hidden=!list.hidden;
+  if(list.hidden)return;
+  list.innerHTML=[...businesses.values()].reverse().map(p=>btn("manage:"+p.id,
+    '<i style="background:'+inks[p.color]+'">'+ic("shop")+'</i><span>'+safe(p.name)+
+    '<small>'+addr(byId(p.id))+" · "+(p.closed?"已闭店":p.running?"营业中":p.cash<0?"资金不足":"已暂停")+
+    "</small></span>"+ic("right"),"item")).join("");
+}
+function leaveTrade(){
+  if(!venture)return;
+  cancelAnimationFrame(opening);opening=0;shopScale=1;
+  cancelAnimationFrame(guestFrame);
+  rivalFocus=null;$("#rivalLayer")?.remove();venture=null;preview=false;staffMenu=false;
+  $("#trade").hidden=true;
+  $("#tradePin").replaceChildren();
+  $("#tradePin").classList.remove("arriving");
+  $("#tradeBar").replaceChildren();
+  M.classList.remove("trading","planning");
+  paintYear=-1;
+}
+function returnToStreet(){
+  cancelFlight();leaveTrade();prepare();
+  Object.assign(view,homeCam());renderMap();draw();
+}
+function beginTrade(site,plan,retry=false){
+  cancelFlight();leaveTrade();stop();
+  if(focused!==site){trail=[];compared=3;year=4;cat=-1}
+  focused=site;region=site.r;touring=false;
+  $("#time").hidden=true;$("#story").hidden=true;
+  reveal();
+  preview=retry||!businesses.has(site.id);
+  venture=(!retry&&businesses.get(site.id)) || (plan?newPlan(site,plan[0],budgets[plan[1]],plan[2]):newPlan(site));
+  $("#trade").hidden=false;
+  M.classList.add("trading");M.classList.toggle("planning",preview);
+  $("#tradeNav").innerHTML=tradeButton("back",ic("back")+"回街区")+
+    '<span><i></i>模拟经营</span>';
+  $("#trade").insertAdjacentHTML("beforeend",'<div id="rivalLayer"></div>');
+  if(preview)renderPlanner();
+  else renderLedger();
+  updateTradePin();prepare();Object.assign(view,tradeCamera());
+  paintYear=-1;renderMap();draw();watchGuests();
+}
+function tradeBounds(){
+  const wide=H<=500;
+  const top=wide?63:W<670?103:72;
+  const start=top+$("#tradePin").offsetHeight+12;
+  const end=wide?H-4:H-$("#tradeBar").offsetHeight-(W<760?28:36);
+  const zoom=Math.min((W*(wide ? .5 : 1)-52)/43,Math.max(2.1,(end-start)/35),11.7);
+  return {top,start,end,zoom};
+}
+function tradeCenter(){
+  const {start,end,zoom}=tradeBounds();
+  return (start+end+zoom*6)*.5;
+}
+function tradeCamera(){
+  const {zoom}=tradeBounds();
+  return {x:focused.p[0],y:focused.p[1],a:.38,t:.51,z:zoom/base};
+}
+function positionTrade(x,y,boxes){
+  const pin=$("#tradePin");
+  const w=pin.offsetWidth/2,h=pin.offsetHeight;
+  const onMap=x>=0&&x<=W&&y>=-h&&y<H;
+  pin.style.visibility=onMap?"visible":"hidden";
+  const left=Math.max(w+5,Math.min(W-w-5,x));
+  const bottom=Math.max(h+tradeBounds().top,Math.min(H-15,y-9));
+  pin.style.left=left+"px";pin.style.top=bottom+"px";
+  if(onMap)boxes.push([left-w-6,bottom-h-6,left+w+6,bottom+5]);
+  for(const sel of ["#tradeNav","#tradeBar"]){
+    const r=$(sel).getBoundingClientRect();
+    boxes.push([r.left-6,r.top-6,r.right+6,r.bottom+6]);
+  }
+}
+function updateTradePin(){
+  const p=venture, pin=$("#tradePin");
+  const state=p.closed?"已闭店":preview?"招牌预览":p.cash<0?"周转不足":p.running?"营业中":"已暂停";
+  let actions="";
+  if(p.closed)actions='<div class="tradeActions">'+tradeButton("retry","原址重开","accent")+tradeButton("detail","闭店复盘")+'</div>';
+  else if(!preview){
+    if(staffMenu){
+      const extra=shopBudget({...p,crew:p.crew+1},focused.rent).capacity-shopBudget(p,focused.rent).capacity;
+      actions='<div class="crewLine">'+(p.crew===maxCrew?"已满员":"每人 ¥5,500 / 月 · 每天多接 "+extra+" 单")+'</div>'+
+        '<div class="tradeActions">'+tradeButton("crew","返回")+
+        (p.crew?tradeButton("release","减 1 人"):"")+
+        (p.crew<maxCrew?tradeButton("hire","确认招工","accent"):"")+'</div>';
+    }else{
+      actions='<div class="tradeActions">'+
+        (p.cash<0?tradeButton("fund","补入 ¥10,000","accent"):
+        tradeButton("toggle",ic(p.running?"pause":"play",true)+(p.running?"暂停经营":"继续经营"),"accent"))+
+        tradeButton("crew",ic("plus")+(p.crew===maxCrew?"排班":"招工"))+'</div>';
+    }
+  }
+  const key=[preview,state,p.crew,staffMenu].join("-");
+  // Keep buttons stable when a day settles or the name changes mid-composition.
+  if(pin.dataset.layout!==key||!pin.firstChild){
+    pin.dataset.layout=key;
+    pin.innerHTML=actions+'<div class="signboard"><i></i><b></b><span></span></div>';
+  }
+  const sign=pin.querySelector(".signboard");
+  sign.querySelector("i").textContent=tradeTypes[p.k][2];
+  sign.querySelector("b").textContent=p.name.trim()||"未题名";
+  sign.querySelector("span").textContent=(p.kind.trim()||"自定义")+" · "+state;
+  pin.style.setProperty("--paint",inks[p.color]);
+
+}
+function renderPlanner(){
+  const p=venture;
+  const options=(items,current)=>items.map((v,i)=>'<option value="'+i+'" '+(i===current?"selected":"")+'>'+v+'</option>').join("");
+  const field=(label,id,value,props)=>'<label>'+label+'<input id="'+id+'" value="'+safe(value)+'" '+props+'></label>';
+  const bar=$("#tradeBar");
+  bar.innerHTML='<form id="planner" autocomplete="off">'+
+    '<div class="tradeFields"><label>经营品类<select id="tradeKind">'+options(tradeTypes.map(t=>t[0]),p.k)+'</select></label>'+
+    field("自定品类","customKind",p.kind,'maxlength="10" placeholder="如 饺子馆"')+
+    field("店名","tradeName",p.name,'maxlength="16" placeholder="写下店名"')+
+    '<label>启动预算<select id="tradeBudget">'+options(budgets.map(n=>n/10000+" 万元"),budgets.indexOf(p.budget))+'</select></label>'+
+    '<div class="paintLabel">门面颜色<div class="paints">'+inks.map((c,i)=>tradeButton("paint:"+i,"","","type=button aria-label="+["朱红","松绿","栗棕","梅红","草绿","靛蓝"][i]+' style="--ink-tone:'+c+'"')).join("")+'</div></div></div>'+
+    '<div class="riskPlan"><select aria-label="经营模式" id="deal">'+options(deals.map(d=>d.name),0)+'</select><span id="dealNote"></span></div>'+
+    '<div class="tradeCosts">'+field("客单价 ¥","tradePrice",p.price,'type="number" min="1" max="9999"')+
+    field("单均成本 ¥","tradeCost",p.materials,'type="number" min="0" max="9998"')+
+    '<div id="estimate"></div><button type="submit" id="launchShop">'+ic("shop")+'挂牌开业</button></div></form>';
+  $("#customKind").parentElement.hidden=p.k!==customType;
+  $("#planner").oninput=e=>{
+    if(e.target.id==="tradeKind"){
+      const k=+e.target.value;
+      const next=newPlan(focused,k,p.budget,p.crew);
+      if(p.name!==tradeTypes[p.k][1])next.name=p.name;
+      Object.assign(p,next);
+      $("#tradeName").value=p.name;
+      $("#customKind").value=p.kind;$("#customKind").parentElement.hidden=k!==customType;
+      $("#tradePrice").value=p.price;$("#tradeCost").value=p.materials;
+      paintYear=-1;
+    }
+    p.deal=+$("#deal").value;
+    p.name=$("#tradeName").value;
+    if(p.k===customType)p.kind=$("#customKind").value;
+    p.price=$("#tradePrice").valueAsNumber;p.materials=$("#tradeCost").valueAsNumber;
+    p.budget=budgets[+$("#tradeBudget").value];
+    updateEstimate();updateTradePin();
+    if(e.target.id==="tradeKind"){prepare();Object.assign(view,tradeCamera());draw()}
+    else layout();
+  };
+  $("#planner").onsubmit=e=>{e.preventDefault();tradeAction("open")};
+  updateEstimate();
+}
+function updateEstimate(){
+  const p=venture, {initial,equipment,target,capacity}=shopBudget(p,focused.rent);
+  const issue=planIssue(p,focused.rent);
+  $("#dealNote").textContent=marketNote(p);
+  $("#launchShop").disabled=!!issue;
+  $("#estimate").innerHTML='<span>月租 ¥'+fmt(focused.rent)+' · 装修设备 ¥'+fmt(equipment)+
+    ' · 押二'+(p.crew?" · 雇员 "+p.crew+" 人":"")+'</span><b class="'+(issue||target>capacity?"loss":"")+'">'+
+    (issue||'余 ¥'+fmt(initial)+' · 保本 '+target+' 单/天'+(target>capacity?'，建议招工':''))+'</b>';
+  $$(".paints button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===p.color)));
+}
+function renderLedger(){
+  $("#tradeBar").innerHTML='<div class="tradeNews"><span id="dailyEvent"></span><span id="tradeRate"></span></div>'+
+    '<div class="riskTools">'+tradeButton("look","周边竞品")+'<span id="impact"></span><select id="strategy" aria-label="应对策略"><option>照常经营</option><option>维护熟客 · ¥65/天</option><option>全场九折</option></select></div>'+
+    '<div class="ledger"><div id="tradeStats"></div><div class="ledgerActions">'+tradeButton("speed","1×")+
+    tradeButton("detail",ic("chart")+"账本","","aria-expanded=false")+'</div></div>'+
+    '<div id="tradeDetail" hidden></div><div class="dayTrack"><div id="dayFill"></div></div>';
+  $("#strategy").selectedIndex=venture.strategy||0;
+  $("#strategy").onchange=e=>{venture.strategy=e.target.selectedIndex;flash("新策略从下个营业日生效");saveTrades();updateTradeBar();layout()};
+  updateTradeBar();
+}
+function updateTradeBar(){
+  const p=venture,r=p.last;
+  const {capacity,fixed,target,utilities}=shopBudget(p,focused.rent);
+  $("#strategy").disabled=!!p.closed;
+  $('[data-a="business:speed"]').disabled=!!p.closed;
+  const rivals=rivalsAt(p,focused,p.day);
+  $('[data-a="business:look"]').textContent="竞品 "+rivals.length+" 家 ›";
+  const change=competition(100,rivals);
+  $("#impact").textContent="预计分流 "+(100-change.demand)+"% · 今日少接 "+(r?.lostOrders??0)+" 单";
+  const stat=(label,value,cls="")=>'<div><small>'+label+'</small><b class="'+cls+'">'+value+'</b></div>';
+  $("#tradeStats").innerHTML=stat("营业日","第 "+p.day+" 天")+stat("接单 / 上限",(r?.served??0)+" / "+(Number.isSafeInteger(r?.capacity)?r.capacity:capacity))+
+    stat("今日净流入",r?signed(r.net):"—",r?.net<0?"loss":"gain")+
+    stat("可用现金","¥"+fmt(p.cash),p.cash<0?"loss":"")+stat("雇员",p.crew+" 人");
+  $("#dailyEvent").textContent=p.closed?"第 "+p.day+" 天闭店 · "+(p.cash<0?"现金缺口 ¥"+fmt(-p.cash):"主动止损")+" · "+(r?.event||"未营业"):p.cash<0?"现金不足 · 仅可补资一次 · "+r.event:
+    !r?"新招牌挂好了，等第一位客人上门":r.event+(r.demand>r.served?" · 未接 "+(r.demand-r.served)+" 单":" · 接下了全部订单");
+  $("#tradeRate").textContent=p.running?(6/p.speed)+" 秒 / 天":"已暂停";
+  $('[data-a="business:speed"]').textContent=p.speed+"×";
+  $("#dayFill").style.transform="scaleX("+(dayProgress.get(p.id)||0)/6000+")";
+  $("#tradeDetail").innerHTML='<p>今日营收 ¥'+fmt(r?.revenue||0)+' − 原料 ¥'+fmt((r?.served||0)*p.materials)+
+    ' − 其他支出 ¥'+fmt(r?.expense||0)+'　·　累计 '+fmt(p.orders)+' 单，净利 '+signed(p.net)+'</p>'+
+    '<p>月租 ¥'+fmt(focused.rent)+' ＋ 人工 ¥'+fmt(p.crew*pay)+' ＋ 杂费 ¥'+fmt(utilities)+' ＝ ¥'+fmt(fixed)+
+    '，按 26 个营业日分摊。客单 ¥'+p.price+'，成本 ¥'+p.materials+'，每天 '+target+' 单保本（常价，未计突发支出及营销）。上限 '+capacity+' 单/天。</p>'+
+    riskSummary(p,r)+'<p>已补入 ¥'+fmt(p.topups)+' · 未计店主工资、税费及开店投入。仅为模拟。</p>';
+}
+function tradeAction(action,index){
+  if(!venture)return;
+  if(action==="back")return returnToStreet();
+  if(action==="rival"||action==="look")return inspectRival(+index);
+  if(action==="retry"&&venture.closed)return beginTrade(focused,null,true);
+  if(venture.closed&&action!=="detail")return;
+  const p=venture;
+  if(preview){
+    if(action==="paint"){
+      p.color=+index;updateEstimate();updateTradePin();paintYear=-1;draw();
+    }
+    if(action!=="open"||planIssue(p,focused.rent))return;
+    venture=startTrading(p,focused);
+    const former=businesses.get(p.id);
+    if(former?.closed)venture.past=[{name:former.name,day:former.day,net:former.net},...(former.past||[])].slice(0,12);
+    businesses.set(p.id,venture);preview=false;
+    M.classList.remove("planning");
+    renderLedger();updateTradePin();
+    header();panel();saveTrades();
+    prepare();Object.assign(view,tradeCamera());paintYear=-1;
+    animateOpening();scheduleTrades();watchGuests();return;
+  }
+  switch(action){
+    case "detail":{
+      const detail=$("#tradeDetail");
+      detail.hidden=!detail.hidden;
+      $('[data-a="business:detail"]').setAttribute("aria-expanded",String(!detail.hidden));
+      prepare();Object.assign(view,tradeCamera());draw();return;
+    }
+    case "retire":
+      if(!confirm("结束这家店的经营？门店会落闸并保留账本，之后可以在原址重开。"))return;
+      p.closed=true;p.running=false;staffMenu=false;paintYear=-1;break;
+    case "toggle":if(p.cash>=0)p.running=!p.running;break;
+    case "crew":staffMenu=!staffMenu;break;
+    case "hire":case "release":{
+      const count=p.crew+(action==="hire"?1:-1);
+      if(count<0||count>maxCrew)return;
+      p.crew=count;staffMenu=false;paintYear=-1;
+      break;
+    }
+    case "fund":if(p.cash<0&&p.topups<10000){p.cash+=10000;p.topups+=10000;if(p.cash<0){p.closed=true;paintYear=-1}}break;
+    case "speed":p.speed=p.speed===1?3:1;break;
+    default:return;
+  }
+  updateTradeBar();updateTradePin();
+  if(["crew","hire","release"].includes(action)){
+    prepare();Object.assign(view,tradeCamera());
+  }
+  if(action==="hire"||action==="release")tradePulse("上限 "+shopBudget(p,focused.rent).capacity+" 单/天");
+  draw();saveTrades();scheduleTrades();watchGuests();
+}
+function tradePulse(value){
+  if(reducedMotion())return;
+  const el=document.createElement("strong");
+  el.className="tradePulse";
+  el.textContent=typeof value==="string"?value:signed(value);
+  if(value<0)el.classList.add("debit");
+  $("#tradePin").append(el);setTimeout(()=>el.remove(),1750);
+}
+function animateOpening(){
+  if(reducedMotion()){draw();return}
+  const start=performance.now(),pin=$("#tradePin");
+  pin.classList.add("arriving");
+  const burst=document.createElement("div");
+  burst.className="ribbons";
+  for(let j=0;j<28;j++){
+    const strip=document.createElement("i");
+    const angle=j*2.4,r=48+rand(j)*118;
+    strip.style.cssText="--dx:"+Math.cos(angle)*r+"px;--dy:"+(Math.sin(angle)*r*.62-10)+"px;--spin:"+j*85+"deg;background:"+[inks[venture.color],"#f8bc50","#fff4cc","#2b7768"][j%4];
+    burst.append(strip);
+  }
+  pin.append(burst);
+  function rise(t){
+    const k=Math.min(1,Math.max(0,(t-start)/960));
+    const u=k-1;
+    liftShop(1+.96*(2.7*u*u*u+1.7*u*u));
+    moveGuests(guestTime);
+    if(k===1){
+      opening=0;pin.classList.remove("arriving");draw();
+    }else{draw(true);opening=requestAnimationFrame(rise)}
+  }
+  shopScale=.04;opening=requestAnimationFrame(rise);draw(true);
+  setTimeout(()=>burst.remove(),1750);
+}
+
+// Optional personal waypoints on the street. Suppress them during historical replay.
+const shopWaypoints=new Map();
+function placeShopLinks(boxes,noCover){
+  const keep=new Set();
+  if(!venture&&!touring&&$("#time").hidden&&cat<0&&year===4){
+    for(const p of businesses.values()){
+      const site=byId(p.id),here=site===focused;
+      if(!here&&distance(site)>Math.min(280,W/unit*.6))continue;
+      const [x,y]=here?project(site.p[0],site.p[1]-24,.4):
+        project(site.p[0],site.p[1],topAt.get(site.p)??8);
+      if(x<10||x>W-10||y<80||y>H-25)continue;
+      let el=shopWaypoints.get(p.id);
+      if(!el){
+        el=document.createElement("button");
+        el.dataset.a="manage:"+p.id;
+        el.className="personalPin";
+        el.style.setProperty("--paint",inks[p.color]);
+        el.title="模拟经营 · "+addr(site)+" · "+p.name;
+        el.innerHTML=ic("shop")+"<span>我的店 · "+safe(p.name)+"</span>";
+        $("#markers").append(el);shopWaypoints.set(p.id,el);
+      }
+      const u=el.offsetWidth/2+4,v=el.offsetHeight/2+4;
+      const cy=here?Math.max(y+v,noCover[3]+v):y-v;
+      if(x<u||x>W-u||cy>H-v||boxes.some(([l,t,r,b])=>x+u>l&&x-u<r&&cy+v>t&&cy-v<b))continue;
+      el.style.left=x+"px";el.style.top=cy+"px";
+      boxes.push([x-u,cy-v,x+u,cy+v]);keep.add(p.id);
+    }
+  }
+  for(const [id,el] of shopWaypoints)if(!keep.has(id)){el.remove();shopWaypoints.delete(id)}
+}
+
+// Competitors use the same projection as the shop. The bearing remains
+// clickable when a competing address is outside the current viewport.
+let rivalFocus=null;
+function rivalPins(boxes){
+  const layer=$("#rivalLayer");
+  if(!layer)return;
+  const p=venture, list=rivalsAt(p,focused,p.day||0);
+  const key=list.map(r=>r.id+":"+r.weight).join("|");
+  if(layer.dataset.key!==key){
+    layer.dataset.key=key;
+    layer.innerHTML=list.map(r=>tradeButton("rival:"+r.id,ic("shop")+"<span>"+r.name+
+      "<small>"+r.d+" m · 分流 "+Math.round(r.weight*100)+"%</small></span>","rival",'type="button"')).join("");
+  }
+  const bottom=$("#tradeBar").getBoundingClientRect().top;
+  const edge=H<=500?W*.55:W;
+  const slots=[];
+  list.forEach((r,i)=>{
+    const s=byId(r.id),el=layer.children[i];
+    const [x,y]=project(s.p[0],s.p[1],topAt.get(s.p)||6);
+    const w=el.offsetWidth/2+5,h=el.offsetHeight/2+4;
+    let left=Math.max(w,Math.min(edge-w-42,x)),top;
+    const lo=H<=500?100:132,hi=(H<=500?H:bottom)-h-6;
+    for(const a of [left,w+4,edge-w-50]){
+      for(let j=0;j<16;j++){
+        const b=Math.min(hi,Math.max(lo+h,y-h))+(j%2?-1:1)*Math.ceil(j/2)*h*2;
+        if(b<lo||b>hi||[...boxes,...slots].some(([l,t,u,v])=>a+w>l&&a-w<u&&b+h>t&&b-h<v))continue;
+        left=a;top=b;break;
+      }
+      if(top!=null)break;
+    }
+    el.hidden=false;
+    el.style.visibility=top==null?"hidden":"visible";
+    if(top==null)return;
+    slots.push([left-w,top-h,left+w,top+h]);
+    el.style.left=left+"px";el.style.top=top+"px";
+    el.classList.toggle("tracked",rivalFocus===r.id);
+    pen.save();pen.strokeStyle="#a03528";pen.lineWidth=1.7;pen.setLineDash([4,4]);
+    const length=Math.hypot(x-left,y-top)||1;
+    pen.beginPath();pen.moveTo(left,top);
+    pen.lineTo(left+(x-left)*Math.min(1,92/length),top+(y-top)*Math.min(1,92/length));pen.stroke();
+    pen.fillStyle="#982f20";pen.beginPath();pen.arc(x,y,5,0,Math.PI*2);pen.fill();pen.restore();
+  });
+  boxes.push(...slots);
+}
+function inspectRival(id){
+  const list=rivalsAt(venture,focused,venture.day||0);
+  const r=list.find(o=>o.id===id)||list[0];
+  if(!r)return flash("当前没有同类竞品");
+  const s=byId(r.id);
+  if(rivalFocus===r.id){rivalFocus=null;fit();return}
+  rivalFocus=r.id;
+  const z=Math.min(tradeCamera().z,Math.max(.85,Math.min(W*.62,H*.55)/(r.d*base)));
+  animate({x:(s.p[0]+focused.p[0])/2,y:(s.p[1]+focused.p[1])/2,z,a:Math.atan2(s.p[1]-focused.p[1],s.p[0]-focused.p[0]),t:.8});
+  flash(r.name+" · 模拟客单 ¥"+r.price+" · "+r.d+" 米 · 再点回店");
+}
+function marketNote(p){
+  const d=contract(p),count=rivalsAt(p,focused,0).length;
+  const location=exposure(focused);
+  const note=p.deal===2?"仅样板间 · 引流 5 天 · 第 2 天强制设备 ¥18,000":p.deal===1?"品牌引流假设 +18%":"无品牌引流";
+  return "模拟客源 "+(location<.8?"偏弱":location<1?"一般":"较强")+" · 同类 "+count+" 家 · "+note+
+    (d.entry?" · 首付 ¥"+fmt(d.entry)+" · 抽成 "+Math.round(d.fee*100)+"% · 进货加价 "+Math.round(d.supply*100)+"%":"");
+}
+function riskSummary(p,r){
+  const list=rivalsAt(p,focused,p.day);
+  const journal=p.journal||[];
+  const burn=-journal.reduce((a,x)=>a+x.net,0)/Math.max(1,journal.length);
+  const daysLeft=p.cash<0?"已断流":burn>0?"按近期净流出约可撑 "+Math.floor(p.cash/burn)+" 天":"近期未净流出";
+  const past=(p.past||[]).filter(s=>s&&typeof s.name==="string").map(s=>"<div>旧招牌 · "+safe(s.name)+" · "+fmt(s.day)+" 天 · "+signed(s.net)+"</div>").join("");
+  return (p.closed?"":tradeButton("retire","止损闭店","retire"))+past+'<p class="riskText">'+contract(p).name+" · "+daysLeft+" · "+list.length+" 家竞品"+
+    (r?.potential!=null?" · 当日分流率 "+fmt(r.diversion??0)+"% · 原需求 "+r.potential+" → 分流后 "+r.demand+" · 实少接 "+r.lostOrders+" 单":"")+'</p>'+
+    '<p>分摊 ¥'+fmt(r?.overhead??r?.expense??0)+' · 加盟及采购溢价 ¥'+fmt(r?.franchise||0)+' · 事件支出 ¥'+fmt(r?.loss||0)+' · 维护熟客 ¥'+fmt(r?.outreach||0)+'</p>'+
+    '<div class="riskHistory">'+journal.map(j=>'<div>第 '+j.day+' 天　'+safe(j.event)+' · 分流 '+fmt(j.diverted||0)+' 单　'+signed(j.net)+'</div>').join("")+'</div>';
 }
 
 const $ = (s) => document.querySelector(s),
@@ -6252,6 +7351,10 @@ function findSites(input){
   const q=compact(input);
   if(!q)return [];
   let found=[];
+  for(const p of businesses.values()){
+    if(compact(p.name).includes(q)||compact(area(byId(p.id).r)+p.name).includes(q))
+      found.push({s:byId(p.id),p,rank:-1});
+  }
   for(const s of all){
     const address=compact(addr(s)), building=compact(buildings.get(s.p)||"");
     const shop=years.slice().reverse().find(t=>s.h[t] && compact(s.h[t].name).includes(q));
@@ -6274,7 +7377,8 @@ function search(reset=true){
   results.hidden=!activeSearch;
   $("#picks").hidden=activeSearch;
   if(!activeSearch)return;
-  results.innerHTML=matches.slice(0,limit).map(({s,t})=>{
+  results.innerHTML=matches.slice(0,limit).map(({s,t,p})=>{
+    if(p)return btn("manage:"+s.id,ic("shop")+"<span>"+safe(p.name)+"<small>我的店 · "+addr(s)+" · 模拟经营</small></span>"+ic("right"),"item");
     const nearby=buildings.get(s.p);
     const last=historyOf(s,t).at(-1);
     return btn("visit:"+s.id+":"+t,ic("pin")+"<span>"+addr(s)+"<small>"+Y(t)+" · "+
@@ -6291,19 +7395,22 @@ input.onkeydown=e=>{
 $("#search").onsubmit=e=>{
   e.preventDefault();
   search();
-  if(matches.length)enter(matches[0].s,matches[0].t);
+  if(matches[0]?.p)beginTrade(matches[0].s);
+  else if(matches.length)enter(matches[0].s,matches[0].t);
   else if(!input.value.trim())enter(demo,4);
   else input.focus();
 };
 $("#picks").innerHTML='<small>从这里逛起</small>'+[demo,samples[7][1],samples[4][1]]
   .map(s=>btn("visit:"+s.id+":4",area(s.r)+" "+String(s.n+1).padStart(3,"0"))).join("");
 function header(){
+  updateShopLink();
   $(".place").innerHTML=ic("pin")+(M.hidden?"深圳南山":addr(focused))+ic("down");
   $("#saved").innerHTML=ic("save",saved.length>0)+"<span>收藏"+(saved.length?" "+saved.length:"")+"</span>";
   $("#saved").setAttribute("aria-label","我的收藏");
   $("#help").innerHTML=ic("help");
 }
 function home(){
+  leaveTrade();
   D.close();stop();cancelFlight(true);
   M.hidden=true;$("#landing").hidden=false;document.body.classList.add("atHome");
   $("#resume").hidden=!focused;input.value="";search();header();
@@ -6313,6 +7420,7 @@ function reveal(){
   document.body.classList.remove("atHome");prepare();
 }
 function enter(s,t=year,walk=false){
+  leaveTrade();
   cancelFlight();stop();touring=false;
   if(!walk){cat=-1;trail=[];$("#time").hidden=true}
   if(cat>=0&&!what(s,t))cat=-1;
@@ -6331,17 +7439,19 @@ function renderMap(){
 }
 function panel(){
   $("#panel").innerHTML=btn("filters",ic("filter")+(cat<0?"筛选":kinds[cat]),cat<0?"":"picked")+
-    btn("stats",ic("chart")+"统计")+btn("around",ic("layers")+"周边",contextFilter>=0?"picked":"");
+    btn("stats",ic("chart")+"统计")+btn("biz",ic("target")+"商圈分析")+
+    btn("around",ic("layers")+"周边",contextFilter>=0?"picked":"");
   $("#controls").innerHTML=ib("random","dice","随机逛一家旧店")+ib("tools","settings","更多地图工具")+
     ib("plus","plus","放大")+ib("minus","minus","缩小")+btn("fit",ic("reset")+"<span>复位</span>","","title=恢复默认视角并回到选中铺位 aria-label=恢复默认视角并回到选中铺位");
   $("#dock").innerHTML=ib("prev","back","上一站")+
     btn("timeline",ic("clock")+when()+" 年"+ic("down"),"date",'aria-expanded="'+!$("#time").hidden+'"')+
-    btn("next","沿街走走"+ic("next"),"forward");
+    btn("next","沿街走走"+ic("next"),"forward")+
+    btn("trade",ic("shop")+(businesses.has(focused.id)?"我的小店":"在此开店"),"startTrade");
   $("#dock [data-a=prev]").disabled=!trail.length;
 }
 function filters(){
   modal("筛选店铺",'<p class="muted">按当年的店铺或空铺上一家店的品类筛选。</p>'+
-    ["全部",...kinds].map((name,i)=>btn("cat:"+(i-1),ic(i?"c"+(i-1):"shop")+"<span>"+name+"</span>"+(i===cat+1?"✓":""),"item")).join(""));
+    ["全部",...kinds].map((name,i)=>btn("cat:"+(i-1),ic(i?"c"+(i-1):"shop")+"<span>"+name+"</span>"+(i===cat+1?"<small>已选</small>":""),"item")).join(""));
 }
 function statistics(whole=false){
   const [n,a,b]=stats(whole?all:plots[region],year);
@@ -6399,6 +7509,7 @@ function layout(){
   pen.setTransform(ratio,0,0,ratio,0,0);pen.clearRect(0,0,W,H);
   const boxes=[];
   updateCue();
+  if(venture)$("#nearbyCue").hidden=true;
   const [px,roofY]=project(focused.p[0],focused.p[1],18.35);
   const py=roofY-unit*st*(Math.abs(sa)*8+Math.abs(ca)*2)-4;
   const [hx,hy]=project(...focused.p.slice(0,2),8);
@@ -6412,7 +7523,9 @@ function layout(){
     fascia(focused);
     hit.style.left=hx+"px";hit.style.top=hy+"px";
     hit.style.width=hw*2+"px";hit.style.height=hh*2+"px";
-    hit.title=addr(focused)+" · 点开故事";
+    hit.title=addr(focused)+(venture?" · 回到店前":" · 点开故事");
+    hit.setAttribute("aria-label",hit.title);
+    hit.dataset.a=venture?"fit":"current";
   }
   const noCover=[hx-hw-7,hy-hh-4,hx+hw+7,hy+hh+6];
   for(const id of ["header","#nearbyCue","#panel","#orient","#time","#dock","#controls","#story","#skip"]){
@@ -6420,9 +7533,10 @@ function layout(){
     const r=el.getBoundingClientRect();
     boxes.push([r.left-5,r.top-M.offsetTop-5,r.right+5,r.bottom-M.offsetTop+5]);
   }
-  const nearest=all.filter(s=>distance(s)<Math.min(240,W/unit*.53) && (cat<0||what(s,year)))
+  if(venture){positionTrade(px,py,boxes);rivalPins(boxes)}
+  const nearest=venture?[]:all.filter(s=>distance(s)<Math.min(240,W/unit*.53) && (cat<0||what(s,year)))
     .sort((a,b)=>distance(a)-distance(b));
-  const candidates=[focused,...(touring?[]:nearest.filter(s=>s!==focused))];
+  const candidates=venture?[]:[focused,...(touring?[]:nearest.filter(s=>s!==focused))];
   const keep=new Set();
   const cap=touring||view.z<2.5?1:tiny()?2:4;
   for(const s of candidates){
@@ -6476,6 +7590,7 @@ function layout(){
     }
   }
   if(inFrame)boxes.push(noCover);
+  placeShopLinks(boxes,noCover);
   placeContext(boxes);
   for(const [s,el] of marks)if(!keep.has(s)){el.remove();marks.delete(s)}
   $("#needle").style.transform="rotate("+Math.atan2(Math.sin(view.a),Math.cos(view.a)*Math.sin(view.t))+"rad)";
@@ -6509,6 +7624,7 @@ function animate(dest,duration=480){
   requestAnimationFrame(fly);
 }
 function homeCam(){
+  if(venture)return tradeCamera();
   const narrow=Math.min(1,W/480);
   const scale=tiny()?Math.max(3.2,6.25*narrow):8.55;
   const fitHeight=Math.max(2.5,(H*.566-172)/(19*base));
@@ -6523,7 +7639,7 @@ let touches=new Map(),grab,previousPinch;
 M.oncontextmenu=e=>e.preventDefault();
 M.onpointerdown = (e) => {
   block = false;
-  if (e.target.closest("#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue")) return;
+  if (e.target.closest("#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue,#trade")) return;
   touches.set(e.pointerId, [e.clientX, e.clientY]);
   grab = [e.clientX, e.clientY];
   previousPinch = null;
@@ -6559,7 +7675,7 @@ M.onpointerup = M.onpointercancel = (e) => {
   previousPinch = null;
   M.classList.remove("drag");
   if (block) {
-    if(!touring && distance(focused)>Math.min(W,H)*.36/unit){
+    if(!venture && !touring && distance(focused)>Math.min(W,H)*.36/unit){
       const near=all.filter(s=>cat<0||what(s,year)).sort((a,b)=>distance(a)-distance(b))[0];
       if(near && near!==focused){
         trail.push(focused);focused=near;region=near.r;header();panel();updateTime();
@@ -6571,7 +7687,7 @@ M.onpointerup = M.onpointercancel = (e) => {
 M.addEventListener(
   "wheel",
   (e) => {
-    if (e.target.closest("#time,#panel,#story")) return;
+    if (e.target.closest("#time,#panel,#story,#trade")) return;
     e.preventDefault();
     scale(view.z * Math.exp(-Math.sign(e.deltaY) * 0.15), e.clientX, e.clientY - M.offsetTop);
   },
@@ -6737,7 +7853,8 @@ ${row("<b>五年里，开过 " + hs.length + " 家店</b>", "<small>点年份换
 ${o ? row("同年片区内其他" + kinds[o.type] + "店", "<b>" + same + " 家</b>", "bill") : ""}
 ${row("月租假设", "<b>" + fmt(s.rent) + " 元</b>", "bill")}
 ${notice(risk[5], risk[6])}
-${mainbtn("start", "我来开一家")}
+${mainbtn("tradeArchive", businesses.has(s.id)?"回到我的小店":"在地图上开店")}
+${btn("start", "先算算开店成本", "outline")}
 ${btn("walk", "在地图上看这一年", "outline")}
 <p class="muted">虚构店铺与故事，按年展示。离场原因未知，歇业不代表亏损。</p>`,
     previous,
@@ -6825,7 +7942,7 @@ ${bill("每月房租", store.rent) + bill("每月人工", wages[a]) + bill("水�
 <small>${fmt(month)} 元 ÷ 26 天 ÷ ${margin} 元，向上取整。未计老板工资、税费、平台费和收回开店投入。试算仅供演示。</small>
 ${notice("去现场验证", districts[store.r][6] + " 对照每天 " + threshold + " " + u + " 的目标想一想。")}
 ${mainbtn("start", "换个方案再算") + btn("walk", "回街区看看", "outline")}
-${cash >= 0 ? btn("game", "选玩 · 经营一个月 ›", "link") : ""}`,
+${cash >= 0 ? mainbtn("tradePlan",businesses.has(store.id)?"回到我的小店":"用这个方案在地图上开店")+btn("game", "选玩 · 经营一个月 ›", "link") : ""}`,
     "step:2",
   );
 }
@@ -6845,22 +7962,34 @@ ${bill("开张后可用现金", cash) + bill("月底可用现金", cash + net)}
 }
 function help(){
  modal("怎么逛这条街？",mainbtn("tour","看一间铺的五年")+
+ "<h3>在这里开店</h3><p>到喜欢的铺位点「在此开店」，选品类、换招牌，写下店名。落成后自动营业，店顶能招工、暂停或继续。每 6 秒模拟一天，页面隐藏时停表。点「我的店」随时回访，模拟经营不会改写五年档案。</p>"+
  "<h3>找一家店</h3><p>输入片区、模拟铺号、楼名或历年店名。试试「科技园 037」。按回车进入首条结果，留空则从 037 号铺出发。</p>"+
  "<h3>沿街逛逛</h3><p>点招牌读故事，点沿街走走去附近一间铺。左键拖动平移，右键拖动旋转和俯仰，滚轮或双指缩放。点「复位」回到选中店铺的默认视角。黑色箭头指向当前小店，黑白图标代表品类。点「周边」查看学校、居住、商业和交通线索。</p>"+
  "<h3>在原址换年份</h3><p>点底部年份，拖动或播放时间轴。选择两个年份对照招牌，点开档案可以收藏铺位、试算开店或模拟一个月。</p>"+
+ "<h3>看商圈分析</h3><p>点「商圈分析」进入面板，按当前铺位与年份列出约 500 米内的在营竞品、品类图表、空铺线索和规则型风险线索；点品类标签可筛选，点列表项可直接跳到那间铺位。竞品与历史租户是两组独立数据，均为演示设定。</p>"+
  "<small>© OpenStreetMap contributors · ODbL。建筑与道路基于地理数据，店面按建筑中心放大示意，近处楼体为便于观察做了简化。周边分类来自底图名称。探索顺序不作导航。店铺、地址编号、故事及经营数值均属模拟，不代表真实经营情况。收藏仅保存在本机。渲染方式为 "+backend+"。</small>");
 }
 document.addEventListener("keydown",e=>{
- if(e.key!=="Escape"||D.open||M.hidden)return;
+ if(e.key!=="Escape"||D.open)return;
+ if(!$("#shopList").hidden){$("#shopList").hidden=true;return}
+ if(M.hidden)return;
+ if(venture){if(staffMenu)tradeAction("crew");else returnToStreet();return}
  if(destination)cancelFlight(true);
  else if(!$("#time").hidden)changeTime();
 });
 document.addEventListener("click", (e) => {
+  if(!e.target.closest("#shopList,#myShops"))$("#shopList").hidden=true;
   let b = e.target.closest("[data-a]");
   if (!b || (block && b.closest("#markers,#storeHit") && e.detail)) return;
   let [a, x, y] = b.dataset.a.split(":"),
     n = +x;
   switch (a) {
+    case "shops":showShopList();break;
+    case "manage":beginTrade(byId(n));break;
+    case "trade":beginTrade(focused);break;
+    case "tradeArchive":beginTrade(store);break;
+    case "tradePlan":beginTrade(store,form);break;
+    case "business":tradeAction(x,y);break;
     case "day":
       D.close();
       toggleNight();
@@ -6884,6 +8013,8 @@ document.addEventListener("click", (e) => {
     case "skip":cancelFlight(true);break;
     case "timeline":changeTime();break;
     case "around":contextPanel();break;
+    case "biz":bizOpen();break;
+    case "bizcat":bizSetCat(n);break;
     case "context":
       contextFilter=n;
       if(n===-2){D.close();flash("已隐藏周边标识")}
@@ -6985,9 +8116,236 @@ document.addEventListener("click", (e) => {
       break;
   }
 });
-addEventListener("resize",()=>{if(!M.hidden){prepare();renderMap();draw()}});
+addEventListener("resize",()=>{if(!M.hidden){prepare();if(venture)Object.assign(view,tradeCamera());renderMap();draw()}});
+loadTrades();
+scheduleTrades();
+document.addEventListener("visibilitychange",scheduleTrades);
+document.addEventListener("visibilitychange",watchGuests);
 header();
 
+
+// 商圈分析：纯计算 + 面板渲染。顶层只声明函数与常量，零 DOM 副作用。
+// 竞品定义：以 focused.p 为中心、BIZ_RULES.radius 米内、排除自身，
+// 且该铺 s.h[year] 非空（当年在营）的其他铺位；距离用 distance(s,...focused.p)。
+// 「历史租户记录」与「周边竞品」是两组独立数据，绝不混用数量。
+
+const BIZ_RULES = { radius: 500, turnover: 3, categoryCrowd: 2, listLimit: 8 };
+let bizCat = -1;
+
+function bizCompetitors() {
+  const out = [];
+  if (!focused) return out;
+  const [x, y] = focused.p;
+  for (const s of all) {
+    if (s === focused || !s.h[year]) continue;
+    const d = distance(s, x, y);
+    if (d <= BIZ_RULES.radius) out.push({ s, d, o: s.h[year] });
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+
+function bizStats(list) {
+  const counts = kinds.map(() => 0);
+  for (const c of list) {
+    if (c.o && c.o.type >= 0 && c.o.type < kinds.length) counts[c.o.type]++;
+  }
+  return kinds.map((name, type) => ({ type, name, count: counts[type] }))
+    .filter((s) => s.count > 0)
+    .sort((a, b) => b.count - a.count || a.type - b.type);
+}
+
+function bizHistoryCount() {
+  return historyOf(focused, year).length;
+}
+
+/** 在营 / 空铺 / 未知：中文文字 + 语义图标，不单靠颜色传达。 */
+function bizStatus(s, t) {
+  if (!s || !Array.isArray(s.h) || t < 0 || t >= s.h.length)
+    return { label: "未知", icon: "help" };
+  if (s.h[t]) return { label: "在营", icon: "shop" };
+  return { label: "空铺", icon: "stone" };
+}
+
+/** 周边空铺是独立线索，不计入在营竞品的 KPI 与品类图表。 */
+function bizVacant() {
+  const out = [];
+  if (!focused) return out;
+  const [x, y] = focused.p;
+  for (const s of all) {
+    if (s === focused || s.h[year]) continue;
+    const d = distance(s, x, y);
+    if (d <= BIZ_RULES.radius) out.push({ s, d });
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, 3);
+}
+
+function bizOverview(stats, list) {
+  const top = stats[0];
+  return top
+    ? `该铺位约 ${fmt(BIZ_RULES.radius)} 米演示范围内共 ${fmt(list.length)} 家在营竞品，覆盖 ${fmt(stats.length)} 个品类，其中 ${top.name} ${fmt(top.count)} 家。`
+    : `该铺位约 ${fmt(BIZ_RULES.radius)} 米演示范围内暂无当年在营竞品。`;
+}
+
+/** 规则③：仅在已完成开店试算、且试算铺位就是当前铺位时复用 calc() 口径。 */
+function bizBreakEven() {
+  if (typeof form === "undefined" || !Array.isArray(form)) return null;
+  if (typeof store === "undefined" || !store || store !== focused) return null;
+  if (typeof trial === "undefined" || trial === null || trial < 0 || trial > 2) return null;
+  const c = calc();
+  if (!c || !Number.isFinite(c.threshold)) return null;
+  const chosen = [Math.floor(c.threshold * .72), c.threshold, Math.ceil(c.threshold * 1.25)][trial];
+  if (chosen >= c.threshold) return null;
+  return {
+    title: "盈亏平衡订单量偏高",
+    basis: `按试算口径每天至少需 ${fmt(c.threshold)} ${units[c.k]}，当前假设日销量 ${fmt(chosen)} ${units[c.k]}`,
+    tip: "建议核实获客成本与订单量假设",
+  };
+}
+
+/** 4 类规则与阈值集中在此；每条为「标题 / 触发依据 / 建议核实事项」。 */
+function bizRisks(stats) {
+  const out = [];
+  const hc = bizHistoryCount();
+  if (hc >= BIZ_RULES.turnover) {
+    out.push({
+      title: "同铺位历史更替较多",
+      basis: `该铺位存在 ${fmt(hc)} 条历史租户记录`,
+      tip: "建议进一步核实更替原因与租约条件",
+    });
+  }
+  const target = bizCat >= 0 ? stats.find((s) => s.type === bizCat) : stats[0];
+  if (target && target.count >= BIZ_RULES.categoryCrowd) {
+    out.push({
+      title: "同品类竞争集中",
+      basis: `周边${target.name}类竞品 ${fmt(target.count)} 家`,
+      tip: "建议评估差异化定位与获客成本",
+    });
+  }
+  const be = bizBreakEven();
+  if (be) out.push(be);
+  const emptyYears = focused.h.slice(0, year + 1).filter((x) => !x).length;
+  const parts = [];
+  if (emptyYears) parts.push(`本铺位截至 ${when()} 年有 ${fmt(emptyYears)} 个年份为空铺`);
+  if (hc) parts.push(`${fmt(hc)} 条历史租户记录未收录退场原因`);
+  if (parts.length) {
+    out.push({ title: "部分信息未知", basis: parts.join("、"), tip: "结论仅供参考，建议补充核实公开信息" });
+  }
+  return out;
+}
+
+/** 环形图：stroke-dasharray 分段，描边色走 currentColor + 语义类，无第三方库。 */
+function bizDonut(stats, total) {
+  const R = 48, C = 2 * Math.PI * R;
+  let acc = 0;
+  const rings = stats.map((st) => {
+    const len = C * st.count / total;
+    const seg = `<circle class="bizSeg bizC${st.type}" cx="70" cy="70" r="${R}" fill="none" stroke="currentColor" stroke-width="19" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"/>`;
+    acc += len;
+    return seg;
+  }).join("");
+  return `<svg class="bizDonut" viewBox="0 0 140 140" role="img" aria-label="品类分布环形图"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--edge)" stroke-width="19"/><g transform="rotate(-90 70 70)">${rings}</g><text class="bizDonutNum" x="70" y="68" text-anchor="middle">${fmt(total)}</text><text class="bizDonutCap" x="70" y="88" text-anchor="middle">家竞品</text></svg>`;
+}
+
+function bizBars(stats) {
+  const max = Math.max(1, ...stats.map((s) => s.count));
+  const step = 300 / Math.max(1, stats.length);
+  const bars = stats.map((st, i) => {
+    const h = Math.round(92 * st.count / max), cx = step * i + step / 2;
+    return `<g class="bizC${st.type}"><rect x="${(cx - 13).toFixed(1)}" y="${110 - h}" width="26" height="${h}" rx="3" fill="currentColor"/><text class="bizBarNum" x="${cx.toFixed(1)}" y="${(104 - h).toFixed(1)}" text-anchor="middle">${fmt(st.count)}</text><text class="bizBarCap" x="${cx.toFixed(1)}" y="132" text-anchor="middle">${safe(st.name)}</text></g>`;
+  }).join("");
+  return `<svg class="bizBars" viewBox="0 0 300 150" role="img" aria-label="各品类竞品数量对比柱状图"><line x1="0" y1="110" x2="300" y2="110" stroke="var(--edge)" stroke-width="1"/>${bars}</svg>`;
+}
+
+function bizKpi(list, stats) {
+  const nearest = list.length ? Math.round(list[0].d) : null;
+  const items = [
+    ["周边竞品总数", list.length ? fmt(list.length) : "0", "家"],
+    ["覆盖品类数", fmt(stats.length), "个"],
+    ["最近竞品距离", nearest === null ? "未知" : fmt(nearest), nearest === null ? "" : "米"],
+    ["本铺位历史更替记录数", fmt(bizHistoryCount()), "条"],
+  ];
+  return `<div class="bizKpis">` + items.map(([label, value, unit]) =>
+    `<div class="bizKpi"><small>${label}</small><b>${value}</b><span>${unit}</span></div>`).join("") + `</div>`;
+}
+
+function bizCharts(stats, total) {
+  const empty = `<p class="bizEmpty">当前铺位暂无竞品统计数据（演示）</p>`;
+  const legend = stats.length
+    ? `<p class="bizLegend">文字图例：${stats.map((s) => `<span class="bizChip bizC${s.type}">${safe(s.name)} ${fmt(s.count)} 家</span>`).join("")}</p>`
+    : "";
+  return `<div class="bizCharts">` +
+    `<div class="bizChart"><h3 class="bizSub">${ic("layers")}品类分布</h3>${total && stats.length ? bizDonut(stats, total) : empty}</div>` +
+    `<div class="bizChart"><h3 class="bizSub">${ic("chart")}各品类竞品数量对比</h3>${stats.length ? bizBars(stats) : empty}</div>` +
+    `</div>${legend}` +
+    (bizCat >= 0 ? btn("bizcat:-1", "清除筛选查看全部", "outline") : "");
+}
+
+function bizList(list) {
+  if (!list.length) {
+    return `<p class="bizEmpty">${bizCat >= 0 ? "没有符合该品类筛选的竞品" : "该范围内暂无当年在营竞品"}</p>` +
+      (bizCat >= 0 ? btn("bizcat:-1", "清除筛选", "outline") : "");
+  }
+  const shown = list.slice(0, BIZ_RULES.listLimit);
+  const more = list.length > shown.length
+    ? `<p class="muted">共 ${fmt(list.length)} 家，按距离由近及远显示前 ${fmt(shown.length)} 家。</p>` : "";
+  return more + `<div class="bizRows">` + shown.map((c) => {
+    const st = bizStatus(c.s, year);
+    return btn("visit:" + c.s.id + ":" + year,
+      ic(st.icon) + `<span>${safe(c.o.name)}（演示）<small>${safe(addr(c.s))} · ${safe(kinds[c.o.type] || "未知")}</small></span>` +
+      `<small class="bizStatus">${ic(st.icon)}${st.label} · 约 ${fmt(Math.round(c.d))} 米</small>` + ic("right"),
+      "item bizRow");
+  }).join("") + `</div>`;
+}
+
+function bizVacantRows(vacant) {
+  if (!vacant.length) return `<p class="muted">该范围内没有空铺记录。</p>`;
+  return `<div class="bizRows">` + vacant.map(({ s, d }) =>
+    btn("visit:" + s.id + ":" + year,
+      ic("stone") + `<span>${safe(addr(s))}（演示）<small>该年份无在营记录</small></span>` +
+      `<small class="bizStatus">${ic("stone")}空铺 · 约 ${fmt(Math.round(d))} 米</small>` + ic("right"),
+      "item bizRow bizVacantRow")).join("") + `</div>`;
+}
+
+function bizRiskRows(risks) {
+  if (!risks.length) return `<p class="muted">按当前演示数据未触发风险规则。</p>`;
+  return risks.map((r) => `<div class="bizRisk">${ic("target")}<div><b>${safe(r.title)}</b>` +
+    `<small>触发依据：${safe(r.basis)}</small><small>建议核实事项：${safe(r.tip)}</small></div></div>`).join("");
+}
+
+function bizPanel() {
+  if (!focused) return;
+  const nearby = bizCompetitors();
+  const list = bizCat < 0 ? nearby : nearby.filter((c) => c.o && c.o.type === bizCat);
+  const stats = bizStats(list);
+  const risks = bizRisks(stats);
+  const tabs = `<div class="bizTabs">` + ["全部", ...kinds].map((name, i) =>
+    btn("bizcat:" + (i - 1), ic(i ? "c" + (i - 1) : "layers") + `<span>${name}</span>`,
+      "bizTab" + (i - 1 === bizCat ? " on" : ""), 'aria-pressed="' + (i - 1 === bizCat) + '"')).join("") + `</div>`;
+  const body =
+    `<div class="bizIntro">${safe(addr(focused))} · ${when()} 年 · 约 ${fmt(BIZ_RULES.radius)} 米内</div>` +
+    `<p class="muted">竞品指以当前铺位为中心、半径 ${fmt(BIZ_RULES.radius)} 米内、排除自身、当年在营的其他铺位。切换品类会同步更新 KPI、两张图与竞品列表。状态用中文文字与图标共同表达：在营、空铺、未知（记录缺失）。</p>` +
+    `<p class="muted">这里统计的是历史年份在营铺位，属于街区记忆的静态截面；经营模拟里按营业日入场、参与客源分流的竞品点位属于另一套独立时钟与规则，两者不是同一组数据，互不引用。</p>` +
+    tabs + bizKpi(list, stats) + bizCharts(stats, list.length) +
+    `<h3 class="bizSub">${ic("shop")}竞品列表</h3>` + bizList(list) +
+    (bizCat < 0 ? `<h3 class="bizSub">${ic("stone")}周边空铺线索</h3>` +
+      `<p class="muted">仅作参照，不计入上方在营竞品与品类统计。</p>` + bizVacantRows(bizVacant()) : "") +
+    `<h3 class="bizSub">${ic("target")}规则型风险线索</h3>` + bizRiskRows(risks) +
+    `<div class="bizOverview">${ic("layers")}<div><b>商圈概览</b><p>${safe(bizOverview(stats, list))}</p>` +
+    `<small>历史租户记录与周边竞品是两组独立数据，不可混用。</small></div></div>` +
+    `<p class="muted">线索来自已录入演示数据的固定规则，非实时推理。店铺、地址编号、租户与经营数值均为模拟，不代表真实经营情况，不可用于实际选址决策；未核实用途和运营状态，距离为直线示意。</p>` +
+    btn("around", "看底图周边线索", "outline");
+  modal("商圈分析 · " + safe(addr(focused)), body, "", true);
+}
+
+function bizSetCat(n) {
+  bizCat = n >= -1 && n < kinds.length ? n : -1;
+  bizPanel();
+}
+
+function bizOpen() {
+  bizCat = -1;
+  bizPanel();
+}
 
 })();
 /* The MIT License

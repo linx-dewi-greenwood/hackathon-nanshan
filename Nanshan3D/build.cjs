@@ -6,11 +6,11 @@ const images = ["shops.webp","coins.webp","street.png"].map(name => {
   const [key,format] = name.split(".");
   return "--"+key+":url(data:image/"+format+";base64,"+data(name)+");";
 });
-const css = ":root{"+images.join("")+"}"+read("theme.css")+read("map.css")+read("miniature.css");
+const css = ":root{"+images.join("")+"}"+read("theme.css")+read("map.css")+read("miniature.css")+read("trade.css")+read("analysis.css");
 const sites = JSON.parse(read("sites.json"));
 const landmarks = JSON.parse(read("osm_index.json")).map(row=>row[4]);
 if(sites.length!==landmarks.length) throw new Error("Site index mismatch");
-const js = [read("three-local.js"), read("engine.js"), read("storefront.js"), read("district.js"), read("main.js")].join("\n")
+const js = [read("three-local.js"), read("business.js"), read("engine.js"), read("storefront.js"), read("district.js"), read("trade.js"), read("main.js"), read("analysis.js")].join("\n")
   .replace("MODEL_BYTES",()=>data("model.bin"))
   .replace("LAYERS_DATA",()=>read("layers.json"))
   .replace("ROOFS",()=>JSON.stringify(sites))

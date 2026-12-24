@@ -317,6 +317,10 @@ function findSites(input){
   const q=compact(input);
   if(!q)return [];
   let found=[];
+  for(const p of businesses.values()){
+    if(compact(p.name).includes(q)||compact(area(byId(p.id).r)+p.name).includes(q))
+      found.push({s:byId(p.id),p,rank:-1});
+  }
   for(const s of all){
     const address=compact(addr(s)), building=compact(buildings.get(s.p)||"");
     const shop=years.slice().reverse().find(t=>s.h[t] && compact(s.h[t].name).includes(q));
@@ -339,7 +343,8 @@ function search(reset=true){
   results.hidden=!activeSearch;
   $("#picks").hidden=activeSearch;
   if(!activeSearch)return;
-  results.innerHTML=matches.slice(0,limit).map(({s,t})=>{
+  results.innerHTML=matches.slice(0,limit).map(({s,t,p})=>{
+    if(p)return btn("manage:"+s.id,ic("shop")+"<span>"+safe(p.name)+"<small>我的店 · "+addr(s)+" · 模拟经营</small></span>"+ic("right"),"item");
     const nearby=buildings.get(s.p);
     const last=historyOf(s,t).at(-1);
     return btn("visit:"+s.id+":"+t,ic("pin")+"<span>"+addr(s)+"<small>"+Y(t)+" · "+
@@ -356,19 +361,22 @@ input.onkeydown=e=>{
 $("#search").onsubmit=e=>{
   e.preventDefault();
   search();
-  if(matches.length)enter(matches[0].s,matches[0].t);
+  if(matches[0]?.p)beginTrade(matches[0].s);
+  else if(matches.length)enter(matches[0].s,matches[0].t);
   else if(!input.value.trim())enter(demo,4);
   else input.focus();
 };
 $("#picks").innerHTML='<small>从这里逛起</small>'+[demo,samples[7][1],samples[4][1]]
   .map(s=>btn("visit:"+s.id+":4",area(s.r)+" "+String(s.n+1).padStart(3,"0"))).join("");
 function header(){
+  updateShopLink();
   $(".place").innerHTML=ic("pin")+(M.hidden?"深圳南山":addr(focused))+ic("down");
   $("#saved").innerHTML=ic("save",saved.length>0)+"<span>收藏"+(saved.length?" "+saved.length:"")+"</span>";
   $("#saved").setAttribute("aria-label","我的收藏");
   $("#help").innerHTML=ic("help");
 }
 function home(){
+  leaveTrade();
   D.close();stop();cancelFlight(true);
   M.hidden=true;$("#landing").hidden=false;document.body.classList.add("atHome");
   $("#resume").hidden=!focused;input.value="";search();header();
@@ -378,6 +386,7 @@ function reveal(){
   document.body.classList.remove("atHome");prepare();
 }
 function enter(s,t=year,walk=false){
+  leaveTrade();
   cancelFlight();stop();touring=false;
   if(!walk){cat=-1;trail=[];$("#time").hidden=true}
   if(cat>=0&&!what(s,t))cat=-1;
@@ -396,17 +405,19 @@ function renderMap(){
 }
 function panel(){
   $("#panel").innerHTML=btn("filters",ic("filter")+(cat<0?"筛选":kinds[cat]),cat<0?"":"picked")+
-    btn("stats",ic("chart")+"统计")+btn("around",ic("layers")+"周边",contextFilter>=0?"picked":"");
+    btn("stats",ic("chart")+"统计")+btn("biz",ic("target")+"商圈分析")+
+    btn("around",ic("layers")+"周边",contextFilter>=0?"picked":"");
   $("#controls").innerHTML=ib("random","dice","随机逛一家旧店")+ib("tools","settings","更多地图工具")+
     ib("plus","plus","放大")+ib("minus","minus","缩小")+btn("fit",ic("reset")+"<span>复位</span>","","title=恢复默认视角并回到选中铺位 aria-label=恢复默认视角并回到选中铺位");
   $("#dock").innerHTML=ib("prev","back","上一站")+
     btn("timeline",ic("clock")+when()+" 年"+ic("down"),"date",'aria-expanded="'+!$("#time").hidden+'"')+
-    btn("next","沿街走走"+ic("next"),"forward");
+    btn("next","沿街走走"+ic("next"),"forward")+
+    btn("trade",ic("shop")+(businesses.has(focused.id)?"我的小店":"在此开店"),"startTrade");
   $("#dock [data-a=prev]").disabled=!trail.length;
 }
 function filters(){
   modal("筛选店铺",'<p class="muted">按当年的店铺或空铺上一家店的品类筛选。</p>'+
-    ["全部",...kinds].map((name,i)=>btn("cat:"+(i-1),ic(i?"c"+(i-1):"shop")+"<span>"+name+"</span>"+(i===cat+1?"✓":""),"item")).join(""));
+    ["全部",...kinds].map((name,i)=>btn("cat:"+(i-1),ic(i?"c"+(i-1):"shop")+"<span>"+name+"</span>"+(i===cat+1?"<small>已选</small>":""),"item")).join(""));
 }
 function statistics(whole=false){
   const [n,a,b]=stats(whole?all:plots[region],year);
@@ -464,6 +475,7 @@ function layout(){
   pen.setTransform(ratio,0,0,ratio,0,0);pen.clearRect(0,0,W,H);
   const boxes=[];
   updateCue();
+  if(venture)$("#nearbyCue").hidden=true;
   const [px,roofY]=project(focused.p[0],focused.p[1],18.35);
   const py=roofY-unit*st*(Math.abs(sa)*8+Math.abs(ca)*2)-4;
   const [hx,hy]=project(...focused.p.slice(0,2),8);
@@ -477,7 +489,9 @@ function layout(){
     fascia(focused);
     hit.style.left=hx+"px";hit.style.top=hy+"px";
     hit.style.width=hw*2+"px";hit.style.height=hh*2+"px";
-    hit.title=addr(focused)+" · 点开故事";
+    hit.title=addr(focused)+(venture?" · 回到店前":" · 点开故事");
+    hit.setAttribute("aria-label",hit.title);
+    hit.dataset.a=venture?"fit":"current";
   }
   const noCover=[hx-hw-7,hy-hh-4,hx+hw+7,hy+hh+6];
   for(const id of ["header","#nearbyCue","#panel","#orient","#time","#dock","#controls","#story","#skip"]){
@@ -485,9 +499,10 @@ function layout(){
     const r=el.getBoundingClientRect();
     boxes.push([r.left-5,r.top-M.offsetTop-5,r.right+5,r.bottom-M.offsetTop+5]);
   }
-  const nearest=all.filter(s=>distance(s)<Math.min(240,W/unit*.53) && (cat<0||what(s,year)))
+  if(venture){positionTrade(px,py,boxes);rivalPins(boxes)}
+  const nearest=venture?[]:all.filter(s=>distance(s)<Math.min(240,W/unit*.53) && (cat<0||what(s,year)))
     .sort((a,b)=>distance(a)-distance(b));
-  const candidates=[focused,...(touring?[]:nearest.filter(s=>s!==focused))];
+  const candidates=venture?[]:[focused,...(touring?[]:nearest.filter(s=>s!==focused))];
   const keep=new Set();
   const cap=touring||view.z<2.5?1:tiny()?2:4;
   for(const s of candidates){
@@ -541,6 +556,7 @@ function layout(){
     }
   }
   if(inFrame)boxes.push(noCover);
+  placeShopLinks(boxes,noCover);
   placeContext(boxes);
   for(const [s,el] of marks)if(!keep.has(s)){el.remove();marks.delete(s)}
   $("#needle").style.transform="rotate("+Math.atan2(Math.sin(view.a),Math.cos(view.a)*Math.sin(view.t))+"rad)";
@@ -574,6 +590,7 @@ function animate(dest,duration=480){
   requestAnimationFrame(fly);
 }
 function homeCam(){
+  if(venture)return tradeCamera();
   const narrow=Math.min(1,W/480);
   const scale=tiny()?Math.max(3.2,6.25*narrow):8.55;
   const fitHeight=Math.max(2.5,(H*.566-172)/(19*base));
@@ -588,7 +605,7 @@ let touches=new Map(),grab,previousPinch;
 M.oncontextmenu=e=>e.preventDefault();
 M.onpointerdown = (e) => {
   block = false;
-  if (e.target.closest("#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue")) return;
+  if (e.target.closest("#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue,#trade")) return;
   touches.set(e.pointerId, [e.clientX, e.clientY]);
   grab = [e.clientX, e.clientY];
   previousPinch = null;
@@ -624,7 +641,7 @@ M.onpointerup = M.onpointercancel = (e) => {
   previousPinch = null;
   M.classList.remove("drag");
   if (block) {
-    if(!touring && distance(focused)>Math.min(W,H)*.36/unit){
+    if(!venture && !touring && distance(focused)>Math.min(W,H)*.36/unit){
       const near=all.filter(s=>cat<0||what(s,year)).sort((a,b)=>distance(a)-distance(b))[0];
       if(near && near!==focused){
         trail.push(focused);focused=near;region=near.r;header();panel();updateTime();
@@ -636,7 +653,7 @@ M.onpointerup = M.onpointercancel = (e) => {
 M.addEventListener(
   "wheel",
   (e) => {
-    if (e.target.closest("#time,#panel,#story")) return;
+    if (e.target.closest("#time,#panel,#story,#trade")) return;
     e.preventDefault();
     scale(view.z * Math.exp(-Math.sign(e.deltaY) * 0.15), e.clientX, e.clientY - M.offsetTop);
   },
@@ -802,7 +819,8 @@ ${row("<b>五年里，开过 " + hs.length + " 家店</b>", "<small>点年份换
 ${o ? row("同年片区内其他" + kinds[o.type] + "店", "<b>" + same + " 家</b>", "bill") : ""}
 ${row("月租假设", "<b>" + fmt(s.rent) + " 元</b>", "bill")}
 ${notice(risk[5], risk[6])}
-${mainbtn("start", "我来开一家")}
+${mainbtn("tradeArchive", businesses.has(s.id)?"回到我的小店":"在地图上开店")}
+${btn("start", "先算算开店成本", "outline")}
 ${btn("walk", "在地图上看这一年", "outline")}
 <p class="muted">虚构店铺与故事，按年展示。离场原因未知，歇业不代表亏损。</p>`,
     previous,
@@ -890,7 +908,7 @@ ${bill("每月房租", store.rent) + bill("每月人工", wages[a]) + bill("水�
 <small>${fmt(month)} 元 ÷ 26 天 ÷ ${margin} 元，向上取整。未计老板工资、税费、平台费和收回开店投入。试算仅供演示。</small>
 ${notice("去现场验证", districts[store.r][6] + " 对照每天 " + threshold + " " + u + " 的目标想一想。")}
 ${mainbtn("start", "换个方案再算") + btn("walk", "回街区看看", "outline")}
-${cash >= 0 ? btn("game", "选玩 · 经营一个月 ›", "link") : ""}`,
+${cash >= 0 ? mainbtn("tradePlan",businesses.has(store.id)?"回到我的小店":"用这个方案在地图上开店")+btn("game", "选玩 · 经营一个月 ›", "link") : ""}`,
     "step:2",
   );
 }
@@ -910,22 +928,34 @@ ${bill("开张后可用现金", cash) + bill("月底可用现金", cash + net)}
 }
 function help(){
  modal("怎么逛这条街？",mainbtn("tour","看一间铺的五年")+
+ "<h3>在这里开店</h3><p>到喜欢的铺位点「在此开店」，选品类、换招牌，写下店名。落成后自动营业，店顶能招工、暂停或继续。每 6 秒模拟一天，页面隐藏时停表。点「我的店」随时回访，模拟经营不会改写五年档案。</p>"+
  "<h3>找一家店</h3><p>输入片区、模拟铺号、楼名或历年店名。试试「科技园 037」。按回车进入首条结果，留空则从 037 号铺出发。</p>"+
  "<h3>沿街逛逛</h3><p>点招牌读故事，点沿街走走去附近一间铺。左键拖动平移，右键拖动旋转和俯仰，滚轮或双指缩放。点「复位」回到选中店铺的默认视角。黑色箭头指向当前小店，黑白图标代表品类。点「周边」查看学校、居住、商业和交通线索。</p>"+
  "<h3>在原址换年份</h3><p>点底部年份，拖动或播放时间轴。选择两个年份对照招牌，点开档案可以收藏铺位、试算开店或模拟一个月。</p>"+
+ "<h3>看商圈分析</h3><p>点「商圈分析」进入面板，按当前铺位与年份列出约 500 米内的在营竞品、品类图表、空铺线索和规则型风险线索；点品类标签可筛选，点列表项可直接跳到那间铺位。竞品与历史租户是两组独立数据，均为演示设定。</p>"+
  "<small>© OpenStreetMap contributors · ODbL。建筑与道路基于地理数据，店面按建筑中心放大示意，近处楼体为便于观察做了简化。周边分类来自底图名称。探索顺序不作导航。店铺、地址编号、故事及经营数值均属模拟，不代表真实经营情况。收藏仅保存在本机。渲染方式为 "+backend+"。</small>");
 }
 document.addEventListener("keydown",e=>{
- if(e.key!=="Escape"||D.open||M.hidden)return;
+ if(e.key!=="Escape"||D.open)return;
+ if(!$("#shopList").hidden){$("#shopList").hidden=true;return}
+ if(M.hidden)return;
+ if(venture){if(staffMenu)tradeAction("crew");else returnToStreet();return}
  if(destination)cancelFlight(true);
  else if(!$("#time").hidden)changeTime();
 });
 document.addEventListener("click", (e) => {
+  if(!e.target.closest("#shopList,#myShops"))$("#shopList").hidden=true;
   let b = e.target.closest("[data-a]");
   if (!b || (block && b.closest("#markers,#storeHit") && e.detail)) return;
   let [a, x, y] = b.dataset.a.split(":"),
     n = +x;
   switch (a) {
+    case "shops":showShopList();break;
+    case "manage":beginTrade(byId(n));break;
+    case "trade":beginTrade(focused);break;
+    case "tradeArchive":beginTrade(store);break;
+    case "tradePlan":beginTrade(store,form);break;
+    case "business":tradeAction(x,y);break;
     case "day":
       D.close();
       toggleNight();
@@ -949,6 +979,8 @@ document.addEventListener("click", (e) => {
     case "skip":cancelFlight(true);break;
     case "timeline":changeTime();break;
     case "around":contextPanel();break;
+    case "biz":bizOpen();break;
+    case "bizcat":bizSetCat(n);break;
     case "context":
       contextFilter=n;
       if(n===-2){D.close();flash("已隐藏周边标识")}
@@ -1050,6 +1082,10 @@ document.addEventListener("click", (e) => {
       break;
   }
 });
-addEventListener("resize",()=>{if(!M.hidden){prepare();renderMap();draw()}});
+addEventListener("resize",()=>{if(!M.hidden){prepare();if(venture)Object.assign(view,tradeCamera());renderMap();draw()}});
+loadTrades();
+scheduleTrades();
+document.addEventListener("visibilitychange",scheduleTrades);
+document.addEventListener("visibilitychange",watchGuests);
 header();
 

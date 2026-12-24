@@ -1,0 +1,216 @@
+// Virtual shops have their own clock. Never write to a site's history.
+const tradeTypes = [
+  // category, sample name, sign, ticket, materials, equipment, utilities, solo capacity, demand, colour
+  ["茶饮","一口春茶","茶",16,6,50000,2200,88,105,0],
+  ["咖啡","山风咖啡","啡",24,9,85000,2800,61,76,1],
+  ["火锅","围炉小锅","锅",78,46,155000,6600,24,49,0],
+  ["甜品","月白糖水","甜",19,8,65000,2700,75,93,3],
+  ["面馆","一碗南山","面",23,10,68000,3600,63,89,0],
+  ["烘焙","晴天面包","麦",28,12,95000,4200,58,74,2],
+  ["粤式早茶","榕下茶楼","点",42,21,128000,5300,39,64,1],
+  ["烧烤","南风夜串","串",56,29,88000,4700,31,55,0],
+  ["轻食","青禾厨房","蔬",32,15,58000,2500,54,70,4],
+  ["卤味","老街卤铺","卤",36,19,52000,2900,69,76,2],
+  ["鲜花","一枝花房","花",65,34,38000,2100,29,38,3],
+  ["书店","纸上南山","书",48,29,70000,1800,48,45,5],
+  ["自定义","街角小铺","铺",30,12,60000,3000,52,69,5]
+];
+const inks = ["#ad402a","#116861","#985323","#9e4260","#4c713e","#335984"];
+const customType=tradeTypes.length-1;
+const pay=5500, maxCrew=3, seasonLength=26;
+function newPlan(site,k=1,budget=250000,crew=0){
+  const [kind,name,,price,materials,,,,,color]=tradeTypes[k];
+  return {id:site.id,k,kind:k===customType?"":kind,name,price,materials,budget,crew,color};
+}
+function shopBudget(p,rent){
+  const [, , , , ,equipment,utilities,solo]=tradeTypes[p.k];
+  const fixed=rent+utilities+p.crew*pay;
+  return {equipment,utilities,fixed,initial:p.budget-equipment-2*rent-contract(p).entry,
+    capacity:Math.round(solo*(1+.62*p.crew)),
+    target:Math.ceil(fixed/seasonLength/unitMargin(p))};
+}
+function planIssue(p,rent){
+  if(!p.name.trim())return "请写下店名";
+  if(!p.kind.trim())return "请填写自定义品类";
+  if(![p.price,p.materials].every(Number.isInteger)||p.price<1||p.price>9999||
+    p.materials<0||p.materials>=p.price)return "请填整数，客单价须高于成本，最高 9999 元";
+  if(unitMargin(p)<=0)return "扣除加盟费用后单笔亏损";
+  const {initial}=shopBudget(p,rent);
+  return initial<0?"还差 "+fmt(-initial)+" 元，请提高预算":"";
+}
+function startTrading(p,site){
+  const {initial}=shopBudget(p,site.rent);
+  return {...p,name:p.name.trim(),kind:p.kind.trim(),cash:initial,net:0,orders:0,day:0,
+    running:true,speed:1,regulars:0,last:null,topups:0};
+}
+const deals=[
+  {name:"自营",entry:0,fee:0,supply:0,lift:1},
+  {name:"连锁加盟",entry:36000,fee:.05,supply:.06,lift:1.18},
+  {name:"招商特惠",entry:9800,fee:.08,supply:.22,lift:1}
+];
+const contract=p=>Number.isInteger(p.deal)&&deals[p.deal]||deals[0];
+function unitMargin(p){
+  const d=contract(p);
+  return p.price*(1-d.fee)-p.materials*(1+d.supply);
+}
+function exposure(site){
+  return .62+.59*rand(site.id+130);
+}
+// Cache geographic candidates, never attach simulated events to historical tenants.
+const marketCache=new Map();
+function market(site){
+  if(marketCache.has(site.id))return marketCache.get(site.id);
+  const near=typeof all==="undefined"?[]:all.filter(s=>s!==site).map(s=>({
+    id:s.id,d:Math.round(Math.hypot(s.p[0]-site.p[0],s.p[1]-site.p[1])),type:s.h[4]?.type
+  })).filter(r=>r.d>=30&&r.d<=500).sort((a,b)=>a.d-b.d);
+  marketCache.set(site.id,near);return near;
+}
+function rivalsAt(p,site,day){
+  const near=market(site);
+  const direct=near.find(r=>r.type===p.k&&r.d<=250);
+  const others=near.filter(r=>r!==direct);
+  const slots=[[direct,0,"街坊老店",.92],[others[0],3+site.id%4,"折扣新店",.77],
+    [others.find(r=>r.d>=(others[0]?.d||0)+36),14+site.id%7,"连锁新店",.94]];
+  return slots.filter(([r,start])=>r&&start<=day).map(([r,start,name,price])=>{
+    const relative=p.price/(tradeTypes[p.k][3]*price);
+    const weight=(start===0?.19:.32)*Math.exp(-r.d/240)*Math.min(1.42,relative)*
+      (start>0&&day-start<5?1.25:1)*(p.strategy===1?.7:1);
+    return {...r,name,start,price:Math.round(price*tradeTypes[p.k][3]),weight};
+  });
+}
+function competition(n,near){
+  const share=near.reduce((a,b)=>a*(1-b.weight),1);
+  return {share,demand:Math.round(n*share)};
+}
+// Each row defines a risk family. Individual incidents vary in duration and severity.
+const riskFamilies=[
+ ["场地",.48,900,4,"门前围挡|公交站迁走|天桥封闭|商场改入口|停车场停用|临街招牌被遮|门前道路积水|人行道开挖"],
+ ["客群",.57,0,5,"写字楼搬迁|周边学校放假|园区居家办公|主力商户撤场|附近工地完工|社区入口改道|展会临时取消|游客团改线"],
+ ["租约",.94,5800,1,"物业补收公摊|租金优惠到期补差|招牌位加收费用|空调费补缴|门前外摆撤除|物业追加清运费|公区维修分摊|装修复原索赔"],
+ ["设备",.25,3500,2,"电路过载跳闸|空调压缩机故障|收银主机损坏|监控进水|卷帘门卡死|消防喷淋漏水|门店水管爆裂|后仓货架倒塌"],
+ ["供货",.64,1500,3,"供应商断货|上游临时提价|采购起订量翻倍|到货批次不合格|物流延误|关键包装短缺|供应商拒退次品|预付款难追回"],
+ ["库存",.83,2400,2,"备货过量报损|仓库返潮|库存账实不符|滞销品被迫清仓|运输挤压损坏|错订规格整批退货|过季库存积压|新品试销失败"],
+ ["用工",.55,1700,3,"主力店员离职|临时工爽约|排班撞上高峰|新人连续出错|加班费集中补发|员工受伤停工|交接漏单|培训后集体跳槽"],
+ ["口碑",.50,650,5,"排队过长引发差评|退款争议扩散|服务投诉|图片与实物不符|团购核销争议|熟客流失|卫生投诉|社交平台负面帖"],
+ ["平台",.59,1200,3,"搜索排名下滑|同城广告竞价上涨|平台补贴取消|配送范围缩小|团购抽成上涨|优惠券叠加失控|线上门店误下架|平台活动结算扣款"],
+ ["营销",.88,3100,2,"探店投放未转化|传单地址印错|开屏广告无效|联名活动取消|赠品预算超支|抽奖奖品超发|充值赠送过量|推广代理失联"],
+ ["履约",.62,1100,2,"配送员短缺|错发订单集中退款|大客户临时撤单|订单系统重复接单|预订漏记|包装破损赔付|团单超时拒收|配送丢件"],
+ ["管理",.81,2600,2,"收银交接短款|采购重复付款|盘点停业半天|账期坏账|标价录入错误|老客储值集中退款|对公订单拖欠|合作方突然撤资"],
+ ["整改",.18,4800,3,"消防通道整改|门头拆改|排水管线整改|噪声扰民限时营业|用电增容施工|漏水殃及邻铺|广告物料返工|后仓违规搭建拆除"],
+ ["天气",.38,400,2,"暴雨客流骤减|台风提前打烊|高温午市冷清|寒潮夜市缩短|大风刮坏雨棚|雷雨停电|暴晒损伤陈列|积水导致退单"],
+ ["竞争",.55,0,4,"对街半价周|连锁品牌发券|同行复制爆款|隔壁店延长营业|同类店包揽团单|附近快闪店引流|竞品会员日|竞品免配送费"],
+ ["餐饮",.27,3700,2,"冷柜故障整批报废|排烟管道堵塞|油烟投诉停厨|燃气检修停灶|核心厨师离职|备餐交叉污染报损|净水设备故障|食材冷链中断"],
+ ["加盟",.68,6100,3,"总部强制门头换代|品牌联名摊派|指定设备返厂|总部提高进货门槛|培训改为收费|总部撤回驻店督导|总部指定仓缺货|品牌广告费追缴"]
+];
+const shocks=riskFamilies.flatMap(([group,factor,fee,span,items],g)=>
+ items.split("|").map((event,i)=>({group,event,factor:Math.max(0,factor-(i%4)*.055),
+ charge:Math.round(fee*(.73+((i*3+g)%8)*.09)),duration:Math.max(1,span-i%2)})));
+function incident(p,day){
+  const list=shocks.filter(x=>(x.group!=="加盟"||p.deal>0)&&(x.group!=="餐饮"||p.k<10));
+  const period=9,block=Math.floor((day-5)/period);
+  const index=(Math.floor(rand(p.id+720)*list.length)+block*37)%list.length;
+  const delay=block===0?0:Math.floor(rand(p.id+block*713)*4);
+  return {...list[index],age:(day-5)%period-delay};
+}
+function settleDay(p,site){
+  if(!p.running||p.cash<0||p.closed)return;
+  const {fixed,capacity}=shopBudget(p,site.rent), d=contract(p);
+  const [,,,ticket,,,,,baseline]=tradeTypes[p.k];
+  const day=++p.day, seed=(p.id+7)*10007+day*37;
+  const weekend=(day-1)%7>=5;
+  const peak=weekend?[.91,1.25,.72,.89,1.21,1.04,.79,1.27][site.r]:1;
+  const news=[];
+  let factor=1,loss=0;
+  if(day<=3){factor=1.38-day*.1;news.push("开业热度递减")}
+  if(p.deal===2&&day===2){loss+=18000;news.push("总部要求更换指定设备 −¥18,000")}
+  if(p.deal===2&&day<6)factor*=1.16;
+  if(p.deal===2&&day===6)news.push("招商方停止引流，门店自行获客");
+  if(day>=5){
+    const {age,event,factor:mult,charge,duration,group}=incident(p,day);
+    const bill=age===0?charge:0;
+    if(age>=0&&age<duration){
+      factor*=mult;loss+=bill;
+      news.push(group+" · "+event+(bill?" −¥"+fmt(bill):"")+(duration>1?" "+(age+1)+"/"+duration:""));
+    }
+  }
+  if(rand(seed)<.14){factor*=.76;news.push("阵雨")}
+  if(weekend)news.push(peak<1?"周末客流回落":"周末客流上升");
+  const rivals=rivalsAt(p,site,day);
+  for(const r of rivals)if(r.start===day)news.unshift(r.d+" 米外"+r.name+"开张");
+  const approach=p.strategy===2?.9:1;
+  const paid=Math.max(1,Math.round(p.price*approach));
+  const ratio=paid/ticket;
+  const potential=Math.round(baseline*exposure(site)*peak*factor*(.84+.32*rand(seed+1))*
+    Math.min(1.65,Math.exp(1.45*(1-ratio)))*d.lift*(1+p.regulars/100));
+  const {demand,share}=competition(potential,rivals);
+  const served=Math.min(demand,capacity), revenue=served*paid;
+  const overhead=Math.round(day*fixed/26)-Math.round((day-1)*fixed/26);
+  const raw=served*p.materials,franchise=Math.round(revenue*d.fee+raw*d.supply);
+  const outreach=p.strategy===1?65:0;
+  const expense=overhead+loss+franchise+outreach;
+  const net=revenue-raw-expense;
+  p.regulars=Math.max(0,Math.min(15,p.regulars+(served<demand*.7?-2:served?1:0)));
+  p.cash+=net;p.net+=net;p.orders+=served;
+  const event=news.join(" · ")||"平日营业";
+  p.last={event,demand,served,revenue,expense,net,capacity,potential,overhead,loss,franchise,outreach,
+    diversion:Math.round(100*(1-share)),diverted:potential-demand,lostOrders:Math.min(potential,capacity)-served};
+  p.journal=[{day,event,net,diverted:potential-demand},...(p.journal||[])].slice(0,7);
+  if(p.cash<0){
+    p.running=false;
+    if(p.topups>=10000){p.closed=true;p.closeReason=event}
+  }
+}
+const tradeKey="nanshan.virtual.shops.v1", businesses=new Map(), dayProgress=new Map();
+let venture=null, preview=false, staffMenu=false, opening=0, businessTimer=null;
+function saveTrades(){
+  try{localStorage.setItem(tradeKey,JSON.stringify([...businesses.values()]))}
+  catch{if(!saveTrades.warned){flash("浏览器存储不可用，小店仅在本次页面有效");saveTrades.warned=true}}
+}
+function loadTrades(){
+  try{
+    for(const p of JSON.parse(localStorage.getItem(tradeKey)||"[]")){
+      const site=all.find(s=>s.id===p?.id);
+      if(!site||!Number.isInteger(p.k)||!tradeTypes[p.k]||!Number.isInteger(p.color)||!inks[p.color]||
+        typeof p.name!=="string"||p.name.length>16||typeof p.kind!=="string"||p.kind.length>10||
+        ![p.day,p.crew,p.cash,p.regulars,p.net,p.orders,p.topups].every(Number.isSafeInteger)||
+        p.day<0||p.crew<0||p.crew>maxCrew||![1,3].includes(p.speed)||typeof p.running!=="boolean"||
+        !budgets.includes(p.budget)||planIssue(p,site.rent))continue;
+      if(p.last && (typeof p.last.event!=="string"||
+        ![p.last.served,p.last.demand,p.last.net,p.last.revenue,p.last.expense].every(Number.isSafeInteger)))continue;
+      p.journal=Array.isArray(p.journal)?p.journal.filter(x=>x&&Number.isInteger(x.day)&&Number.isInteger(x.net)&&typeof x.event==="string").slice(0,7):[];
+      if(!Array.isArray(p.past))p.past=[];
+      if(p.closed)p.running=false;
+      businesses.set(p.id,p);
+    }
+  }catch{}
+}
+function scheduleTrades(){
+  if(businessTimer!==null)clearInterval(businessTimer);
+  businessTimer=null;
+  if(document.hidden||![...businesses.values()].some(p=>p.running))return;
+  let lastTime=performance.now();
+  businessTimer=setInterval(()=>{
+    const now=performance.now(),dt=Math.min(1000,now-lastTime);
+    lastTime=now;
+    if(document.hidden)return;
+    let changed=false;
+    for(const p of businesses.values()){
+      if(!p.running)continue;
+      let elapsed=(dayProgress.get(p.id)||0)+dt*p.speed;
+      if(elapsed>=6000){
+        elapsed-=6000;
+        settleDay(p,byId(p.id));changed=true;
+        if(p===venture){updateTradeBar();updateTradePin();if(p.closed){paintYear=-1;draw()}else layout();tradePulse(p.last.net)}
+      }
+      dayProgress.set(p.id,elapsed);
+      if(p===venture)$("#dayFill").style.transform="scaleX("+elapsed/6000+")";
+    }
+    if(changed){
+      saveTrades();
+      if(![...businesses.values()].some(p=>p.running))scheduleTrades();
+    }
+  },150);
+}
+function tradeFace(s){
+  return venture && venture.id===s.id ? venture : null;
+}

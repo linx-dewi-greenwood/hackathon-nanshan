@@ -1,0 +1,196 @@
+/* 商圈分析面板：沿用基础版本的米色纸张变量，无新增色值字面量。 */
+
+.bizIntro {
+  font: 700 15px var(--serif);
+  color: var(--red);
+  letter-spacing: .04em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--edge);
+}
+.bizTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 12px 0 14px;
+  padding: 4px;
+  background: var(--edge);
+  border-radius: 12px;
+}
+.bizTab {
+  flex: 1 1 18%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 4px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--sub);
+  background: var(--cream);
+  transition: background .15s, color .15s;
+}
+.bizTab svg { width: 16px; height: 16px; flex: none; }
+.bizTab.on {
+  background: var(--ink);
+  color: var(--cream);
+}
+.bizKpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 12px 0 16px;
+}
+.bizKpi {
+  min-width: 0;
+  padding: 10px 5px;
+  text-align: center;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--cream);
+}
+.bizKpi small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--sub);
+}
+.bizKpi b {
+  display: block;
+  margin: 3px 0 0;
+  font: 800 20px/1.2 var(--serif);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.bizKpi span {
+  display: block;
+  font-size: 11px;
+  color: var(--sub);
+}
+.bizCharts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 10px;
+}
+.bizChart {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: var(--cream);
+  text-align: center;
+}
+.bizSub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 8px;
+  font: 700 16px var(--serif);
+  color: var(--ink);
+}
+.bizSub svg { width: 18px; height: 18px; color: var(--red); flex: none; }
+.bizDonut { display: block; width: 140px; height: 140px; margin: 0 auto; }
+.bizBars { display: block; width: 100%; height: auto; max-height: 150px; }
+.bizDonutNum { fill: var(--ink); font: 800 26px var(--serif); }
+.bizDonutCap, .bizBarCap { fill: var(--sub); font-size: 11px; }
+.bizBarNum { fill: var(--ink); font-size: 12px; font-weight: 700; }
+.bizLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 12px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.bizChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--cream);
+}
+.bizChip::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .85;
+}
+/* 系列类名独立命名，避免与基础版本 .s0–.s3 招牌雪碧图定位规则冲突。 */
+.bizSeg.bizC0, .bizBars .bizC0, .bizChip.bizC0 { color: var(--red); }
+.bizSeg.bizC1, .bizBars .bizC1, .bizChip.bizC1 { color: var(--green); }
+.bizSeg.bizC2, .bizBars .bizC2, .bizChip.bizC2 { color: var(--ink); }
+.bizSeg.bizC3, .bizBars .bizC3, .bizChip.bizC3 { color: var(--sub); }
+.bizEmpty {
+  margin: 14px 0;
+  padding: 22px 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--sub);
+  border: 1px dashed var(--edge);
+  border-radius: 12px;
+}
+.bizRows { display: flex; flex-direction: column; }
+.bizRow { gap: 8px; min-width: 0; }
+.bizRow > svg:first-child { width: 18px; height: 18px; color: var(--green); flex: none; }
+.bizVacantRow > svg:first-child { color: var(--sub); }
+.bizRow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bizRow span small { color: var(--sub); font-size: 11px; }
+.bizStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  font-size: 11px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.bizStatus svg { width: 14px; height: 14px; }
+.bizRisk {
+  display: flex;
+  gap: 9px;
+  padding: 11px 12px;
+  margin: 8px 0;
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--red);
+  border-radius: 12px;
+  background: var(--cream);
+}
+.bizRisk > svg { width: 20px; height: 20px; color: var(--red); flex: none; }
+.bizRisk div { min-width: 0; }
+.bizRisk b { display: block; font-size: 14px; color: var(--ink); }
+.bizRisk small { display: block; font-size: 12px; color: var(--sub); line-height: 1.5; }
+.bizOverview {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 10px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: var(--cream);
+}
+.bizOverview > svg { width: 20px; height: 20px; color: var(--green); flex: none; }
+.bizOverview div { min-width: 0; }
+.bizOverview b { font: 700 15px var(--serif); color: var(--ink); }
+.bizOverview p { margin: 4px 0; font-size: 13px; color: var(--sub); }
+.bizOverview small { font-size: 11px; color: var(--sub); }
+.bizTabs + .bizKpis .bizKpi b { letter-spacing: -.01em; }
+
+@media (max-width: 760px) {
+  .bizKpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bizCharts { grid-template-columns: minmax(0, 1fr); }
+  .bizTab { flex: 1 1 40%; }
+  .bizDonut { width: 120px; height: 120px; }
+}
+@media (max-width: 420px) {
+  #panel { flex-wrap: wrap; max-width: calc(100vw - 24px); }
+}
+@media (max-width: 355px) {
+  .bizRow .bizStatus { font-size: 10px; }
+  .bizKpi b { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bizTab { transition: none; }
+}

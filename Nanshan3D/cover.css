@@ -1,0 +1,121 @@
+/* Cover: the artist's turning house. Every rule is scoped to the home screen. */
+.brand .arch,.atHome .brand svg:not(.arch){display:none}.atHome .brand .arch{display:block}
+.atHome :is(header,#landing){--bg:#F6F5F2;--bg2:#EFEDE9;--win:#FCFBF9;--t1:#292825;--t2:#595650;--t3:#716D66;--smoke:#493F35;--walnut:#80634B;--line:#E4E1DC;--line2:#D2CCC3;--line0:#EEECE8;--gain:#536b58;
+ --ink:var(--t1);--sub:var(--t3);--red:var(--smoke);--cream:var(--win);--edge:var(--line);--green:var(--gain)}
+.atHome{background:#F6F5F2}
+@keyframes coverRise{from{opacity:0;transform:translateY(10px)}}
+.atHome #landing{background:var(--bg);overflow:hidden auto}
+.atHome header{padding:34px 5.6vw}
+.atHome .brand{font:600 22px var(--sans);letter-spacing:.16em;color:var(--t1);border:0;gap:13px;background:none}
+.atHome .brand svg{width:36px;height:36px}
+.atHome .actions button,.atHome .actions #saved,.atHome .actions #help{background:none;border:1px solid transparent;box-shadow:none;color:var(--t2)}
+.atHome .actions button:hover{border-color:var(--line2)}
+.atHome .entry{left:5.6vw;top:49%;width:38vw;max-width:600px;z-index:2}
+.atHome .entry h1{font:500 clamp(40px,4.35vw,82px)/1.36 var(--sans);letter-spacing:.015em;margin:30px 0 26px;color:var(--t1)}
+.atHome .entry h1 span{color:var(--walnut)}
+.atHome .entry>p{font-size:clamp(14px,1.05vw,17px);line-height:2;letter-spacing:.02em;color:var(--t2)}
+.atHome #search{margin-top:36px;max-width:500px;background:#fcfbf9;border:1px solid var(--line2);border-radius:10px;box-shadow:none;padding:5px 5px 5px 18px}
+.atHome #search:focus-within{border-color:var(--walnut);box-shadow:0 0 0 3px #80634b14}
+.atHome #search input{font-size:15px}
+.atHome #search>svg{width:19px;height:19px;color:var(--t3)}
+.atHome #search button{background:var(--smoke);color:#fbf8f3;border-radius:7px;width:46px;height:44px}
+.atHome #search button svg{width:20px;height:20px}
+.atHome #picks{position:static;margin-top:20px;gap:22px;background:none;padding:0}
+.atHome #picks small{font-size:13px}
+.atHome #picks button{font-size:13px;font-weight:400;color:var(--t2);border-bottom:1px solid var(--line2);padding-bottom:3px}
+.atHome #picks button:hover{color:var(--walnut);border-color:var(--walnut)}
+.atHome #results{max-width:500px;border:1px solid var(--line);border-radius:10px;top:auto}
+.atHome footer{left:5.6vw;color:var(--t3);font-size:12px;letter-spacing:.02em;background:none;z-index:2}
+.home-scene{position:absolute;right:-1.5vw;top:50%;width:min(62vw,112vh);aspect-ratio:1;transform:translateY(-52%);mix-blend-mode:multiply;pointer-events:none}
+.architecture-caption{position:absolute;right:9%;bottom:9%;font-size:12px;color:var(--t2);letter-spacing:.06em;text-align:right;line-height:1.8}
+.architecture-caption small{display:block;font-size:11px}
+@media(prefers-reduced-motion:no-preference){
+ .atHome .entry>*{animation:coverRise .6s var(--ease) both}
+ .atHome .entry>:nth-child(2){animation-delay:.06s}
+ .atHome .entry>:nth-child(3){animation-delay:.12s}
+ .atHome .entry>:nth-child(4){animation-delay:.18s}
+ .atHome .entry>:nth-child(n+5){animation-delay:.24s}
+}
+@media(max-height:680px) and (min-width:761px){
+ .atHome .entry h1{font-size:40px;margin:14px 0 12px}
+ .atHome #search{margin-top:18px}
+ .atHome header{padding-top:20px}
+}
+@media(max-width:760px){
+ .atHome header{padding:16px 20px}
+ .atHome .brand{font-size:19px;width:auto;height:40px;gap:10px}
+ .atHome .brand svg{width:32px;height:32px}
+ .atHome #landing{display:flex;flex-direction:column;padding:0}
+ .atHome .entry{position:relative;left:auto;top:auto;transform:none;width:auto;max-width:none;padding:clamp(66px,10.5dvh,104px) 24px 0;flex:none}
+ .atHome .entry h1{font-size:clamp(30px,9.4vw,44px);line-height:1.34;margin:clamp(10px,1.8dvh,18px) 0 clamp(8px,1.4dvh,14px)}
+ .atHome .entry>p{font-size:14px;line-height:1.8;letter-spacing:0}
+ .atHome #search{margin-top:clamp(12px,2.2dvh,22px)}
+ .atHome #search input{font-size:16px}
+ .atHome #search button{width:44px;height:44px}
+ .atHome #picks{margin-top:8px;gap:18px}
+ .atHome #picks button{padding:10px 0 4px}
+ .home-scene{position:relative;right:auto;top:auto;transform:none;flex:1 1 0;min-height:150px;width:100%;aspect-ratio:auto;margin-top:0}
+ .architecture-caption{right:20px;bottom:12px;font-size:11px}
+ .architecture-caption small{font-size:10px}
+ .atHome footer{position:absolute;left:20px;bottom:12px;font-size:10px;padding:0}
+}
+@media(max-width:760px) and (max-height:600px){
+ .architecture-caption{display:block}
+ .atHome .entry h1 br{display:block}
+}
+@media(max-height:500px) and (min-width:600px){
+ .atHome .entry{top:56%;width:50vw}
+ .home-scene{width:48vw}
+}
+.home-scene{width:min(58vw,108vh);-webkit-mask:linear-gradient(90deg,transparent,#000 9%);mask:linear-gradient(90deg,transparent,#000 9%)}
+.atHome #picks{align-items:baseline}
+@media(max-width:760px){
+ .home-scene{width:100%;-webkit-mask:none;mask:none}
+}
+@media(max-height:500px) and (min-width:600px){
+ .home-scene{width:48vw}
+}
+@media(max-aspect-ratio:1/1) and (min-width:761px){
+ .atHome .entry{top:130px;transform:none;width:80vw}
+ .atHome .entry h1{font-size:54px}
+ .home-scene{top:auto;bottom:2%;right:-2vw;width:min(92vw,62vh);transform:none}
+}
+@media(max-height:500px) and (min-width:600px){
+ .atHome .entry{top:74px;transform:none;width:46vw}
+ .atHome .entry h1{font-size:27px;margin:8px 0 6px}
+ .atHome .entry>p{font-size:13px;line-height:1.65}
+ .atHome #search{margin-top:10px}
+ .atHome #picks{margin-top:8px}
+ .atHome #search button{height:38px}
+ .home-scene{width:46vw;right:0}
+ .atHome footer{bottom:10px}
+}
+@media(max-width:350px){
+ .atHome #picks{gap:12px}
+ .atHome #picks button,.atHome #picks small{font-size:12px}
+ .atHome .entry>p{font-size:13px}
+}
+.home-scene{mix-blend-mode:normal;-webkit-mask:none;mask:none;pointer-events:auto;cursor:grab;touch-action:pan-y}
+.home-scene:active{cursor:grabbing}
+.home-scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.architecture-caption{pointer-events:none}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+ .home-scene{right:1vw;width:min(54vw,104vh);aspect-ratio:1.14;top:50%;transform:translateY(-50%)}
+ .architecture-caption{bottom:3%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .atHome .home-scene canvas{animation:coverFade .9s var(--ease) both}
+}
+@keyframes coverFade{from{opacity:0}}
+@media(max-aspect-ratio:1/1) and (min-width:761px){
+ .home-scene{width:min(84vw,54vh);right:4vw}
+}
+/* wording from the roadshow title page */
+.atHome .entry h1{font-size:clamp(38px,3.7vw,70px);margin-top:0}
+.atHome .entry>p{font-size:clamp(12px,.95vw,15px);letter-spacing:.09em;white-space:nowrap}
+@media(max-width:760px){
+ .atHome .entry h1{font-size:clamp(30px,9.6vw,44px)}
+ .atHome .entry>p{font-size:clamp(10.5px,3.1vw,13px);letter-spacing:.05em}
+ .atHome .entry{padding-top:clamp(74px,12dvh,120px)}
+}
+@media(max-height:500px) and (min-width:600px){.atHome .entry h1{font-size:28px}}

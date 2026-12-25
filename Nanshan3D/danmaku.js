@@ -1,93 +1,93 @@
-// Chat bubbles that drift across the upper part of the map. The layer sits
-// under every label and button and never takes a pointer event.
+// Street bulletin: one quiet line of moving news under the header. Real events
+// of the simulated street come first, invented city notes fill the gaps. The
+// notes are scenery and never touch the ledger.
 let heroBox=null;                                // Screen box of the enlarged shop, set by layout().
-const dmLayer=$("#danmaku"), dmPool=[], dmLive=new Set(), dmQueue=[], dmLanes=[], dmRecent=[];
-let dmWait=1500, dmBurst=0;
-const dmOn=()=>prefs.danmaku&&!prefs.calm&&motionOn()&&onStreet()&&!filming()&&!D.open&&!forecast;
-function danmakuLine(m){
-  if(nostalgic()||Math.random()>.5||m.text.length>34)return;
-  dmQueue.push({text:m.text,first:m.first,tone:m.tone,cls:["shop","own"].includes(m.role)?"green":"cream"});
-  if(dmQueue.length>6)dmQueue.shift();
-}
+const dmLayer=$("#danmaku"), dmQueue=[], dmLive=[], dmRecent=[];
+let dmView=null,dmHeld=false,dmPointer=false,dmStill=0,dmShown="";
+// [g:…] gain, [l:…] loss, [r:…] risk. Everything else keeps the text colour.
+const cityNews=[
+ "南头古城|一家独立咖啡馆今天正式营业","科技园|陈先生投入 36 万元开了一家轻食店","白石洲|一家经营了 847 天的糖水铺宣布[r:歇业]",
+ "后海|某烘焙店本月净利润达到 [g:2.3 万元]","西丽|一家火锅店[l:连续三个月亏损]，正在寻求转让","蛇口|有人接手了上周刚刚倒闭的餐厅",
+ "大学城|暑假到了，附近奶茶店营业额[l:下降 42%]","南油|一位店主决定再坚持最后一个月","科技园|两家相距不到 50 米的咖啡馆同时推出了 9.9 元套餐",
+ "后海|一家咖啡馆开业第三天，老板已经认识了附近所有外卖员","南头古城|新开的面包店今天第一次卖完了所有面包","科技园|一家轻食店宣布暂停营业，老板说想先吃顿好的",
+ "蛇口|一家花店接到第一笔婚礼订单，老板关门后又把价格算了三遍","华侨城|开了四年的书店续租成功，房东也买了一本","西丽|面馆老板学会了做短视频，今天有两个人专程来吃",
+ "前海|写字楼一楼的茶铺等来了楼上第一家搬进来的公司","南头|卤味摊换了新招牌，熟客绕了一圈才找到","白石洲|一位店主还清了开店借款，请隔壁喝了杯奶茶",
+ "后海|周末下雨，甜品店少卖了一半，老板给自己做了一份","科技园|便当店午市首次突破 [g:200 单]，厨师申请坐一会儿","蛇口|海边烧烤店装修延期第三次，桌椅已经先到了",
+ "南油|裁缝铺旁边开了咖啡馆，两家共用一把遮阳伞","华侨城|旺季结束，一家冰室把营业时间[r:缩短两小时]","西丽|学生毕业了，奶茶店老板留下了三张没用完的积分卡",
+ "南头古城|两位合伙人为店名吵了一周，最后用了房东起的","大学城|开学第一天，打印店隔壁的早餐铺[g:回本]","前海|一家面包店试营业，第一位客人是来问路的",
+ "蛇口|经营了三年的小馆今天最后一次拉下卷帘门，街坊送来了花","白石洲|糖水铺原址挂出新招牌，做的还是糖水","科技园|深夜食堂老板决定周日休息，这是开业以来第一次",
+];
+const newsArea=e=>{const id=e.site??e.owner;return id==null||!byId(id)?"":area(byId(id).r)};
+const yuanMark=(n,c="l")=>"["+c+":¥"+fmt(n)+"]";
 function danmakuEvent(e){
-  if(nostalgic()&&e.scope!=="mine")return;
-  const text={open:(e.d||"几十")+" 米「"+e.shop+"」开张",promo:"「"+e.shop+"」降到 ¥"+e.price,close:"「"+e.shop+"」关门了",takeover:"「"+e.old+"」换成「"+e.shop+"」",hot:"「"+e.shop+"」排队了",broke:e.scope==="mine"?"「"+e.mine+"」现金偏紧":"",
-    loss:"「"+e.mine+"」"+e.event,incident:"「"+e.mine+"」"+e.event,full:"「"+e.mine+"」今天满座",opened:"「"+e.mine+"」开业大吉",closed:"「"+e.mine+"」闭店了，辛苦"}[e.kind];
-  if(!text||e.away)return;
-  dmQueue.unshift({text,icon:e.scope==="mine"?"shop":{promo:"ticket",close:"stone"}[e.kind]||"c"+(e.k>=0&&e.k<kinds.length?e.k:0),cls:["promo","open","takeover"].includes(e.kind)?"brick":"gold",event:true});
-  if(["open","promo","close","takeover"].includes(e.kind)&&!nostalgic()){dmBurst=Math.max(dmBurst,performance.now()+9000);for(let i=0;i<3;i++)dmQueue.push(passing("heat"))}
-  dmQueue.length=Math.min(dmQueue.length,10);
+  if(e.away||nostalgic()&&e.scope!=="mine")return;
+  const text={open:(e.d||"几十")+" 米外「"+e.shop+"」开张",promo:"「"+e.shop+"」降到 ¥"+e.price,close:"「"+e.shop+"」[r:关门]了",takeover:"「"+e.old+"」换成「"+e.shop+"」",hot:"「"+e.shop+"」门口排队了",broke:e.scope==="mine"?"我的店「"+e.mine+"」[r:现金偏紧]":"",
+    loss:"我的店「"+e.mine+"」"+e.event+(e.charge?"，支出 "+yuanMark(e.charge):""),incident:"我的店「"+e.mine+"」"+e.event,full:"我的店「"+e.mine+"」今天满座",opened:"我的店「"+e.mine+"」开业大吉",closed:"我的店「"+e.mine+"」闭店了，辛苦"}[e.kind];
+  if(!text)return;
+  dmQueue.push(newsArea(e)+"|"+text);
+  if(dmQueue.length>8)dmQueue.shift();
 }
-function passing(kind){
-  const all0=quickLines[kind],list=all0.filter(t=>!dmRecent.includes(t)),text=(list.length?list:all0)[Math.floor(Math.random()*(list.length||all0.length))];
-  dmRecent.push(text);if(dmRecent.length>26)dmRecent.shift();
-  return {text,cls:kind==="old"?"old":kind==="trade"?"green":"cream"};
+function nextNews(){
+  if(dmQueue.length)return dmQueue.shift();
+  const pool=nostalgic()?quickLines.old.map(t=>area(focused.r)+"|"+t):cityNews;
+  const fresh=pool.filter(t=>!dmRecent.includes(t)),list=fresh.length?fresh:pool,text=list[Math.floor(Math.random()*list.length)];
+  dmRecent.push(text);if(dmRecent.length>Math.min(22,pool.length-3))dmRecent.shift();
+  return text;
 }
-function laneTops(){
-  const size=tiny()?31:38,top=Math.max(H*.08,8),bottom=H*.3,out=[];
-  for(let y=top;y+size-6<=bottom||!out.length;y+=size)out.push(y);
-  // Never cross the shop front or its signboard.
-  const rest=out.filter(y=>!heroBox||y+size-4<heroBox[1]||y>heroBox[3]);
-  return rest.length>1?rest:out.slice(0,2);
+function newsNode(line){
+  const el=document.createElement("span"),cut=line.indexOf("|"),place=line.slice(0,cut);
+  el.className="news";
+  const add=(text,cls)=>{if(!text)return;const n=document.createElement(cls==="b"?"b":"span");if(cls&&cls!=="b")n.className=cls;n.textContent=text;el.append(n)};
+  add(place,"b");
+  for(const part of line.slice(cut+1).split(/(\[[glr]:[^\]]+\])/)){
+    const m=part.match(/^\[([glr]):(.+)\]$/);
+    m?add(m[2],{g:"gain",l:"loss",r:"risk"}[m[1]]):add(part);
+  }
+  return el;
 }
-// Bubbles pass behind shops. The layer is cut along each shop's outline.
-function outline(at,k,[l,t,r,b,top]){
-  const pts=[];
-  for(const x of [l,r])for(const y of [t,b])for(const z of [0,top])pts.push(project(at[0]+x*k,at[1]+y*k,z*k));
-  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
-  const half=list=>{const h=[];for(const p of list){while(h.length>1&&(h.at(-1)[0]-h.at(-2)[0])*(p[1]-h.at(-2)[1])-(h.at(-1)[1]-h.at(-2)[1])*(p[0]-h.at(-2)[0])<=0)h.pop();h.push(p)}return h.slice(0,-1)};
-  return "M"+[...half(pts),...half(pts.reverse())].map(p=>p[0].toFixed(0)+" "+p[1].toFixed(0)).join("L")+"Z";
-}
-function maskDanmaku(){
-  if(!dmOn()){dmLayer.style.clipPath="";return}
-  const holes=[[focused.p,1,[-13,-11,16,10.5,18.4]],...standList.filter(o=>o.face).map(o=>[o.at,standScale,[-11.8,-10,11.8,9.4,15.6]])]
-    .filter(([p])=>{const [x,y]=project(...p.slice(0,2),8);return x>-250&&x<W+250&&y>-200&&y<H*.45+200});
-  dmLayer.style.clipPath=holes.length?'path(evenodd,"M0 0H'+W+"V"+H+"H0Z"+holes.map(h=>outline(...h)).join("")+'")':"";
-}
+const tickerOn=()=>!(H<=500)&&prefs.danmaku&&!prefs.calm&&!M.hidden&&!scouting&&!filming();
 function clearDanmaku(){
-  for(const b of [...dmLive])retire(b);
-  dmQueue.length=0;dmLanes.length=0;dmBurst=0;
+  for(const b of dmLive.splice(0)){b.run?.cancel();b.el.remove()}
+  dmQueue.length=0;dmStill=0;
 }
-function retire(b){
-  dmLive.delete(b);b.run?.cancel();b.run=null;b.el.hidden=true;
-  if(dmPool.length<14)dmPool.push(b);else b.el.remove();
+function holdTicker(){for(const b of dmLive)dmHeld||dmPointer?b.run?.pause():b.run?.play();dmLayer.classList.toggle("held",dmHeld)}
+function toggleTicker(on=!prefs.danmaku){
+  prefs.danmaku=on;if(on)prefs.calm=false;
+  savePrefs();clearDanmaku();if(D.open)D.close();stepDanmaku(0);
+  flash(on?"街区动态已开启":"街区动态已隐藏，可在「地图工具 › 群聊、快讯与动态效果」里重新打开");
+  if(!M.hidden)layout();
 }
-function launch(item){
-  const now=performance.now(),b=dmPool.pop()||{el:document.createElement("div")},el=b.el;
-  if(!el.isConnected)dmLayer.append(el);
-  el.hidden=false;el.className="dm "+item.cls;
-  const face=document.createElement("i"),text=document.createElement("span");
-  if(item.first){face.textContent=item.first;face.style.background=item.tone}else if(item.icon)face.innerHTML=ic(item.icon);
-  text.textContent=item.text;el.replaceChildren(...(item.first||item.icon?[face]:[]),text);
-  const w=el.offsetWidth,duration=(W+w)/(tiny()?46:62+Math.random()*34+(item.event?8:0))*1000*(nostalgic()?1.35:1),v=(W+w)/duration;
-  // A lane is free when the last bubble is fully in and will not be caught.
-  const free=laneTops().filter(y=>{
-    const last=dmLanes.find(l=>Math.abs(l.y-y)<20);
-    if(!last||last.end<now)return true;
-    const tail=last.start+(last.w+26)/last.v;     // When its tail clears the right edge.
-    return now>tail&&now+(W-26)/v>=last.end;
-  });
-  if(!free.length){retire(b);return false}
-  const y=free[Math.floor(Math.random()*free.length)],i=dmLanes.findIndex(l=>Math.abs(l.y-y)<20),lane={y,start:now,end:now+duration,w,v};
-  if(i<0)dmLanes.push(lane);else dmLanes[i]=lane;
-  el.style.top=Math.round(y)+"px";el.style.opacity=(item.event?.96:.74+Math.random()*.18).toFixed(2);
-  b.run=el.animate([{transform:"translate3d("+W+"px,0,0)"},{transform:"translate3d("+-w+"px,0,0)"}],{duration,easing:"linear",fill:"both"});
-  b.run.onfinish=()=>retire(b);dmLive.add(b);
-  return true;
-}
-function danmakuCap(){
-  const now=performance.now(),base=[3,5,6][prefs.density];
-  if(nostalgic())return 2;
-  if(now<dmBurst&&prefs.density)return tiny()?7:prefs.density===2?12:9;
-  return Math.max(2,base-(heat.level?0:1)-(tiny()?1:0));
+function launch(line,ahead=0){
+  const el=newsNode(line);dmView.append(el);
+  const w=el.offsetWidth,room=dmView.clientWidth,v=tiny()?32:38,duration=(room+w)/v*1000;
+  const run=el.animate([{transform:"translate3d("+room+"px,0,0)"},{transform:"translate3d("+-w+"px,0,0)"}],{duration,easing:"linear",fill:"both"});
+  const b={el,w,v,room,run};dmLive.push(b);
+  if(ahead)run.currentTime=ahead*room/v*1000;
+  if(dmHeld||dmPointer)run.pause();
+  run.onfinish=()=>{el.remove();dmLive.splice(dmLive.indexOf(b),1)};
 }
 function stepDanmaku(dt){
-  if(!dmOn()){if(dmLive.size||dmQueue.length)clearDanmaku();return}
-  if((dmWait-=dt)>0||dmLive.size>=danmakuCap())return;
-  const quiet=nostalgic(),item=dmQueue.shift()||passing(quiet?"old":Math.random()<.66?"calm":heat.level===2?"heat":"trade");
-  if(!launch(item)){if(item.event||item.first)dmQueue.unshift(item);dmWait=350;return}
-  dmWait=quiet?4200:performance.now()<dmBurst?420:[3400,2100,1300][heat.level]*[1.4,1,.75][prefs.density];
+  if(!dmView)return;
+  const on=tickerOn();
+  if(on!==dmShown){dmShown=on;document.body.classList.toggle("ticking",on);clearDanmaku()}
+  if(!on||document.hidden)return;
+  if(!motionOn()){                               // Reduced motion: one still line, changed now and then.
+    if((dmStill-=dt)>0)return;
+    dmStill=9000;dmView.replaceChildren(newsNode(nextNews()));return;
+  }
+  const last=dmLive.at(-1);
+  if(!last){dmView.replaceChildren();return launch(nextNews(),.62)}
+  if((last.run.currentTime||0)/1000*last.v-last.w>=[90,56,36][prefs.density])launch(nextNews());
 }
+function startTicker(){
+  dmLayer.innerHTML='<span class="newsTag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-5M12 19V5M19 19v-9"/></svg><b>街区动态</b><small>模拟</small></span><div class="newsRail" title="点按暂停或继续"></div>'+ib("ticker","close","隐藏街区动态");
+  dmView=$("#danmaku .newsRail");
+  if(!dmView)return;
+  dmView.addEventListener("click",()=>{dmHeld=!dmHeld;holdTicker()});
+  dmView.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){dmPointer=true;holdTicker()}});
+  dmView.addEventListener("pointerleave",()=>{dmPointer=false;holdTicker()});
+}
+startTicker();
 loadWorld();
 startChat();
 startWorld();

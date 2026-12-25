@@ -1,15 +1,4 @@
 /* Live street: danmaku, the simulated group chat, sale tags. */
-#danmaku{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;contain:strict}
-.dm{position:absolute;left:0;display:flex;align-items:center;gap:7px;height:30px;padding:0 13px 0 5px;border-radius:16px;white-space:nowrap;font-size:14px;font-weight:560;line-height:30px;will-change:transform;box-shadow:0 2px 9px #2d311f1c;pointer-events:none}
-.dm[hidden]{display:none}
-.dm>span:first-child{padding-left:8px}
-.dm i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 12px/1 system-ui;color:#fffaf0;background:#ffffff2e;flex:none}
-.dm i svg{width:14px;height:14px}
-.dm.cream{background:#fffaefd9;color:#3a4039}
-.dm.green{background:#2b5648d6;color:#f7f3e2}
-.dm.brick{background:#ab452de0;color:#fff6e6}
-.dm.gold{background:#d8a24ee0;color:#3d2a12}
-.dm.old{background:#f3ead2c7;color:#6b5136;font-family:var(--serif);letter-spacing:.04em}
 #chat{position:absolute;inset:0;pointer-events:none;z-index:4;cursor:default}
 #chat[hidden],#chatWin[hidden]{display:none}
 #chatPill{position:absolute;right:24px;bottom:44px;pointer-events:auto;display:flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 12px;border-radius:22px;background:#2a5045ed;color:#fdf7e6;box-shadow:var(--shadow);font-size:14px;font-weight:600}
@@ -63,13 +52,11 @@
 @media(max-width:759px),(max-height:500px){
  #chatPill{height:38px;padding:0 11px;gap:5px}
  #chatPill span{display:none}
- .dm{font-size:13px;height:27px;line-height:27px}
- .dm i{width:20px;height:20px}
  #chatInput{font-size:16px}
  #chatHead{cursor:default}
  #chatGrip{display:none}
 }
 @media(max-height:500px){#chatHead small{display:none}#chatTabs{padding-top:3px}}
-@media(prefers-reduced-motion:reduce){#danmaku{display:none}#chatSet .switch i:after{transition:none}}
+@media(prefers-reduced-motion:reduce){#chatSet .switch i:after{transition:none}}
 @media(prefers-reduced-transparency:reduce){#chatWin{background:#fffaf0;backdrop-filter:none;-webkit-backdrop-filter:none}}
 #tradePin .tradePulse.lower{margin-bottom:38px}

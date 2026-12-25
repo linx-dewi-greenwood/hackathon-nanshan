@@ -15,7 +15,6 @@ function post(m){
   if(msg.who&&msg.who!=="me"){lately.push(msg.who);if(lately.length>5)lately.shift()}
   worldDirty=true;
   showLine(msg);
-  if(msg.kind==="talk")danmakuLine(msg);
   return msg;
 }
 const speak=(a,text,ch)=>post({who:a.id,nick:a.nick,first:Array.from(a.first||a.nick)[0],tone:a.tone,role:a.role,text,ch,kind:a===channelAgent?"note":"talk"});
@@ -208,9 +207,9 @@ function renderChat(){
   $("#chatTabs").innerHTML=chatTabs.map(([k,n])=>btn("chat:tab:"+k,n,k===s.tab?"on":"",'role="tab" aria-selected="'+(k===s.tab)+'"')).join("");
   $("#chatSet").hidden=!s.settings;
   if(s.settings)$("#chatSet").innerHTML="<b>频道设置</b>"+
-    [["danmaku","弹幕",prefs.danmaku],["calm","清静模式",prefs.calm],["motion","动态效果",prefs.motion]].map(([k,n,on])=>btn("chat:"+k,"<span>"+n+"</span><i></i>","switch"+(on?" on":""),'role="switch" aria-checked="'+on+'"')).join("")+
-    '<div class="density"><span>弹幕密度</span>'+["少","中","多"].map((n,i)=>btn("chat:density:"+i,n,prefs.density===i?"on":"",'aria-pressed="'+(prefs.density===i)+'"')).join("")+"</div>"+btn("chat:reset","窗口放回默认位置","link")+
-    (reducedMotion()?"<small>系统已开启减少动态效果，人物、动画和弹幕保持关闭。</small>":"");
+    [["danmaku","街区动态",prefs.danmaku],["calm","清静模式",prefs.calm],["motion","动态效果",prefs.motion]].map(([k,n,on])=>btn("chat:"+k,"<span>"+n+"</span><i></i>","switch"+(on?" on":""),'role="switch" aria-checked="'+on+'"')).join("")+
+    '<div class="density"><span>快讯密度</span>'+["少","中","多"].map((n,i)=>btn("chat:density:"+i,n,prefs.density===i?"on":"",'aria-pressed="'+(prefs.density===i)+'"')).join("")+"</div>"+btn("chat:reset","窗口放回默认位置","link")+
+    (reducedMotion()?"<small>系统已开启减少动态效果，人物和动画保持关闭，快讯改为静态显示。</small>":"");
   const box=chatBox();box.replaceChildren(...chatLog.filter(m=>inTab(m,s.tab)).slice(-domCap).map(lineNode));
   s.stick=true;scrollChat();placeChat();
 }
@@ -229,7 +228,7 @@ function chatAction(x,y){
     renderChat();
   }
 }
-const chatShun=["header","#controls","#dock","#tradeBar","#tradeNav","#panel","#orient","#time",".credit","#nearbyCue","#story"];
+const chatShun=["header","#danmaku","#controls","#dock","#tradeBar","#tradeNav","#panel","#orient","#time",".credit","#nearbyCue","#story"];
 // Find a free spot from the lower right corner upwards. A place the player
 // chose is kept unless a control or the ledger would end up underneath.
 function placeChat(force=false){

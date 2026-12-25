@@ -487,7 +487,7 @@ function statistics(whole=false){
 }
 function mapTools(){
   modal("地图工具",btn("day",night?"回到白天":"切换夜景","item")+btn("angle","切换俯视 / 斜视","item")+
-    btn("left","向左旋转","item")+btn("right","向右旋转","item")+btn("loc","换一个地址","item")+btn("chat:settings","群聊、弹幕与动态效果","item"));
+    btn("left","向左旋转","item")+btn("right","向右旋转","item")+btn("loc","换一个地址","item")+btn("chat:settings","群聊、快讯与动态效果","item"));
 }
 function distance(s,x=view.x,y=view.y){return Math.hypot(s.p[0]-x,s.p[1]-y)}
 function constrain(){
@@ -557,7 +557,7 @@ function layout(){
     hit.dataset.a=venture?"fit":"current";
   }
   const noCover=[hx-hw-7,hy-hh-4,hx+hw+7,hy+hh+6];
-  for(const id of ["header","#nearbyCue","#panel","#orient","#time","#dock","#controls","#story","#skip","#chatPill","#chatWin"]){
+  for(const id of ["header","#danmaku","#nearbyCue","#panel","#orient","#time","#dock","#controls","#story","#skip","#chatPill","#chatWin"]){
     const el=$(id);if(el.hidden||chatRoot.hidden&&id.startsWith("#chat"))continue;
     const r=el.getBoundingClientRect();
     boxes.push([r.left-5,r.top-M.offsetTop-5,r.right+5,r.bottom-M.offsetTop+5]);
@@ -620,7 +620,7 @@ function layout(){
     }
   }
   if(inFrame)boxes.push(noCover);
-  standSigns(boxes);maskDanmaku();
+  standSigns(boxes);
   placeShopLinks(boxes,noCover);
   placeContext(boxes);
   for(const [s,el] of marks)if(!keep.has(s)){el.remove();marks.delete(s)}
@@ -675,7 +675,7 @@ let touches=new Map(),grab,previousPinch;
 M.oncontextmenu=e=>e.preventDefault();
 M.onpointerdown = (e) => {
   block = false;
-  if (e.target.closest("#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue,#trade,#scout,#chat")) return;
+  if (e.target.closest("#danmaku,#panel,#time,#controls,.credit,#orient,#story,#dock,#skip,#nearbyCue,#trade,#scout,#chat")) return;
   touches.set(e.pointerId, [e.clientX, e.clientY]);
   grab = [e.clientX, e.clientY];
   previousPinch = null;
@@ -724,7 +724,7 @@ M.onpointerup = M.onpointercancel = (e) => {
 M.addEventListener(
   "wheel",
   (e) => {
-    if (e.target.closest("#time,#panel,#story,#trade,#scout,#chat")) return;
+    if (e.target.closest("#time,#danmaku,#panel,#story,#trade,#scout,#chat")) return;
     e.preventDefault();
     scale(view.z * Math.exp(-Math.sign(e.deltaY) * 0.15), e.clientX, e.clientY - M.offsetTop);
   },
@@ -1012,7 +1012,7 @@ function help(){
  "<h3>在这里开店</h3><p>到喜欢的铺位点「在此开店」，选品类、换招牌，写下店名。落成后自动营业，店顶能招工、暂停或继续。每 6 秒模拟一天，页面隐藏时停表。点「我的店」随时回访，模拟经营不会改写五年档案。</p>"+
  "<h3>沿街走走，选个好位置</h3><p>点「沿街走走」，镜头升到街区上空。选品类、资金和风险偏好，看三个性格不同的候选铺位，也可以点任何一间铺比较。右上角切换十二个情报图层。选好后「在这里开店」，镜头会落回店前。</p>"+
  "<h3>一键推演</h3><p>开业后点「推演」，选经营策略和天数，几秒内看完未来。推演用的是同一套逐日结算，结果先放在一边，点「采用」才写入存档，之后还能恢复到推演前。</p>"+
- "<h3>南山创业互助群</h3><p>右下角的群和飘过的弹幕都是本机模拟的频道，没有真人在线，你说的话也不会离开这台设备。附近的店会自己开张、降价、排队、关门、转让。竞品的动静和经营账本来自同一份结算，街坊店的变化不影响你的账。点昵称看角色经历，点齿轮调弹幕密度、清静模式和动态效果。</p>"+
+ "<h3>南山创业互助群</h3><p>右下角的群和顶部的街区动态都是本机模拟的内容，没有真人在线，你说的话也不会离开这台设备。附近的店会自己开张、降价、排队、关门、转让。竞品的动静和经营账本来自同一份结算，街坊店的变化不影响你的账。点昵称看角色经历，点齿轮调快讯密度、清静模式和动态效果。</p>"+
  "<h3>找一家店</h3><p>输入片区、模拟铺号、楼名或历年店名。试试「科技园 037」。按回车进入首条结果，留空则从 037 号铺出发。</p>"+
  "<h3>沿街逛逛</h3><p>点招牌读故事，点右箭头去附近一间铺。左键拖动平移，右键拖动旋转和俯仰，滚轮或双指缩放。点「复位」回到选中店铺的默认视角。黑色箭头指向当前小店，黑白图标代表品类。点「周边」查看学校、居住、商业和交通线索。</p>"+
  "<h3>在原址换年份</h3><p>点底部年份，拖动或播放时间轴。选择两个年份对照招牌，点开档案可以收藏铺位、试算开店或模拟一个月。</p>"+
@@ -1078,6 +1078,7 @@ document.addEventListener("click", (e) => {
     case "stats":statistics();break;
     case "total":statistics(true);break;
     case "tools":mapTools();break;
+    case "ticker":toggleTicker();break;
     case "current":peek(focused,year);break;
     case "visit":enter(byId(n),+y);break;
     case "search":home();input.focus();break;

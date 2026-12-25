@@ -1,0 +1,18 @@
+/* Street bulletin: one line at the top edge. The controls move down by its height. */
+#danmaku{position:absolute;inset:0 0 auto;height:30px;z-index:5;display:none;align-items:center;cursor:default;background:var(--cream);border-bottom:1px solid #56452c1f;font-size:13px;line-height:29px;color:#555b52}
+.ticking #danmaku{display:flex}
+.ticking :is(header,#panel,#orient,#skip,#tradeNav){translate:0 30px}
+.newsTag{display:flex;align-items:center;gap:7px;padding:0 14px 0 24px;white-space:nowrap;flex:none}
+.newsTag svg{width:14px;height:14px;color:var(--red)}
+.newsTag b{font-weight:550}.newsTag small{font-size:12px}
+.newsRail{position:relative;flex:1;min-width:0;height:29px;overflow:hidden;cursor:pointer;-webkit-mask:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.news{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.news b{font-weight:400;color:#2a5045}.news b:after{content:"·";margin:0 7px}
+.news .gain{color:#227552}.news .loss{color:#af4026}.news .risk{color:#a5622a}
+#danmaku button{flex:none;width:44px;height:29px;display:grid;place-items:center;background:none;color:#7d8078;margin-right:8px}
+#danmaku button svg{width:12px;height:12px}
+@media(max-width:760px){#danmaku{font-size:12.5px}.newsTag{padding:0 6px 0 14px}.newsTag :is(b,small){display:none}#danmaku button{margin-right:0}}
+@media(max-height:680px){.ticking main:has(#time:not([hidden])) #story{translate:0 30px}}
+@media(prefers-reduced-motion:reduce){.news{position:static;display:block;overflow:hidden;text-overflow:ellipsis}}
+/* Landscape phones have no height to spare. */
+@media(max-height:500px){.ticking #danmaku{display:none}.ticking :is(header,#panel,#orient,#skip,#tradeNav){translate:none}}

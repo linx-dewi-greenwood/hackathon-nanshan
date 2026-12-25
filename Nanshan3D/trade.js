@@ -58,7 +58,7 @@ function beginTrade(site,plan,retry=false){
 }
 function tradeBounds(){
   const wide=H<=500;
-  const top=wide?63:W<670?103:72;
+  const top=(wide?63:W<670?103:72)+(tickerOn()?30:0);
   const start=top+$("#tradePin").offsetHeight+12;
   const end=wide?H-4:H-$("#tradeBar").offsetHeight-(W<760?28:36);
   const zoom=Math.min((W*(wide ? .5 : 1)-52)/43,Math.max(2.1,(end-start)/35),11.7);
@@ -358,7 +358,7 @@ function rivalPins(boxes){
     const [x,y]=project(...spotOf(s,topAt.get(s.p)||6));
     const w=el.offsetWidth/2+5,h=el.offsetHeight/2+4;
     let left=Math.max(w,Math.min(edge-w-42,x)),top;
-    const lo=H<=500?100:132,hi=(H<=500?H:bottom)-h-6;
+    const lo=(H<=500?100:132)+(tickerOn()?30:0),hi=(H<=500?H:bottom)-h-6;
     // Prefer spots clear of the shop front, then any free spot.
     for(const taken of [[...boxes,...slots,...(heroBox?[heroBox]:[])],[...boxes,...slots]]){
      for(const a of [left,w+4,edge-w-50]){
